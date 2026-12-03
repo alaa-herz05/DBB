@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Design · Chapter 2 Part 2 · Study Guide</title>
+<style>
+:root{--bg:#06030c;--card:rgba(20,12,38,.80);--line:#2e1c52;--p:#a855f7;--p2:#7c3aed;--p3:#d8b4fe;--pk:#e879f9;--cy:#22d3ee;--tx:#e9e3f5;--mut:#9a8fb5;--str:#86efac;--num:#fbbf24;--ok:#34d399;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif;line-height:1.75;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.glow{position:fixed;z-index:0;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none}
+.g1{width:480px;height:480px;background:#6d28d9;top:-120px;right:-100px}.g2{width:420px;height:420px;background:#be185d;bottom:-160px;left:-120px;opacity:.18}
+nav,header,main,footer{position:relative;z-index:2}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kw{color:var(--pk);font-weight:700}.fn{color:var(--p3)}.str{color:var(--str)}.num{color:var(--num)}.cm{color:var(--mut)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--p2),var(--pk),var(--cy));z-index:99}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#08040fdd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:8px 14px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--p3);margin-right:8px}nav .pg{margin-left:auto;font-size:12px;color:var(--cy);padding-left:10px}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:20px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--p);background:#2a1052}
+/* hero */
+header{max-width:1100px;margin:70px auto 10px;padding:0 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--cy);border:1px solid #164e63;background:#083344aa;padding:3px 12px;border-radius:20px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.15;margin:14px 0;background:linear-gradient(90deg,#fff,var(--p3) 45%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:520px}
+.term{margin-top:18px;background:#0a0615ee;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px #7c3aed33;overflow:hidden}
+.term .tb{display:flex;gap:6px;padding:8px 12px;background:#10091f;border-bottom:1px solid var(--line)}.tb i{width:10px;height:10px;border-radius:50%}
+.tb i:nth-child(1){background:#f87171}.tb i:nth-child(2){background:#fbbf24}.tb i:nth-child(3){background:#34d399}
+.term pre{padding:14px 16px;min-height:96px;font-size:14px;white-space:pre-wrap}
+.cur{display:inline-block;width:8px;height:15px;background:var(--p3);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{perspective:1000px;height:360px;display:flex;align-items:center;justify-content:center}
+.orbit{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-14deg);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(360deg)}}@keyframes spinr{to{transform:rotateY(-360deg)}}
+.tbl{position:absolute;left:-62px;top:-46px;width:124px;background:linear-gradient(160deg,#2a1052,#12091f);border:1px solid var(--p);border-radius:8px;font-size:10px;font-family:Consolas,monospace;box-shadow:0 0 18px #a855f755;transform:rotateY(calc(var(--i)*60deg)) translateZ(190px)}
+.tbl b{display:block;background:var(--p2);color:#fff;padding:3px 8px;border-radius:7px 7px 0 0;font-size:11px}.tbl span{display:block;padding:2px 8px;color:var(--p3)}
+.dbw{position:absolute;left:-60px;top:-85px;width:120px;transform-style:preserve-3d;animation:spinr 22s linear infinite}
+.disc{position:relative;width:120px;height:46px;margin-top:2px;background:linear-gradient(90deg,#3b0f7a,#a855f7 45%,#5b21b6);filter:drop-shadow(0 0 14px #a855f799)}
+.disc::before{content:"";position:absolute;top:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0abfc,#a855f7);}
+.disc::after{content:"";position:absolute;bottom:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#3b0f7a,#6d28d9 50%,#4c1d95);z-index:-1}
+.disc:not(:first-child)::before{background:linear-gradient(135deg,#c084fc,#7c3aed)}
+.disc i{position:absolute;right:16px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pl 2s infinite}@keyframes pl{50%{opacity:.25}}
+.disc:nth-child(2) i{animation-delay:.6s}.disc:nth-child(3) i{animation-delay:1.2s}
+/* layout */
+main{max-width:1000px;margin:auto;padding:0 18px 60px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:30px 0}
+.stat{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--p3);font-family:Consolas,monospace}.stat span{font-size:13px;color:var(--mut)}
+section{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;margin:28px 0;overflow:hidden;transition:.3s}
+section:hover{border-color:#6b34c4;box-shadow:0 0 40px #7c3aed26}
+section.done{border-color:#065f46}
+.top{display:flex;align-items:center;gap:10px;padding:11px 18px;background:#0a0514;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#3b2468}
+.top .t{flex:1;font-size:13px;color:var(--mut);min-width:120px}
+.tag{font-size:11px;color:var(--p3);background:#2a1052;border-radius:10px;padding:2px 9px}
+.tr,.dn{cursor:pointer;border:0;border-radius:8px;padding:6px 13px;font-weight:600;font-size:13px;color:#fff}
+.tr{background:linear-gradient(90deg,var(--p2),var(--p))}.dn{background:#1b1030;border:1px solid var(--line);color:var(--mut)}
+.dn.on{background:#064e3b;border-color:var(--ok);color:var(--ok)}.tr:hover{filter:brightness(1.2)}
+.body{padding:22px 26px}
+h2{font-size:25px;color:#fff;margin-bottom:6px}h2 .n{color:var(--pk);font-family:Consolas,monospace;margin-right:10px}
+.lead{color:var(--p3);margin-bottom:12px;font-size:15px}
+h3{color:var(--p3);margin:18px 0 6px;font-size:17px}
+p,li{color:#d6cdea}ul{margin:6px 0 6px 22px}li::marker{color:var(--p)}b,strong{color:#fff}
+.box{background:#0a0514cc;border-left:3px solid var(--p);border-radius:8px;padding:12px 16px;margin:12px 0}
+.box.tip{border-color:var(--num)}.box.tip::before{content:"💡 EXAM TIP";display:block;font-size:11px;letter-spacing:1px;color:var(--num);margin-bottom:2px}
+.box.rem{border-color:var(--cy)}.box.rem::before{content:"📌 REMEMBER";display:block;font-size:11px;letter-spacing:1px;color:var(--cy);margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.chip{background:#150b28;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--p);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed33}
+.chip small{display:none;color:var(--p3);margin-top:4px}.chip.o small{display:block}.chip.o{border-color:var(--cy)}
+.ar{display:none;direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",sans-serif;border-top:1px dashed var(--p2);margin-top:16px;padding-top:12px}
+.ar.show{display:block}.ar h3{color:var(--pk)}.ar ul{margin:6px 22px 6px 0}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;max-width:100%}
+.tw{overflow-x:auto}td,th{border:1px solid var(--line);padding:7px 14px;text-align:left}th{background:#2a1052;color:#fff}td{background:#0a0514aa}
+pre.sql{background:#07030f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13.5px;overflow-x:auto;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.node{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#150b28;cursor:pointer;transition:.3s;font-weight:600}
+.node.on{background:linear-gradient(90deg,var(--p2),var(--pk));border-color:var(--p3);box-shadow:0 0 18px var(--p);color:#fff}
+.arrow{color:var(--p)}.arrow.go{animation:mv 1s infinite}@keyframes mv{50%{transform:translateX(5px);color:var(--cy)}}
+button.b{cursor:pointer;background:#150b28;color:var(--p3);border:1px solid var(--p2);border-radius:8px;padding:7px 14px;font-size:13px;margin:2px}
+button.b:hover,button.b.on{background:var(--p2);color:#fff}
+.sel{opacity:.55}.sel.y{opacity:1;border-color:var(--ok);color:var(--ok)}
+.layer{padding:11px 16px;border-radius:10px;margin:6px 0;cursor:pointer;border:1px solid var(--line);background:#150b28;transition:.25s}
+.layer:hover,.layer.on{border-color:var(--cy);transform:scale(1.015)}.layer small{display:none;color:var(--p3)}.layer.on small{display:block}
+svg text{font-family:Segoe UI,sans-serif;font-size:12px;fill:#e9e3f5}svg .bx{fill:#1b0f33;stroke:var(--p);stroke-width:1.4}svg .ln{stroke:var(--cy);stroke-width:1.5;fill:none;stroke-dasharray:5 4;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-18}}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{perspective:700px;height:132px;cursor:pointer}.card>div{position:relative;width:100%;height:100%;transition:.55s;transform-style:preserve-3d}.card.f>div{transform:rotateY(180deg)}
+.card .a,.card .z{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:13px}
+.card .a{background:linear-gradient(135deg,#2a1052,#12091f);color:#fff;font-weight:700;font-size:16px;font-family:Consolas,monospace}
+.card .z{background:#07030f;transform:rotateY(180deg);border-color:var(--p);color:#d6cdea;flex-direction:column;gap:3px}
+.q{background:#07030fcc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.qt{font-weight:600;color:#fff;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#150b28;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;transition:.2s}
+.opt:hover{border-color:var(--p);padding-left:16px}.opt.ok{background:#064e3b;border-color:var(--ok)}.opt.no{background:#4c1218;border-color:var(--bad)}
+.ex{display:none;margin-top:8px;font-size:13px;color:var(--p3)}.ex.show{display:block}
+.sc{position:sticky;top:60px;float:right;z-index:5;background:linear-gradient(90deg,var(--p2),var(--pk));padding:6px 16px;border-radius:20px;font-weight:700;box-shadow:0 0 20px var(--p)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{height:300px;transform:scale(.8)}.tbl{transform:rotateY(calc(var(--i)*60deg)) translateZ(150px)}}
+@media(max-width:600px){.body{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hl{background:#4c1d95!important;color:#fff}td.cl{cursor:pointer}
+.node.bad{border-color:var(--bad);color:var(--bad);background:#2a0b12}.node.good{border-color:var(--ok);color:var(--ok);background:#06281f}
+tr.bad td{background:#4c1218}.dup{box-shadow:0 0 14px var(--bad);border-color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.pro{border-left-color:var(--ok)}.con{border-left-color:var(--bad)}.msg{min-height:44px}
+/* ---- Part 3 theme variant: magenta-violet, sidebar navigation ---- */
+:root{--bg:#05020a;--card:rgba(16,7,30,.84);--line:#34205c;--p:#8b5cf6;--p2:#6d28d9;--p3:#c4b5fd;--pk:#f472b6;--cy:#60a5fa;--tx:#ece6fa}
+body{background:radial-gradient(900px 500px at 15% -10%,#3b0a6b66,transparent 60%),#05020a}
+.g1{background:#9333ea;top:auto;bottom:-140px;right:-120px}.g2{background:#db2777;top:-140px;left:-100px;bottom:auto;opacity:.2}
+header{grid-template-columns:.95fr 1.05fr}.scene{order:-1;position:relative}
+.scene::before{content:"";position:absolute;width:430px;height:120px;border-radius:50%;border:1px solid #f472b655;box-shadow:inset 0 0 40px #8b5cf655,0 0 30px #f472b633;transform:translateY(125px)}
+.disc{background:linear-gradient(90deg,#3b0764,#c026d3 48%,#581c87);filter:drop-shadow(0 0 14px #e879f9aa)}
+.disc::before{background:linear-gradient(135deg,#fbcfe8,#c026d3)}.disc:not(:first-child)::before{background:linear-gradient(135deg,#e879f9,#7e22ce)}
+.disc::after{background:linear-gradient(90deg,#3b0764,#7e22ce 50%,#4a044e)}.disc i{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.tbl{border-color:#f472b6;background:linear-gradient(160deg,#3b0764,#12041f);box-shadow:0 0 18px #f472b655}.tbl b{background:linear-gradient(90deg,#7e22ce,#db2777)}
+h1{background:linear-gradient(90deg,#fff,#f0abfc 40%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:var(--pk);border-color:#831843;background:#500724aa}
+#bar{background:linear-gradient(90deg,#8b5cf6,#f472b6,#60a5fa)}
+section{border-radius:22px;border-left:4px solid var(--p);background:linear-gradient(180deg,rgba(24,10,46,.88),rgba(10,4,20,.92))}
+section:hover{border-left-color:var(--pk);box-shadow:0 0 40px #db277722}
+.top{background:linear-gradient(90deg,#1e0a3a,#0a0514)}
+.dots i:nth-child(1){background:#f472b6}.dots i:nth-child(2){background:#a78bfa}.dots i:nth-child(3){background:#60a5fa}
+h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+h2 .n{background:linear-gradient(135deg,#f472b6,#8b5cf6);color:#fff;border-radius:8px;padding:0 9px;font-size:18px}
+.tr{background:linear-gradient(90deg,#db2777,#7c3aed)}.chip{border-radius:14px}.chip:hover{border-color:var(--pk)}
+th{background:linear-gradient(90deg,#3b0764,#4c1d95)}.stat b{color:var(--pk)}
+@media(min-width:1100px){nav{top:0;bottom:0;right:auto;width:250px;flex-direction:column;align-items:stretch;gap:3px;padding:18px 12px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;white-space:normal}
+nav b{font-size:16px;margin:0 0 10px 6px}nav a{border-radius:10px;font-size:13px;line-height:1.3}nav .pg{margin:12px 6px 0;padding:0}body{padding-left:250px}html{scroll-padding-top:20px}header{margin-top:40px}.sc{top:20px}#bar{left:250px}}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{order:0}}
+/* ---- Ch2-2 blueprint additions ---- */
+body{background-image:linear-gradient(#8b5cf61a 1px,transparent 1px),linear-gradient(90deg,#8b5cf61a 1px,transparent 1px),radial-gradient(900px 500px at 15% -10%,#3b0a6b66,transparent 60%);background-size:32px 32px,32px 32px,auto;background-color:#05020a}
+section{position:relative}
+section::before,section::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--cy);pointer-events:none;z-index:3;opacity:.7}
+section::before{top:6px;left:6px;border-right:0;border-bottom:0}section::after{bottom:6px;right:6px;border-left:0;border-top:0}
+h2::after{content:"|──<";color:var(--cy);font-family:Consolas,monospace;font-size:15px;margin-left:12px;opacity:.7}
+.top::after{content:"";}
+.rule{height:14px;margin:6px 0 0;background:repeating-linear-gradient(90deg,#8b5cf666 0 1px,transparent 1px 10px);opacity:.5}
+.tbl span:first-of-type{color:#fde68a}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div class="glow g1"></div><div class="glow g2"></div><div id="bar"></div>
+<nav id="nav"><b class="mono">&gt;_ ch2-2</b><a href="index.html">⌂ Home</a><a href="ch2-1.html">← Previous part</a><a href="ch2-3.html">Next part →</a></nav>
+<header>
+  <div>
+    <span class="eyebrow mono">CHAPTER 2 · PART 2 · DATABASE DESIGN</span>
+    <h1>Database Design</h1>
+    <p class="sub">The E-R model, notations, relationship types, the M:N fix and controlled redundancy. Everything in the 22 slides, explained so you can study from this page alone.</p>
+    <div class="term"><div class="tb"><i></i><i></i><i></i></div><pre class="mono" id="typed"></pre></div>
+  </div>
+  <div class="scene" aria-hidden="true"><div class="orbit">
+    <div class="dbw"><div class="disc"><i></i></div><div class="disc"><i></i></div><div class="disc"><i></i></div></div>
+    <div class="tbl" style="--i:0"><b>student</b><span>🔑 STU_NUM</span><span>STU_LNAME</span></div><div class="tbl" style="--i:1"><b>enroll</b><span>🔑🔗 CLASS_CODE</span><span>🔑🔗 STU_NUM</span></div><div class="tbl" style="--i:2"><b>class</b><span>🔑 CLASS_CODE</span><span>🔗 CRS_CODE</span></div><div class="tbl" style="--i:3"><b>course</b><span>🔑 CRS_CODE</span><span>CRS_CREDIT</span></div><div class="tbl" style="--i:4"><b>painter</b><span>🔑 PAINTER_NUM</span><span>LNAME</span></div><div class="tbl" style="--i:5"><b>painting</b><span>🔑 PAINTING_NUM</span><span>🔗 PAINTER_NUM</span></div>
+  </div></div>
+</header>
+<main id="main">
+  <div class="intro">
+    <div class="stat"><b>9</b><span>study modules</span></div>
+    <div class="stat"><b>14</b><span>flip-card key terms</span></div>
+    <div class="stat"><b>20</b><span>practice questions</span></div>
+    <div class="stat"><b>AR</b><span>Arabic toggle on every part</span></div>
+  </div>
+</main>
+<footer class="mono">-- end of chapter 2 · part 2 · <span class="kw">COMMIT</span>;</footer>
+<script>
+const S=[
+{id:"er-model",tag:"Slides 1–5",t:"The Entity-Relationship Data Model",lead:"Slide 1 opens the chapter: Database Design. The E-R model is the drawing language of that design.",
+en:`<p>The <b>E-R model</b> is one of the most widely accepted graphical data-modelling tools. It draws data as <b>entities</b> and their <b>relationships</b>, and it complements the relational model. E-R models are normally drawn as an <b>ERD</b> (<span class="kw">E</span>ntity <span class="kw">R</span>elationship <span class="kw">D</span>iagram).</p>
+<div class="box rem"><b>Analogy:</b> an ERD is the architect's blueprint; the tables you later create are the actual building.</div>
+<div class="grid"><div class="chip"><b>▭ Entity</b><small>Drawn as a rectangle. Something we store data about (PAINTER).</small></div><div class="chip"><b>⬭ Attribute</b><small>A characteristic of an entity (Name, Tel). A key attribute is underlined.</small></div><div class="chip"><b>◇ Relationship</b><small>A diamond joining related entities ("paints").</small></div><div class="chip"><b>1 / M</b><small>Numbers on the lines show how many rows can take part.</small></div></div>
+<h3>Slide 5 redrawn: PAINTER paints PAINTING</h3>
+<div class="tw"><svg viewBox="0 0 640 200" width="100%" style="min-width:520px"><rect class="bx" x="120" y="80" width="110" height="40"/><text x="143" y="105">PAINTER</text><rect class="bx" x="410" y="80" width="110" height="40"/><text x="425" y="105">PAINTING</text><polygon class="bx" points="320,72 372,100 320,128 268,100"/><text x="296" y="104">paints</text><path class="ln" d="M230 100 L268 100M372 100 L410 100M150 80 L130 58M160 120 L130 150M200 120 L210 150M490 80 L570 52M480 120 L560 150"/><text x="238" y="92" style="fill:#f472b6">1</text><text x="396" y="92" style="fill:#f472b6">M</text><ellipse class="bx" cx="120" cy="42" rx="26" ry="15"/><text x="110" y="46" style="text-decoration:underline">ID</text><ellipse class="bx" cx="115" cy="165" rx="32" ry="15"/><text x="98" y="169">Name</text><ellipse class="bx" cx="215" cy="165" rx="24" ry="15"/><text x="204" y="169">Tel</text><ellipse class="bx" cx="590" cy="45" rx="24" ry="15"/><text x="582" y="49">ID</text><ellipse class="bx" cx="565" cy="165" rx="28" ry="15"/><text x="552" y="169" style="text-decoration:underline">PID</text></svg></div>
+<div class="box tip">Memorise: entity = rectangle, relationship = diamond, attribute = oval. Entity names are nouns.</div>`,
+ar:`<p>نموذج E-R أداة رسومية مشهورة لتمثيل البيانات على شكل كيانات (Entities) وعلاقات (Relationships)، ويكمّل النموذج العلائقي، ويُرسم على شكل ERD. الكيان = مستطيل، الخاصية = بيضاوي (والمفتاح يُرسم تحته خط)، العلاقة = معين، والأرقام 1 و M تبيّن عدد السجلات المشاركة. المثال: رسام (PAINTER) يرسم لوحات (PAINTING). تشبيه: الـ ERD مخطط المهندس، والجداول هي المبنى الفعلي.</p>`},
+{id:"notation",tag:"Slides 3, 9, 10",t:"ER Notations & Symbols",lead:"Same ideas, different drawing styles. Slides 3 and 9 are the same comparison figure; slide 10 lists the classic E-R symbols.",
+en:`<p>Four notations are compared: <b>Chen</b>, <b>Crow's Foot</b>, <b>Reln85</b> and <b>IDEFIX</b>. Entities are rectangles in all of them, and a relationship line joins entities.</p>
+<div class="tw"><table><tr><th>Element</th><th>Chen</th><th>Crow's Foot</th><th>Reln85</th><th>IDEFIX</th></tr>
+<tr><td>Relationship</td><td>Diamond</td><td>(just the line)</td><td>Pair of triangles</td><td>(just the line)</td></tr>
+<tr><td>Option symbol</td><td>Circle</td><td>Circle</td><td>Circle</td><td>Small diamond</td></tr>
+<tr><td>One (1)</td><td>The number 1</td><td>Vertical bar</td><td>Light triangle</td><td>—</td></tr>
+<tr><td>Many (M)</td><td>The letter M</td><td>Three-prong fork</td><td>Dark blue triangle</td><td>Filled dot</td></tr>
+<tr><td>Composite entity</td><td>Rectangle with a diamond</td><td>Rounded inner box</td><td>Double box</td><td>Clipped-corner box</td></tr>
+<tr><td>Weak entity</td><td>Double rectangle</td><td>—</td><td>Double rectangle</td><td>—</td></tr></table></div>
+<h3>Symbols of classic E-R notation (slide 10)</h3>
+<div class="grid"><div class="chip"><b>Entity set</b><small>Rectangle</small></div><div class="chip"><b>Weak entity set</b><small>Double rectangle</small></div><div class="chip"><b>Relationship set</b><small>Diamond</small></div><div class="chip"><b>Identifying relationship</b><small>Double diamond, for a weak entity</small></div><div class="chip"><b>Attribute</b><small>Ellipse</small></div><div class="chip"><b>Primary key</b><small>Ellipse with underlined name</small></div><div class="chip"><b>Multivalued attribute</b><small>Double ellipse</small></div><div class="chip"><b>Derived attribute</b><small>Dashed ellipse</small></div><div class="chip"><b>Total participation</b><small>Double line between entity and relationship</small></div><div class="chip"><b>Discriminating attribute</b><small>Dashed underline (weak entity)</small></div></div>
+<div class="box tip">Chen writes <b>1 and M</b>; Crow's Foot uses a <b>bar and a fork</b>. Know both.</div>`,
+ar:`<p>تُقارن أربع طرق للرسم: Chen وCrow's Foot وReln85 وIDEFIX. المستطيل للكيان في الجميع. في Chen العلاقة معين وتُكتب 1 و M، وفي Crow's Foot يُستخدم خط عمودي للواحد وشوكة ثلاثية للكثير. الرموز الكلاسيكية: مستطيل مزدوج = كيان ضعيف، معين مزدوج = علاقة محددة للهوية، بيضاوي مزدوج = خاصية متعددة القيم، بيضاوي متقطع = خاصية مشتقة، خط مزدوج = مشاركة كاملة، والمفتاح الأساسي يُرسم تحته خط.</p>`},
+{id:"pros-cons",tag:"Slides 6–7",t:"ER Model Pros, Cons and the OO Comparison",lead:"Why the ER model is popular, where it falls short, and how it differs from an object-oriented model.",
+en:`<div class="two"><div class="box pro"><b>Advantages</b><ul><li>Exceptional conceptual <b>simplicity</b></li><li><b>Visual</b> representation</li><li>Effective <b>communication</b> tool</li><li><b>Integrated</b> with the relational model</li></ul></div><div class="box con"><b>Disadvantages</b><ul><li>Limited <b>constraint</b> representation</li><li>Limited <b>relationship</b> representation</li><li><b>No data manipulation language</b></li><li><b>Loss of information</b> content</li></ul></div></div>
+<h3>Slide 7: OO data model vs ER model (INVOICE example)</h3>
+<div class="tw"><svg viewBox="0 0 720 200" width="100%" style="min-width:560px"><rect class="bx" x="10" y="10" width="200" height="180"/><text x="20" y="30">OO: INVOICE object</text><text x="20" y="60" style="font-size:11px">DATE · NUMBER</text><rect class="bx" x="25" y="100" width="130" height="28"/><text x="35" y="119">CUSTOMER</text><rect class="bx" x="25" y="140" width="130" height="28"/><text x="35" y="159">LINE</text><text x="165" y="119" style="fill:#f472b6">1</text><text x="165" y="159" style="fill:#f472b6">M</text>
+<rect class="bx" x="290" y="20" width="100" height="34"/><text x="308" y="42">INVOICE</text><polygon class="bx" points="460,15 515,37 460,59 405,37"/><text x="428" y="41">belongs to</text><rect class="bx" x="580" y="20" width="110" height="34"/><text x="598" y="42">CUSTOMER</text><polygon class="bx" points="340,80 390,100 340,120 290,100"/><text x="328" y="104">has</text><rect class="bx" x="290" y="150" width="100" height="34"/><text x="318" y="172">LINE</text><path class="ln" d="M390 37 L405 37M515 37 L580 37M340 54 L340 80M340 120 L340 150"/><text x="394" y="30" style="fill:#f472b6">M</text><text x="566" y="30" style="fill:#f472b6">1</text><text x="347" y="72" style="fill:#f472b6">1</text><text x="347" y="144" style="fill:#f472b6">M</text></svg></div>
+<p>The OO model <b>nests</b> CUSTOMER and LINE inside the INVOICE object, while the ER model keeps three separate entities joined by relationships ("belongs to", "has").</p>
+<div class="box tip">The "no data manipulation language" point means an ERD cannot insert or query data; you need SQL for that.</div>`,
+ar:`<p>مزايا نموذج ER: بساطة مفاهيمية، تمثيل مرئي، أداة تواصل فعالة، ومتكامل مع النموذج العلائقي. عيوبه: تمثيل محدود للقيود والعلاقات، لا يملك لغة معالجة بيانات، وفقدان جزء من المعلومات. المقارنة مع نموذج الكائنات: في OO تُوضع CUSTOMER وLINE داخل كائن INVOICE، أما في ER فهي كيانات منفصلة ترتبط بعلاقات.</p>`},
+{id:"rel-rules",tag:"Slides 8, 11",t:"Drawing Rules and Relationship Types",lead:"How to draw an ERD correctly, and which relationship types a good relational design should favour.",
+en:`<ul><li><b>Rectangles</b> = entities; entity names are <b>capitalised nouns</b>.</li><li><b>Diamonds</b> = relationships between entities.</li><li>The number <b>1</b> marks the "one" side, the letter <b>M</b> marks the "many" side.</li></ul>
+<div class="tw"><table><tr><th>Type</th><th>Guideline</th><th>Why</th></tr><tr><td><b>1:M</b></td><td>The norm, the relational ideal</td><td>Implemented cleanly with a foreign key</td></tr><tr><td><b>M:N</b></td><td>Should be avoided</td><td>Leads to data redundancies</td></tr><tr><td><b>1:1</b></td><td>Should be rare</td><td>Often means two tables could be one</td></tr></table></div>
+<h3>🎮 ERD builder: pick a relationship</h3>
+<button class="b on" data-rb="a">1:1</button><button class="b" data-rb="b">1:M</button><button class="b" data-rb="c">M:N</button>
+<div class="tw"><svg id="rb" viewBox="0 0 560 120" width="100%" style="min-width:460px"></svg></div><p id="rbt" class="cm"></p>
+<div class="box rem">Analogy: 1:M is a parent with many children, easy to record. M:N is two crowds who all know each other: it needs a go-between (next sections).</div>`,
+ar:`<p>قواعد الرسم: المستطيل كيان وأسماؤها أسماء نكرة بحرف كبير، والمعين علاقة، و1 للجانب الواحد وM لجانب "الكثير". الأنواع: 1:M هي الأساس والمثالية في التصميم العلائقي، M:N يجب تجنبها لأنها تسبب تكرار البيانات، و1:1 يجب أن تكون نادرة. جرّب الأداة لرؤية كل نوع.</p>`},
+{id:"one-to-many",tag:"Slides 12–13",t:"One-to-Many Relationship (PAINTER–PAINTING)",lead:"Figures 3.20 and 3.21: from the drawing to the real tables in the Ch03_Museum database.",
+en:`<p>One painter paints many paintings, and each painting has one painter. In Crow's Foot this is a double bar on the PAINTER side and a fork on PAINTING; in Chen it is PAINTER <b>1</b> – paints – <b>M</b> PAINTING.</p>
+<div class="tw"><table><tr><th colspan="4">PAINTER · PK: PAINTER_NUM · FK: none</th></tr><tr><th>🔑 PAINTER_NUM</th><th>LNAME</th><th>FNAME</th><th>INITIAL</th></tr><tr><td>123</td><td>Ross</td><td>Georgette</td><td>P</td></tr><tr><td>126</td><td>Itero</td><td>Julio</td><td>G</td></tr></table></div>
+<div class="tw"><table><tr><th colspan="3">PAINTING · PK: PAINTING_NUM · FK: PAINTER_NUM</th></tr><tr><th>🔑 PAINTING_NUM</th><th>PAINTING_TITLE</th><th>🔗 PAINTER_NUM</th></tr><tr><td>1338</td><td>Dawn Thunder</td><td class="hl">123</td></tr><tr><td>1339</td><td>Vanilla Roses To Nowhere</td><td class="hl">123</td></tr><tr><td>1340</td><td>Tired Flounders</td><td>126</td></tr><tr><td>1341</td><td>Hasty Exit</td><td class="hl">123</td></tr><tr><td>1342</td><td>Plastic Paradise</td><td>126</td></tr></table></div>
+<pre class="sql mono"><span class="kw">CREATE TABLE</span> painting (
+  painting_num <span class="fn">INT</span> <span class="kw">PRIMARY KEY</span>,
+  painting_title <span class="fn">VARCHAR</span>(40) <span class="kw">NOT NULL</span>,
+  painter_num <span class="fn">INT</span>,
+  <span class="kw">FOREIGN KEY</span> (painter_num) <span class="kw">REFERENCES</span> painter(painter_num));</pre>
+<h3>🎮 Pick the keys of PAINTING</h3>
+<p id="pkq" class="box"></p><div id="pko"></div><p id="pkf" class="msg"></p><button class="b" id="pkn">Next ▶</button>
+<div class="box tip">The foreign key always sits on the <b>"many"</b> side and repeats the PK value of the "one" side.</div>`,
+ar:`<p>رسام واحد يرسم عدة لوحات، ولكل لوحة رسام واحد: علاقة 1:M. في التنفيذ: جدول PAINTER مفتاحه الأساسي PAINTER_NUM بلا مفتاح أجنبي، وجدول PAINTING مفتاحه PAINTING_NUM ومفتاحه الأجنبي PAINTER_NUM (القيمة 123 تتكرر لثلاث لوحات). المفتاح الأجنبي يكون دائماً في جانب "الكثير".</p>`},
+{id:"many-to-many",tag:"Slides 14–17",t:"Many-to-Many Relationship (STUDENT–CLASS)",lead:"Figures 3.24, 3.25, 3.27 and Table 3.7: why M:N breaks a design and how a bridge entity fixes it.",
+en:`<p>A student takes many classes and a class has many students: <b>M:N</b> (Chen: STUDENT M – has – N CLASS). Table 3.7 shows it: Bowser and Smithson both enrol in <b>Accounting 1 (ACCT-211, code 10014)</b>, <b>Intro to Microcomputing (CIS-220, 10018)</b> and <b>Intro to Statistics (QM-261, 10021)</b>.</p>
+<p>Implemented directly (Figure 3.25) each student row repeats for every class (321452 Bowser ×3, 324257 Smithson ×3) and each class row repeats for every student, with STU_NUM pushed into CLASS. That is heavy <b>redundancy</b>.</p>
+<h3>🎮 Direct M:N vs bridge entity</h3>
+<button class="b on" data-mn="a">❌ Direct M:N</button><button class="b" data-mn="b">✅ With ENROLL</button>
+<div id="mn"></div><p id="mnt" class="cm"></p>
+<p><b>Fix (Figure 3.27):</b> split M:N into two 1:M relationships through ENROLL: STUDENT 1 – registers – M ENROLL M – shows in – 1 CLASS.</p>
+<pre class="sql mono"><span class="kw">CREATE TABLE</span> enroll (
+  class_code <span class="fn">INT</span>, stu_num <span class="fn">INT</span>, enroll_grade <span class="fn">CHAR</span>(1),
+  <span class="kw">PRIMARY KEY</span> (class_code, stu_num),
+  <span class="kw">FOREIGN KEY</span> (class_code) <span class="kw">REFERENCES</span> class,
+  <span class="kw">FOREIGN KEY</span> (stu_num) <span class="kw">REFERENCES</span> student);</pre>
+<div class="box tip">M:N → <b>bridge (composite) entity</b> + two 1:M. A very common exam scenario.</div>`,
+ar:`<p>الطالب يسجّل في عدة مقررات والمقرر فيه عدة طلاب: علاقة M:N. التنفيذ المباشر في جدولين يكرر صفوف الطالب لكل مقرر وصفوف المقرر لكل طالب (تكرار كبير). الحل: إضافة كيان وسيط ENROLL وتحويل العلاقة إلى علاقتي 1:M: STUDENT 1:M ENROLL وCLASS 1:M ENROLL.</p>`},
+{id:"expanded-erm",tag:"Slides 18–19",t:"The Expanded ERM & the Relational Schema",lead:"Figures 3.28 and 3.29: the Tiny College model once COURSE joins the design.",
+en:`<p>The expanded model adds <b>COURSE</b>: one COURSE <b>has</b> many CLASS rows (1:M), alongside STUDENT 1:M ENROLL M:1 CLASS. In schema notation the 1 side and the ∞ side show the relationship.</p>
+<div class="tw"><svg viewBox="0 0 680 250" width="100%" style="min-width:560px"><g><rect class="bx" x="10" y="20" width="130" height="86"/><text x="20" y="38">STUDENT</text><text x="20" y="58" style="font-size:11px">🔑 STU_NUM</text><text x="20" y="74" style="font-size:11px">STU_LNAME…</text><text x="20" y="92" style="font-size:11px">DEPT_CODE, PROF_NUM</text><rect class="bx" x="190" y="20" width="130" height="86"/><text x="200" y="38">ENROLL</text><text x="200" y="58" style="font-size:11px">🔑🔗 CLASS_CODE</text><text x="200" y="74" style="font-size:11px">🔑🔗 STU_NUM</text><text x="200" y="92" style="font-size:11px">ENROLL_GRADE</text><rect class="bx" x="370" y="120" width="130" height="100"/><text x="380" y="138">CLASS</text><text x="380" y="158" style="font-size:11px">🔑 CLASS_CODE</text><text x="380" y="174" style="font-size:11px">🔗 CRS_CODE</text><text x="380" y="190" style="font-size:11px">SECTION, TIME, ROOM</text><text x="380" y="206" style="font-size:11px">PROF_NUM</text><rect class="bx" x="540" y="20" width="130" height="86"/><text x="550" y="38">COURSE</text><text x="550" y="58" style="font-size:11px">🔑 CRS_CODE</text><text x="550" y="74" style="font-size:11px">DEPT_CODE</text><text x="550" y="92" style="font-size:11px">CRS_DESCRIPTION, CRS_CREDIT</text></g><path class="ln" d="M140 60 L190 60M320 80 L345 80 L345 150 L370 150M500 150 L605 150 L605 106"/><text x="144" y="52" style="fill:#f472b6">1</text><text x="172" y="52" style="fill:#f472b6">∞</text><text x="324" y="72" style="fill:#f472b6">∞</text><text x="352" y="144" style="fill:#f472b6">1</text><text x="508" y="144" style="fill:#f472b6">∞</text><text x="612" y="124" style="fill:#f472b6">1</text></svg></div>
+<ul><li><b>STUDENT</b>: STU_NUM, STU_LNAME, STU_FNAME, STU_INIT, STU_DOB, STU_HRS, STU_CLASS, STU_GPA, STU_TRANSFER, DEPT_CODE, STU_PHONE, PROF_NUM.</li><li><b>CLASS</b>: CLASS_CODE, CRS_CODE, CLASS_SECTION, CLASS_TIME, CLASS_ROOM, PROF_NUM.</li><li><b>COURSE</b>: CRS_CODE, DEPT_CODE, CRS_DESCRIPTION, CRS_CREDIT.</li></ul>
+<div class="box tip">ENROLL's key is made of two foreign keys; CLASS holds FK CRS_CODE to COURSE.</div>`,
+ar:`<p>النموذج الموسّع يضيف كيان COURSE: مقرر واحد له عدة شعب CLASS (1:M)، إلى جانب STUDENT 1:M ENROLL وCLASS 1:M ENROLL. في المخطط العلائقي: جدول ENROLL مفتاحه مركّب من CLASS_CODE وSTU_NUM (كلاهما مفتاح أجنبي)، وجدول CLASS يحمل CRS_CODE كمفتاح أجنبي نحو COURSE.</p>`},
+{id:"redundancy",tag:"Slides 20–21",t:"Data Redundancy Revisited and Invoicing",lead:"Redundancy is usually bad, but not always.",
+en:`<p>Uncontrolled <b>redundancy</b> causes <b>insert, update and delete anomalies</b> that can destroy a database's effectiveness. <b>Foreign keys control redundancy</b> by reusing common attributes shared by tables. Yet <b>sometimes redundancy is necessary</b>.</p>
+<p>Invoicing schema (Figure 3.31): <b>CUSTOMER</b> (CUS_CODE, names, area code, phone) 1:M <b>INVOICE</b> (INV_NUMBER, CUS_CODE, INV_DATE) 1:M <b>LINE</b> (INV_NUMBER, LINE_NUMBER, PROD_CODE, LINE_UNITS, LINE_PRICE) M:1 <b>PRODUCT</b> (PROD_CODE, PROD_DESCRIPT, PROD_PRICE, PROD_ON_HAND, VEND_CODE).</p>
+<p>Copying the price from PRODUCT into LINE (LINE_PRICE) is deliberate: it keeps the <b>historical accuracy</b> of past transactions.</p>
+<h3>🎮 Raise the product price</h3>
+<button class="b on" data-pr="a">LINE copies the price</button><button class="b" data-pr="b">LINE reads PROD_PRICE</button><button class="b" id="prg">⬆ Price 10 → 12</button><button class="b" id="prr">↻ Reset</button>
+<div class="tw"><table id="prt"></table></div><p id="prx" class="cm"></p>
+<div class="box rem">Analogy: a printed receipt keeps the price you paid even if the shelf price changes later.</div>`,
+ar:`<p>التكرار غير المضبوط يسبب شذوذات الإدخال والتعديل والحذف ويضعف فعالية القاعدة. المفاتيح الأجنبية تضبط التكرار عبر خصائص مشتركة بين الجداول. لكن أحياناً التكرار ضروري: نسخ سعر المنتج إلى جدول LINE يحفظ دقة الفواتير القديمة تاريخياً حتى لو تغيّر سعر المنتج. جرّب الأداة.</p>`},
+{id:"summary",tag:"Cheat sheet · Slide 22",t:"One-Page Summary and Exam Tips",lead:"Slide 22 is just \"The End\". (The deck has no objectives, CILOs or ice-break slides.)",
+en:`<div class="tw"><table><tr><th>Concept</th><th>One-line answer</th></tr>
+<tr><td><b>ERD</b></td><td>Diagram of entities (▭), attributes (⬭) and relationships (◇)</td></tr>
+<tr><td><b>Chen vs Crow's Foot</b></td><td>1 / M with diamond vs bar / fork on the line</td></tr>
+<tr><td><b>ER advantages</b></td><td>Simple, visual, good communication, integrated with relational</td></tr>
+<tr><td><b>ER disadvantages</b></td><td>Limited constraints and relationships, no DML, information loss</td></tr>
+<tr><td><b>1:M</b></td><td>The norm; FK on the many side</td></tr>
+<tr><td><b>M:N</b></td><td>Avoid; split with a bridge entity into two 1:M</td></tr>
+<tr><td><b>1:1</b></td><td>Rare</td></tr>
+<tr><td><b>Redundancy</b></td><td>Causes anomalies; FKs control it; sometimes needed (LINE_PRICE)</td></tr></table></div>
+<h3>Don't mix these up</h3>
+<div class="tw"><table><tr><th>Pair</th><th>Difference</th></tr><tr><td>Entity vs attribute</td><td>Thing we store vs its characteristic</td></tr><tr><td>PK vs FK</td><td>Identifies the row vs points to another table's PK</td></tr><tr><td>Chen vs Crow's Foot</td><td>Same model, different symbols</td></tr><tr><td>ER vs OO model</td><td>Separate linked entities vs nested objects</td></tr><tr><td>Direct M:N vs ENROLL</td><td>Duplicated rows vs two clean 1:M</td></tr></table></div>
+<div class="box tip">Likely: symbols, the M:N fix, 1:M/M:N/1:1 guidelines, and why LINE_PRICE is redundant on purpose.</div>`,
+ar:`<ul><li>ERD: كيانات وخصائص وعلاقات.</li><li>Chen: 1 وM مع معين؛ Crow's Foot: خط وشوكة.</li><li>ER: بسيط ومرئي لكن بلا لغة معالجة ومحدود القيود.</li><li>1:M هي الأساس، M:N تُتجنب بكيان وسيط، 1:1 نادرة.</li><li>التكرار يسبب شذوذات لكنه أحياناً ضروري كحفظ السعر التاريخي.</li></ul>`}
+];
+const K=[["ERD","Entity Relationship Diagram: the graphical drawing of entities and relationships.","مخطط الكيانات والعلاقات."],["Entity","Something data is stored about; drawn as a rectangle.","الكيان: مستطيل."],["Attribute","A characteristic of an entity; drawn as an oval.","خاصية للكيان: بيضاوي."],["Relationship","Association between entities; a diamond in Chen.","علاقة: معين في Chen."],["Chen Model","Notation using diamonds with 1 and M labels.","رسم باستخدام المعين و1 وM."],["Crow's Foot","Notation using a bar for one and a fork for many.","خط للواحد وشوكة للكثير."],["Primary Key","Attribute that uniquely identifies each row (underlined).","المفتاح الأساسي."],["Foreign Key","Attribute that repeats another table's PK to link rows.","المفتاح الأجنبي."],["1:M","One row relates to many; the relational ideal and norm.","واحد لمتعدد: الأساس."],["M:N","Many-to-many; avoid it because it causes redundancy.","متعدد لمتعدد: يُتجنب."],["1:1","One-to-one; should be rare in relational design.","واحد لواحد: نادرة."],["Bridge Entity","Entity such as ENROLL that splits M:N into two 1:M.","كيان وسيط مثل ENROLL."],["Data Redundancy","Unneeded repeated data, source of anomalies.","تكرار البيانات."],["Anomalies","Insert, update and delete problems caused by redundancy.","شذوذات الإدخال والتعديل والحذف."]];
+const Q=[
+["What does ERD stand for?",["Entity Relationship Diagram","Entity Record Design","Extended Relational Data","Element Relation Display"],0,"ERD = Entity Relationship Diagram.","ماذا يعني ERD؟"],
+["In Chen's notation, which shapes represent an entity and a relationship?",["Oval and rectangle","Rectangle and diamond","Diamond and oval","Circle and triangle"],1,"Entity = rectangle, relationship = diamond.","ما شكل الكيان والعلاقة في Chen؟"],
+["In the PAINTER–PAINTING ERD, the underlined attributes ID and PID mark…",["Derived values","Key attributes","Optional attributes","Foreign tables"],1,"Underlined attributes identify rows (keys).","ماذا يعني الخط تحت ID وPID؟"],
+["Which symbol means \"many\" in Crow's Foot notation?",["The letter M only","A filled dot","A three-pronged fork","A circle"],2,"Crow's Foot uses the fork; Chen uses M; IDEFIX uses a dot.","ما رمز الكثير في Crow's Foot؟"],
+["Which symbol is used for a multivalued attribute?",["Dashed ellipse","Double ellipse","Double diamond","Double line"],1,"Dashed = derived; double ellipse = multivalued.","ما رمز الخاصية متعددة القيم؟"],
+["Which is a disadvantage of the ER model?",["Visual representation","Integration with relational model","No data manipulation language","Conceptual simplicity"],2,"ERDs cannot manipulate data.","ما عيب نموذج ER؟"],
+["In the OO invoice example, CUSTOMER and LINE are…",["Separate entities linked by diamonds","Nested inside the INVOICE object","Removed from the model","Attributes of DATE"],1,"OO nests; ER links separate entities.","كيف يمثل OO العميل والسطر؟"],
+["A designer writes entity names as…",["Lowercase verbs","Capitalised nouns","Numbers","Diamonds"],1,"Entity names are capitalised nouns.","كيف تُكتب أسماء الكيانات؟"],
+["Which relationship should be the norm in relational design?",["1:1","M:N","1:M","None"],2,"1:M is the relational ideal.","أي علاقة هي الأساس؟"],
+["A design is full of M:N relationships. Why is that a concern?",["They need no keys","They lead to data redundancies","They are impossible to draw","They remove FKs"],1,"M:N should be avoided due to redundancy.","لماذا M:N مشكلة؟"],
+["In PAINTER 1:M PAINTING, which table holds the foreign key?",["PAINTER","PAINTING","Both","Neither"],1,"PAINTING holds PAINTER_NUM.","أي جدول يحمل المفتاح الأجنبي؟"],
+["In the PAINTING table, painter 123 appears for 1338, 1339 and 1341. How many paintings does painter 126 have?",["1","2","3","5"],1,"1340 and 1342 belong to 126.","كم لوحة للرسام 126؟"],
+["Students take many classes and classes have many students. Storing this directly in two tables causes…",["Fewer rows","Repeated student and class rows","No keys","Instant 1:1"],1,"Rows repeat for every combination.","ماذا يسبب التخزين المباشر؟"],
+["The recommended fix for STUDENT–CLASS M:N is…",["Delete CLASS","Merge into one table","Add ENROLL with two 1:M relationships","Use 1:1"],2,"Bridge entity ENROLL.","ما الحل الموصى به؟"],
+["In the expanded model, COURSE relates to CLASS as…",["1:M","M:N","1:1","None"],0,"One COURSE has many CLASS rows.","ما علاقة COURSE بـ CLASS؟"],
+["Which ENROLL attributes link it to STUDENT and CLASS?",["ENROLL_GRADE and CRS_CODE","STU_NUM and CLASS_CODE","DEPT_CODE and PROF_NUM","STU_GPA and CLASS_ROOM"],1,"STU_NUM and CLASS_CODE are foreign keys.","ما حقول الربط في ENROLL؟"],
+["Data redundancy can lead to which anomalies?",["Insert, update, delete","Read, print, copy","Join, sort, group","None"],0,"Insert, update and delete anomalies.","ما الشذوذات الناتجة عن التكرار؟"],
+["What do foreign keys do about redundancy?",["Create it","Control it using common attributes","Ignore it","Remove all duplicates"],1,"They control redundancy via shared attributes.","ماذا تفعل المفاتيح الأجنبية؟"],
+["Why is LINE_PRICE copied from PRODUCT into LINE?",["A design mistake","To keep historical accuracy of transactions","To save space","To remove FKs"],1,"The invoice keeps the price at sale time.","لماذا يُنسخ السعر إلى LINE؟"],
+["A design shows every employee managing exactly one store and vice versa in many places. The guideline says…",["1:1 should be rare","1:1 is the norm","1:1 is forbidden in SQL","Convert to M:N"],0,"1:1 should be rare.","ماذا تقول القاعدة عن 1:1؟"]
+];
+
+/* ---------- BUILD ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* ---------- BUILD PAGE ---------- */
+
+const main=$("#main"),nav=$("#nav");
+let doneSet=new Set();try{doneSet=new Set(JSON.parse(localStorage.getItem("ch22done")||"[]"))}catch(e){}
+const frame=(id,tag,title,inner,i)=>`<section id="${id}"><div class="top"><div class="dots"><i></i><i></i><i></i></div><span class="t mono">-- ${id}.erd</span><span class="tag">${tag}</span>${i<S.length?`<button class="dn" data-id="${id}">☐ Studied</button>`:""}<button class="tr">🌐 عربي</button></div><div class="body">${inner}</div></section>`;
+S.forEach((s,i)=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${s.id}">${i+1}. ${s.t.split(/[:&,]/)[0].replace("Course ","").trim()}</a>`);
+  main.insertAdjacentHTML("beforeend",frame(s.id,s.tag,s.t,`<h2><span class="n">0${i+1}</span>${s.t}</h2><p class="lead">${s.lead}</p><div class="en">${s.en}</div><div class="ar">${s.ar}</div>`,i));
+});
+nav.insertAdjacentHTML("beforeend",`<a href="#keywords">Keywords</a><a href="#quiz">Quiz</a><span class="pg mono" id="pg"></span>`);
+main.insertAdjacentHTML("beforeend",frame("keywords","Flip cards","Keywords",`<h2><span class="n">★</span>Key Terms</h2><p class="lead">Tap a card to flip it. Try to answer before you flip.</p><div class="kwg">${K.map(k=>`<div class="card"><div><span class="a">${k[0]}</span><span class="z"><span class="en2">${k[1]}</span><span class="ar2" style="display:none;direction:rtl">${k[2]}</span></span></div></div>`).join("")}</div>`,99));
+main.insertAdjacentHTML("beforeend",frame("quiz","20 questions","Quiz",`<h2><span class="n">?</span>Practice Quiz</h2><p class="lead">Pick an answer for instant feedback.</p><div class="sc mono" id="score">0 / 20</div>${Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><p class="ar qa">${q[4]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="ex"><b>✔</b> ${q[3]}</p></div>`).join("")}<button class="b" id="reset">↻ Reset quiz</button>`,99));
+
+/* translate */
+$$(".tr").forEach(b=>b.onclick=()=>{const sec=b.closest("section"),ar=sec.classList.toggle("arOn");
+  $$(".body > .ar",sec).forEach(a=>a.classList.toggle("show",ar));
+  $$(".ar2",sec).forEach(a=>a.style.display=ar?"block":"none");$$(".en2",sec).forEach(a=>a.style.display=ar?"none":"block");
+  $$(".qa",sec).forEach(a=>a.classList.toggle("show",ar));b.textContent=ar?"🌐 English":"🌐 عربي"});
+/* studied */
+const upd=()=>{$$(".dn").forEach(b=>{const on=doneSet.has(b.dataset.id);b.classList.toggle("on",on);b.textContent=on?"☑ Studied":"☐ Studied";b.closest("section").classList.toggle("done",on)});$("#pg").textContent=doneSet.size+"/"+S.length+" studied";try{localStorage.setItem("ch22done",JSON.stringify([...doneSet]))}catch(e){}};
+$$(".dn").forEach(b=>b.onclick=()=>{doneSet.has(b.dataset.id)?doneSet.delete(b.dataset.id):doneSet.add(b.dataset.id);upd()});upd();
+$$(".card").forEach(c=>c.onclick=()=>c.classList.toggle("f"));
+$$(".chip").forEach(c=>{if(c.querySelector("small"))c.onclick=()=>c.classList.toggle("o")});
+/* quiz */
+let sc=0;
+$$(".q").forEach(qe=>{const i=+qe.dataset.i;$$(".opt",qe).forEach(o=>o.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;const j=+o.dataset.j,c=Q[i][2];o.classList.add(j===c?"ok":"no");if(j!==c)$$(".opt",qe)[c].classList.add("ok");else sc++;$(".ex",qe).classList.add("show");$("#score").textContent=sc+" / 20"})});
+$("#reset").onclick=()=>{sc=0;$("#score").textContent="0 / 20";$$(".q").forEach(q=>{delete q.dataset.done;$$(".opt",q).forEach(o=>o.className="opt");$(".ex",q).classList.remove("show")})};
+/* ERD builder */
+(()=>{const R={a:["EMPLOYEE","manages","STORE","1","1","1:1 should be RARE in relational design."],b:["PAINTER","paints","PAINTING","1","M","1:M is the NORM, the relational ideal. Crow's foot: bar on PAINTER, fork on PAINTING."],c:["STUDENT","has","CLASS","M","N","M:N should be AVOIDED (redundancy). Fix: bridge entity ENROLL + two 1:M."]};
+const d=k=>{const r=R[k];$("#rb").innerHTML=`<rect class="bx" x="20" y="38" width="130" height="44"/><text x="40" y="65">${r[0]}</text><rect class="bx" x="410" y="38" width="130" height="44"/><text x="425" y="65">${r[2]}</text><polygon class="bx" points="280,22 340,60 280,98 220,60"/><text x="${280-r[1].length*3}" y="64">${r[1]}</text><path class="ln" d="M150 60 L220 60M340 60 L410 60"/><text x="160" y="50" style="fill:#f472b6;font-size:15px">${r[3]}</text><text x="385" y="50" style="fill:#f472b6;font-size:15px">${r[4]}</text>`;$("#rbt").textContent=r[5];$$("[data-rb]").forEach(b=>b.classList.toggle("on",b.dataset.rb===k))};
+$$("[data-rb]").forEach(b=>b.onclick=()=>d(b.dataset.rb));d("a")})();
+/* PK / FK picker */
+(()=>{const Cs=["PAINTING_NUM","PAINTING_TITLE","PAINTER_NUM"],T=[["Which column is the PRIMARY KEY of PAINTING?",0],["Which column is the FOREIGN KEY pointing to PAINTER?",2]];let i=0,dn=false;
+const d=()=>{dn=false;$("#pkq").textContent=T[i][0];$("#pko").innerHTML=Cs.map((c,k)=>`<button class="b" data-k="${k}">${c}</button>`).join("");$("#pkf").textContent="";$$("#pko .b").forEach(b=>b.onclick=()=>{if(dn)return;const k=+b.dataset.k;if(k===T[i][1]){dn=true;b.classList.add("on");$("#pkf").textContent=i?"✔ PAINTER_NUM repeats the PK of PAINTER.":"✔ PAINTING_NUM identifies each painting uniquely."}else{b.style.borderColor="var(--bad)";$("#pkf").textContent="✖ Try again."}})};
+$("#pkn").onclick=()=>{i=(i+1)%T.length;d()};d()})();
+/* M:N */
+(()=>{const t=(h,r,c)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr${c?` class="${c}"`:""}>${x.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const S1=[["321452","Bowser","10014"],["321452","Bowser","10018"],["321452","Bowser","10021"],["324257","Smithson","10014"],["324257","Smithson","10018"],["324257","Smithson","10021"]];
+const d=k=>{$("#mn").innerHTML=k==="a"?"<b>STUDENT</b>"+t(["STU_NUM","STU_LNAME","CLASS_CODE"],S1,"bad")+"<b>CLASS (every class repeated per student, STU_NUM added)</b>"+t(["CLASS_CODE","STU_NUM","CRS_CODE","SECTION","TIME","ROOM"],[[10014,321452,"ACCT-211",3,"TTh 2:30-3:45","BUS252"],[10014,324257,"ACCT-211",3,"TTh 2:30-3:45","BUS252"],[10018,321452,"CIS-220",2,"MWF 9:00-9:50","KLR211"],[10018,324257,"CIS-220",2,"MWF 9:00-9:50","KLR211"]],"bad"):"<b>STUDENT</b>"+t(["STU_NUM","STU_LNAME"],[["321452","Bowser"],["324257","Smithson"]])+"<b>ENROLL</b>"+t(["🔗 STU_NUM","🔗 CLASS_CODE"],S1.map(r=>[r[0],r[2]]))+"<b>CLASS</b>"+t(["CLASS_CODE","CRS_CODE","SECTION"],[[10014,"ACCT-211",3],[10018,"CIS-220",2],[10021,"QM-261",1]]);
+$("#mnt").textContent=k==="a"?"Red rows: the same facts are stored again and again.":"Each fact is stored once; ENROLL holds only the pairs.";$$("[data-mn]").forEach(b=>b.classList.toggle("on",b.dataset.mn===k))};
+$$("[data-mn]").forEach(b=>b.onclick=()=>d(b.dataset.mn));d("a")})();
+/* price */
+(()=>{let m="a",up=false;const d=()=>{const lp=m==="a"?10:(up?12:10),np=up?12:10;$("#prt").innerHTML=`<tr><th>PROD_PRICE (now)</th><th>LINE_PRICE (old invoice)</th><th>Units</th><th>Old invoice total</th></tr><tr><td>${np}</td><td>${m==="a"?10:"(none: reads "+np+")"}</td><td>3</td><td class="${m==="b"&&up?"hl":""}">${lp*3}</td></tr>`;$("#prx").textContent=m==="a"?"The old invoice still shows 30: history is preserved.":(up?"✖ The old invoice now shows 36: history is falsified.":"Same result until the price changes. Press the raise button.")};
+$$("[data-pr]").forEach(b=>b.onclick=()=>{m=b.dataset.pr;$$("[data-pr]").forEach(x=>x.classList.toggle("on",x===b));d()});$("#prg").onclick=()=>{up=true;d()};$("#prr").onclick=()=>{up=false;d()};d()})();
+
+const qs=["CREATE TABLE painter (\n  painter_num INT PRIMARY KEY\n);","CREATE TABLE painting (\n  painting_num INT PRIMARY KEY,\n  painter_num INT,\n  FOREIGN KEY (painter_num)\n    REFERENCES painter\n);","ALTER TABLE class\n  ADD FOREIGN KEY (crs_code)\n  REFERENCES course;","-- M:N fix: bridge table\nCREATE TABLE enroll (\n  class_code INT, stu_num INT,\n  PRIMARY KEY (class_code, stu_num)\n);","-- 3NF-style check: no repeats\nSELECT s.STU_LNAME, c.CRS_CODE\nFROM student s JOIN enroll e\n ON s.STU_NUM = e.STU_NUM\nJOIN class c\n ON c.CLASS_CODE = e.CLASS_CODE;"];
+const hl=t=>t.replace(/\b(PRIMARY KEY|FOREIGN KEY|REFERENCES|CREATE TABLE|ALTER TABLE|ADD|NOT NULL|UNIQUE|SELECT|FROM|WHERE|JOIN|ON|1NF|2NF|3NF)\b/g,'<span class="kw">$1</span>').replace(/\b(INT)\b/g,'<span class="fn">$1</span>').replace(/(--.*)/g,'<span class="cm">$1</span>');
+let qi=0,ci=0;const ty=$("#typed");
+(function tick(){const q=qs[qi];ci++;ty.innerHTML=hl(q.slice(0,ci))+'<span class="cur"></span>';if(ci>=q.length){ci=0;qi=(qi+1)%qs.length;setTimeout(tick,2200)}else setTimeout(tick,45)})();
+addEventListener("scroll",()=>{const h=document.documentElement;$("#bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";let cur="";$$("section").forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))});
+
+(function(){const cv=$("#bg"),cx=cv.getContext("2d");let W,H,mx=-999,my=-999;const G=48,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const WD="PRIMARY KEY,FOREIGN KEY,ENTITY,ATTRIBUTE,1NF,2NF,3NF,NOT NULL,UNIQUE,JOIN,CREATE TABLE,ERD".split(",");
+let sh=[],wd=[],cy=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;sh=Array.from({length:Math.min(22,W/60|0)},(_,i)=>({t:i%3,x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,s:16+Math.random()*14,g:0}));wd=Array.from({length:10},()=>({w:WD[Math.random()*WD.length|0],x:Math.random()*W,y:Math.random()*H,v:.3+Math.random()*.5}));cy=Array.from({length:3},()=>({x:Math.random()*W,y:Math.random()*H,s:20+Math.random()*20,v:.15+Math.random()*.2}))};rs();addEventListener("resize",rs);addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY});
+const shape=(o)=>{cx.strokeStyle=o.g>.1?`rgba(244,114,182,${.4+o.g*.5})`:"rgba(167,139,250,.35)";cx.shadowColor="#f472b6";cx.shadowBlur=o.g*14;cx.lineWidth=1.2;cx.beginPath();if(o.t===0)cx.rect(o.x-o.s,o.y-o.s*.6,o.s*2,o.s*1.2);else if(o.t===1){cx.moveTo(o.x,o.y-o.s*.8);cx.lineTo(o.x+o.s,o.y);cx.lineTo(o.x,o.y+o.s*.8);cx.lineTo(o.x-o.s,o.y);cx.closePath()}else cx.ellipse(o.x,o.y,o.s,o.s*.6,0,0,7);cx.stroke();cx.shadowBlur=0};
+const foot=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),l=9;cx.moveTo(x2,y2);[.5,-.5].forEach(d=>{cx.moveTo(x2,y2);cx.lineTo(x2-Math.cos(a+d)*l,y2-Math.sin(a+d)*l)})};
+function draw(){cx.clearRect(0,0,W,H);cx.strokeStyle="rgba(139,92,246,.07)";cx.lineWidth=1;cx.beginPath();for(let x=0;x<W;x+=G){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=0;y<H;y+=G){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
+cy.forEach(c=>{if(!still)c.y-=c.v;if(c.y<-80){c.y=H+60;c.x=Math.random()*W}cx.strokeStyle="rgba(240,171,252,.16)";for(let k=0;k<3;k++){cx.beginPath();cx.ellipse(c.x,c.y+k*c.s*.5,c.s,c.s*.3,0,0,7);cx.stroke()}});
+cx.font="12px Consolas,monospace";wd.forEach(w=>{if(!still)w.y+=w.v;if(w.y>H+20){w.y=-20;w.x=Math.random()*W}cx.fillStyle="rgba(167,139,250,.22)";cx.fillText(w.w,w.x,w.y)});
+sh.forEach(o=>{const d=Math.hypot(mx-o.x,my-o.y);o.g=d<220?1-d/220:0;if(!still){o.x+=o.vx;o.y+=o.vy;if(d<220){o.x+=(mx-o.x)*.01;o.y+=(my-o.y)*.01}else{o.x+=(Math.round(o.x/G)*G-o.x)*.02;o.y+=(Math.round(o.y/G)*G-o.y)*.02}if(o.x<0||o.x>W)o.vx*=-1;if(o.y<0||o.y>H)o.vy*=-1}});
+cx.strokeStyle="rgba(139,92,246,.25)";cx.beginPath();sh.forEach((a,i)=>{const b=sh[(i+1)%sh.length];cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);foot(a.x,a.y,b.x,b.y)});cx.stroke();
+sh.forEach(shape);const nr=[...sh].sort((a,b)=>Math.hypot(a.x-mx,a.y-my)-Math.hypot(b.x-mx,b.y-my)).slice(0,3);nr.forEach(o=>{if(o.g>0){cx.strokeStyle=`rgba(34,211,238,${o.g*.6})`;cx.beginPath();cx.moveTo(mx,my);cx.lineTo(o.x,o.y);cx.stroke()}});
+if(!still)requestAnimationFrame(draw)}draw()})();
+
+</script>
+</body>
+</html>

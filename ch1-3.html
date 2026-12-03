@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals of Database · Chapter 1 Part 3 · Study Guide</title>
+<style>
+:root{--bg:#06030c;--card:rgba(20,12,38,.80);--line:#2e1c52;--p:#a855f7;--p2:#7c3aed;--p3:#d8b4fe;--pk:#e879f9;--cy:#22d3ee;--tx:#e9e3f5;--mut:#9a8fb5;--str:#86efac;--num:#fbbf24;--ok:#34d399;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif;line-height:1.75;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.glow{position:fixed;z-index:0;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none}
+.g1{width:480px;height:480px;background:#6d28d9;top:-120px;right:-100px}.g2{width:420px;height:420px;background:#be185d;bottom:-160px;left:-120px;opacity:.18}
+nav,header,main,footer{position:relative;z-index:2}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kw{color:var(--pk);font-weight:700}.fn{color:var(--p3)}.str{color:var(--str)}.num{color:var(--num)}.cm{color:var(--mut)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--p2),var(--pk),var(--cy));z-index:99}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#08040fdd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:8px 14px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--p3);margin-right:8px}nav .pg{margin-left:auto;font-size:12px;color:var(--cy);padding-left:10px}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:20px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--p);background:#2a1052}
+/* hero */
+header{max-width:1100px;margin:70px auto 10px;padding:0 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--cy);border:1px solid #164e63;background:#083344aa;padding:3px 12px;border-radius:20px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.15;margin:14px 0;background:linear-gradient(90deg,#fff,var(--p3) 45%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:520px}
+.term{margin-top:18px;background:#0a0615ee;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px #7c3aed33;overflow:hidden}
+.term .tb{display:flex;gap:6px;padding:8px 12px;background:#10091f;border-bottom:1px solid var(--line)}.tb i{width:10px;height:10px;border-radius:50%}
+.tb i:nth-child(1){background:#f87171}.tb i:nth-child(2){background:#fbbf24}.tb i:nth-child(3){background:#34d399}
+.term pre{padding:14px 16px;min-height:96px;font-size:14px;white-space:pre-wrap}
+.cur{display:inline-block;width:8px;height:15px;background:var(--p3);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{perspective:1000px;height:360px;display:flex;align-items:center;justify-content:center}
+.orbit{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-14deg);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(360deg)}}@keyframes spinr{to{transform:rotateY(-360deg)}}
+.tbl{position:absolute;left:-62px;top:-46px;width:124px;background:linear-gradient(160deg,#2a1052,#12091f);border:1px solid var(--p);border-radius:8px;font-size:10px;font-family:Consolas,monospace;box-shadow:0 0 18px #a855f755;transform:rotateY(calc(var(--i)*60deg)) translateZ(190px)}
+.tbl b{display:block;background:var(--p2);color:#fff;padding:3px 8px;border-radius:7px 7px 0 0;font-size:11px}.tbl span{display:block;padding:2px 8px;color:var(--p3)}
+.dbw{position:absolute;left:-60px;top:-85px;width:120px;transform-style:preserve-3d;animation:spinr 22s linear infinite}
+.disc{position:relative;width:120px;height:46px;margin-top:2px;background:linear-gradient(90deg,#3b0f7a,#a855f7 45%,#5b21b6);filter:drop-shadow(0 0 14px #a855f799)}
+.disc::before{content:"";position:absolute;top:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0abfc,#a855f7);}
+.disc::after{content:"";position:absolute;bottom:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#3b0f7a,#6d28d9 50%,#4c1d95);z-index:-1}
+.disc:not(:first-child)::before{background:linear-gradient(135deg,#c084fc,#7c3aed)}
+.disc i{position:absolute;right:16px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pl 2s infinite}@keyframes pl{50%{opacity:.25}}
+.disc:nth-child(2) i{animation-delay:.6s}.disc:nth-child(3) i{animation-delay:1.2s}
+/* layout */
+main{max-width:1000px;margin:auto;padding:0 18px 60px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:30px 0}
+.stat{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--p3);font-family:Consolas,monospace}.stat span{font-size:13px;color:var(--mut)}
+section{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;margin:28px 0;overflow:hidden;transition:.3s}
+section:hover{border-color:#6b34c4;box-shadow:0 0 40px #7c3aed26}
+section.done{border-color:#065f46}
+.top{display:flex;align-items:center;gap:10px;padding:11px 18px;background:#0a0514;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#3b2468}
+.top .t{flex:1;font-size:13px;color:var(--mut);min-width:120px}
+.tag{font-size:11px;color:var(--p3);background:#2a1052;border-radius:10px;padding:2px 9px}
+.tr,.dn{cursor:pointer;border:0;border-radius:8px;padding:6px 13px;font-weight:600;font-size:13px;color:#fff}
+.tr{background:linear-gradient(90deg,var(--p2),var(--p))}.dn{background:#1b1030;border:1px solid var(--line);color:var(--mut)}
+.dn.on{background:#064e3b;border-color:var(--ok);color:var(--ok)}.tr:hover{filter:brightness(1.2)}
+.body{padding:22px 26px}
+h2{font-size:25px;color:#fff;margin-bottom:6px}h2 .n{color:var(--pk);font-family:Consolas,monospace;margin-right:10px}
+.lead{color:var(--p3);margin-bottom:12px;font-size:15px}
+h3{color:var(--p3);margin:18px 0 6px;font-size:17px}
+p,li{color:#d6cdea}ul{margin:6px 0 6px 22px}li::marker{color:var(--p)}b,strong{color:#fff}
+.box{background:#0a0514cc;border-left:3px solid var(--p);border-radius:8px;padding:12px 16px;margin:12px 0}
+.box.tip{border-color:var(--num)}.box.tip::before{content:"💡 EXAM TIP";display:block;font-size:11px;letter-spacing:1px;color:var(--num);margin-bottom:2px}
+.box.rem{border-color:var(--cy)}.box.rem::before{content:"📌 REMEMBER";display:block;font-size:11px;letter-spacing:1px;color:var(--cy);margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.chip{background:#150b28;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--p);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed33}
+.chip small{display:none;color:var(--p3);margin-top:4px}.chip.o small{display:block}.chip.o{border-color:var(--cy)}
+.ar{display:none;direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",sans-serif;border-top:1px dashed var(--p2);margin-top:16px;padding-top:12px}
+.ar.show{display:block}.ar h3{color:var(--pk)}.ar ul{margin:6px 22px 6px 0}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;max-width:100%}
+.tw{overflow-x:auto}td,th{border:1px solid var(--line);padding:7px 14px;text-align:left}th{background:#2a1052;color:#fff}td{background:#0a0514aa}
+pre.sql{background:#07030f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13.5px;overflow-x:auto;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.node{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#150b28;cursor:pointer;transition:.3s;font-weight:600}
+.node.on{background:linear-gradient(90deg,var(--p2),var(--pk));border-color:var(--p3);box-shadow:0 0 18px var(--p);color:#fff}
+.arrow{color:var(--p)}.arrow.go{animation:mv 1s infinite}@keyframes mv{50%{transform:translateX(5px);color:var(--cy)}}
+button.b{cursor:pointer;background:#150b28;color:var(--p3);border:1px solid var(--p2);border-radius:8px;padding:7px 14px;font-size:13px;margin:2px}
+button.b:hover,button.b.on{background:var(--p2);color:#fff}
+.sel{opacity:.55}.sel.y{opacity:1;border-color:var(--ok);color:var(--ok)}
+.layer{padding:11px 16px;border-radius:10px;margin:6px 0;cursor:pointer;border:1px solid var(--line);background:#150b28;transition:.25s}
+.layer:hover,.layer.on{border-color:var(--cy);transform:scale(1.015)}.layer small{display:none;color:var(--p3)}.layer.on small{display:block}
+svg text{font-family:Segoe UI,sans-serif;font-size:12px;fill:#e9e3f5}svg .bx{fill:#1b0f33;stroke:var(--p);stroke-width:1.4}svg .ln{stroke:var(--cy);stroke-width:1.5;fill:none;stroke-dasharray:5 4;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-18}}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{perspective:700px;height:132px;cursor:pointer}.card>div{position:relative;width:100%;height:100%;transition:.55s;transform-style:preserve-3d}.card.f>div{transform:rotateY(180deg)}
+.card .a,.card .z{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:13px}
+.card .a{background:linear-gradient(135deg,#2a1052,#12091f);color:#fff;font-weight:700;font-size:16px;font-family:Consolas,monospace}
+.card .z{background:#07030f;transform:rotateY(180deg);border-color:var(--p);color:#d6cdea;flex-direction:column;gap:3px}
+.q{background:#07030fcc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.qt{font-weight:600;color:#fff;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#150b28;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;transition:.2s}
+.opt:hover{border-color:var(--p);padding-left:16px}.opt.ok{background:#064e3b;border-color:var(--ok)}.opt.no{background:#4c1218;border-color:var(--bad)}
+.ex{display:none;margin-top:8px;font-size:13px;color:var(--p3)}.ex.show{display:block}
+.sc{position:sticky;top:60px;float:right;z-index:5;background:linear-gradient(90deg,var(--p2),var(--pk));padding:6px 16px;border-radius:20px;font-weight:700;box-shadow:0 0 20px var(--p)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{height:300px;transform:scale(.8)}.tbl{transform:rotateY(calc(var(--i)*60deg)) translateZ(150px)}}
+@media(max-width:600px){.body{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hl{background:#4c1d95!important;color:#fff}td.cl{cursor:pointer}
+.node.bad{border-color:var(--bad);color:var(--bad);background:#2a0b12}.node.good{border-color:var(--ok);color:var(--ok);background:#06281f}
+tr.bad td{background:#4c1218}.dup{box-shadow:0 0 14px var(--bad);border-color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.pro{border-left-color:var(--ok)}.con{border-left-color:var(--bad)}.msg{min-height:44px}
+/* ---- Part 3 theme variant: magenta-violet, sidebar navigation ---- */
+:root{--bg:#05020a;--card:rgba(16,7,30,.84);--line:#34205c;--p:#8b5cf6;--p2:#6d28d9;--p3:#c4b5fd;--pk:#f472b6;--cy:#60a5fa;--tx:#ece6fa}
+body{background:radial-gradient(900px 500px at 15% -10%,#3b0a6b66,transparent 60%),#05020a}
+.g1{background:#9333ea;top:auto;bottom:-140px;right:-120px}.g2{background:#db2777;top:-140px;left:-100px;bottom:auto;opacity:.2}
+header{grid-template-columns:.95fr 1.05fr}.scene{order:-1;position:relative}
+.scene::before{content:"";position:absolute;width:430px;height:120px;border-radius:50%;border:1px solid #f472b655;box-shadow:inset 0 0 40px #8b5cf655,0 0 30px #f472b633;transform:translateY(125px)}
+.disc{background:linear-gradient(90deg,#3b0764,#c026d3 48%,#581c87);filter:drop-shadow(0 0 14px #e879f9aa)}
+.disc::before{background:linear-gradient(135deg,#fbcfe8,#c026d3)}.disc:not(:first-child)::before{background:linear-gradient(135deg,#e879f9,#7e22ce)}
+.disc::after{background:linear-gradient(90deg,#3b0764,#7e22ce 50%,#4a044e)}.disc i{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.tbl{border-color:#f472b6;background:linear-gradient(160deg,#3b0764,#12041f);box-shadow:0 0 18px #f472b655}.tbl b{background:linear-gradient(90deg,#7e22ce,#db2777)}
+h1{background:linear-gradient(90deg,#fff,#f0abfc 40%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:var(--pk);border-color:#831843;background:#500724aa}
+#bar{background:linear-gradient(90deg,#8b5cf6,#f472b6,#60a5fa)}
+section{border-radius:22px;border-left:4px solid var(--p);background:linear-gradient(180deg,rgba(24,10,46,.88),rgba(10,4,20,.92))}
+section:hover{border-left-color:var(--pk);box-shadow:0 0 40px #db277722}
+.top{background:linear-gradient(90deg,#1e0a3a,#0a0514)}
+.dots i:nth-child(1){background:#f472b6}.dots i:nth-child(2){background:#a78bfa}.dots i:nth-child(3){background:#60a5fa}
+h2{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+h2 .n{background:linear-gradient(135deg,#f472b6,#8b5cf6);color:#fff;border-radius:8px;padding:0 9px;font-size:18px}
+.tr{background:linear-gradient(90deg,#db2777,#7c3aed)}.chip{border-radius:14px}.chip:hover{border-color:var(--pk)}
+th{background:linear-gradient(90deg,#3b0764,#4c1d95)}.stat b{color:var(--pk)}
+@media(min-width:1100px){nav{top:0;bottom:0;right:auto;width:250px;flex-direction:column;align-items:stretch;gap:3px;padding:18px 12px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;white-space:normal}
+nav b{font-size:16px;margin:0 0 10px 6px}nav a{border-radius:10px;font-size:13px;line-height:1.3}nav .pg{margin:12px 6px 0;padding:0}body{padding-left:250px}html{scroll-padding-top:20px}header{margin-top:40px}.sc{top:20px}#bar{left:250px}}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{order:0}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div class="glow g1"></div><div class="glow g2"></div><div id="bar"></div>
+<nav id="nav"><b class="mono">&gt;_ ch1-3</b><a href="index.html">⌂ Home</a><a href="ch1-2.html">← Previous part</a><a href="ch2-1.html">Next part →</a></nav>
+
+<header>
+  <div>
+    <span class="eyebrow mono">CHAPTER 1 · PART 3 · DATABASE SYSTEMS</span>
+    <h1>Fundamentals of Database</h1>
+    <p class="sub">Components, people, DBMS functions, relationships, the relational model and centralized vs client-server designs. Everything in the Part 3 slides, explained so you can study from this page alone.</p>
+    <div class="term"><div class="tb"><i></i><i></i><i></i></div><pre class="mono" id="typed"></pre></div>
+  </div>
+  <div class="scene" aria-hidden="true"><div class="orbit">
+    <div class="dbw"><div class="disc"><i></i></div><div class="disc"><i></i></div><div class="disc"><i></i></div></div>
+    <div class="tbl" style="--i:0"><b>agent</b><span>AGENT_CODE</span><span>AGENT_LNAME</span></div><div class="tbl" style="--i:1"><b>customer</b><span>CUS_CODE</span><span>AGENT_CODE</span></div><div class="tbl" style="--i:2"><b>professor</b><span>Prof#</span><span>Office#</span></div><div class="tbl" style="--i:3"><b>student</b><span>Stud#</span><span>Prof#</span></div><div class="tbl" style="--i:4"><b>painter</b><span>Painter_ID</span><span>Name</span></div><div class="tbl" style="--i:5"><b>painting</b><span>Painting_ID</span><span>Painter_ID</span></div>
+  </div></div>
+</header>
+
+<main id="main">
+  <div class="intro">
+    <div class="stat"><b>10</b><span>study modules</span></div>
+    <div class="stat"><b>14</b><span>flip-card key terms</span></div>
+    <div class="stat"><b>20</b><span>practice questions</span></div>
+    <div class="stat"><b>AR</b><span>Arabic toggle on every part</span></div>
+  </div>
+</main>
+<footer class="mono">-- end of chapter 1 · part 3 · <span class="kw">COMMIT</span>;</footer>
+
+<script>
+const S=[
+{id:"components",tag:"Slides 1–2, 5",t:"The Five Components of a Database System",lead:"A database system is much more than a database file.",
+en:`<p>A working database system is built from <b>five components</b> that must cooperate: <b>hardware, software, people, procedures and data</b>. Remove any one and the system stops being useful.</p>
+<div class="box rem"><b>Analogy:</b> think of a restaurant. Kitchen equipment = hardware, recipes and cooking tools = software, chefs and waiters = people, house rules = procedures, ingredients = data.</div>
+<h3>🎮 Interactive: the component stack (tap a layer)</h3>
+<div id="stack"></div>
+<div class="tw"><table><tr><th>Component</th><th>What it includes</th></tr>
+<tr><td><b>1 · Hardware</b></td><td>The computer and its peripherals</td></tr>
+<tr><td><b>2 · Software</b></td><td>Operating system software, DBMS software, application programs and utilities</td></tr>
+<tr><td><b>3 · People</b></td><td>Everyone who administers, designs, builds or uses the system (next section)</td></tr>
+<tr><td><b>4 · Procedures</b></td><td>Instructions and rules governing the design and use of the system</td></tr>
+<tr><td><b>5 · Data</b></td><td>The collection of facts stored in the database</td></tr></table></div>
+<div class="box tip">Memorise the order <b>H-S-P-P-D</b>: Hardware, Software, People, Procedures, Data. Do not confuse the <b>DBMS</b> (one piece of software) with the whole <b>database system</b>.</div>`,
+ar:`<p>نظام قاعدة البيانات يتكون من خمسة مكونات متعاونة: العتاد (Hardware)، البرمجيات (Software)، الأشخاص (People)، الإجراءات (Procedures)، والبيانات (Data).</p><div class="box rem">تشبيه المطعم: المعدات = العتاد، الوصفات وأدوات الطبخ = البرمجيات، الطباخون والنُدُل = الأشخاص، قواعد المطعم = الإجراءات، المكونات = البيانات.</div><ul><li><b>العتاد:</b> الحاسوب والأجهزة الطرفية.</li><li><b>البرمجيات:</b> نظام التشغيل، الـ DBMS، برامج التطبيقات والأدوات المساعدة.</li><li><b>الأشخاص:</b> كل من يدير النظام أو يصممه أو يستخدمه.</li><li><b>الإجراءات:</b> تعليمات وقواعد تحكم تصميم النظام واستخدامه.</li><li><b>البيانات:</b> مجموعة الحقائق المخزنة في القاعدة.</li></ul>`},
+
+{id:"people",tag:"Slides 3–4",t:"People: Who Works with the System",lead:"Five different roles, five different jobs.",
+en:`<div class="grid">
+<div class="chip o"><b class="fn">🖥️ Systems administrator</b><small>Manages the actual running and maintenance of the database system's hardware and software environment.</small></div>
+<div class="chip o"><b class="fn">🛡️ Database administrator (DBA)</b><small>Authorises access, coordinates, controls and monitors use of the database, acquires software and hardware resources, and monitors the efficiency of operations.</small></div>
+<div class="chip o"><b class="fn">📐 Database designer</b><small>Defines the content, structure, constraints, and the functions or transactions run against the database.</small></div>
+<div class="chip o"><b class="fn">💻 Systems analysts &amp; programmers</b><small>Analysts talk to end users and understand their needs; programmers write the application programs that satisfy them.</small></div>
+<div class="chip o"><b class="fn">👤 End users</b><small>Use the data for queries and reports, and update the database content.</small></div></div>
+<h3>The big picture (animated)</h3>
+<div class="tw"><svg viewBox="0 0 640 280" width="100%" style="min-width:560px">
+<rect class="bx" x="10" y="15" width="160" height="34" rx="6"/><text x="22" y="37">Procedures &amp; standards</text>
+<rect class="bx" x="210" y="15" width="170" height="34" rx="6"/><text x="222" y="37">Database administrator</text>
+<rect class="bx" x="420" y="15" width="150" height="34" rx="6"/><text x="440" y="37">Database designer</text>
+<rect class="bx" x="10" y="125" width="110" height="34" rx="6"/><text x="30" y="147">End users</text>
+<rect class="bx" x="150" y="125" width="190" height="34" rx="6"/><text x="160" y="147">Analysts &amp; programmers</text>
+<rect class="bx" x="440" y="125" width="150" height="34" rx="6"/><text x="452" y="147">System administrator</text>
+<rect class="bx" x="60" y="225" width="150" height="34" rx="6" style="fill:#3b1782"/><text x="76" y="247">Application programs</text>
+<rect class="bx" x="300" y="225" width="150" height="34" rx="6" style="fill:#3b1782"/><text x="330" y="247">DBMS + data</text>
+<rect class="bx" x="490" y="225" width="110" height="34" rx="6"/><text x="518" y="247">Hardware</text>
+<path class="ln" d="M210 32 L170 32"/><text x="172" y="62" style="font-size:10px">writes &amp; enforces</text>
+<path class="ln" d="M495 49 L430 225"/><text x="470" y="150" style="font-size:10px">designs</text>
+<path class="ln" d="M300 49 L360 225"/><text x="338" y="110" style="font-size:10px">manages</text>
+<path class="ln" d="M515 159 L545 225"/><text x="540" y="196" style="font-size:10px">manages</text>
+<path class="ln" d="M65 159 L100 225"/><text x="42" y="196" style="font-size:10px">use</text>
+<path class="ln" d="M245 159 L170 225"/><text x="212" y="196" style="font-size:10px">write</text>
+<path class="ln" d="M210 242 L300 242"/><text x="236" y="236" style="font-size:10px">access</text></svg></div>
+<h3>🎮 Interactive: who would do this job?</h3>
+<p id="rq" class="box"></p><div id="ro"></div><p id="rf" class="msg"></p><button class="b" id="rn">Next scenario ▶</button>
+<div class="box tip">DBA = <b>people &amp; permissions &amp; monitoring</b>. System administrator = <b>machines</b>. Designer = <b>structure</b>. Analyst = <b>needs</b>. Don't swap them.</div>`,
+ar:`<ul><li><b>مدير النظام (Systems administrator):</b> يدير تشغيل وصيانة بيئة العتاد والبرمجيات.</li><li><b>مدير قاعدة البيانات (DBA):</b> يمنح صلاحيات الوصول وينسق ويراقب الاستخدام ويوفر الموارد ويراقب كفاءة العمليات.</li><li><b>مصمم قاعدة البيانات:</b> يحدد المحتوى والبنية والقيود والوظائف/المعاملات.</li><li><b>المحللون والمبرمجون:</b> المحلل يتواصل مع المستخدمين ويفهم احتياجاتهم، والمبرمج يكتب البرامج.</li><li><b>المستخدمون النهائيون:</b> يستخدمون البيانات للاستعلامات والتقارير ويحدّثون المحتوى.</li></ul><p>في الرسم: الـ DBA يكتب الإجراءات ويفرضها ويدير القاعدة، المصمم يصمم، مدير النظام يدير العتاد، المبرمجون يكتبون التطبيقات، والمستخدمون يستخدمونها للوصول إلى الـ DBMS.</p>`},
+
+{id:"types",tag:"Slides 6–7",t:"Complexity & Types of Database Systems",lead:"Not every organisation needs the same kind of database.",
+en:`<h3>What makes a database system complex?</h3>
+<div class="grid"><div class="chip"><b>🏢 Size</b><small>More staff and data mean more complexity.</small></div><div class="chip"><b>⚙️ Function</b><small>What the organisation does decides what the system must do.</small></div><div class="chip"><b>🎭 Corporate culture</b><small>How people work and share information.</small></div><div class="chip"><b>🌍 Activities &amp; environment</b><small>The organisation's day-to-day operations and surroundings.</small></div></div>
+<h3>Four ways to classify database systems</h3>
+<div class="tw"><table><tr><th>Criterion</th><th>Categories</th></tr>
+<tr><td><b>Number of users</b></td><td>Single-user (desktop database) · Multiuser (workgroup database, enterprise database)</td></tr>
+<tr><td><b>Scope / limitation</b></td><td>Desktop · Workgroup · Enterprise</td></tr>
+<tr><td><b>Location</b></td><td>Centralized · Distributed</td></tr>
+<tr><td><b>Use</b></td><td>Transactional · Decision support · Data warehouse</td></tr></table></div>
+<h3>🎮 Interactive: build a profile</h3>
+<button class="b on" data-ty="d">One person's PC</button><button class="b" data-ty="w">A department team</button><button class="b" data-ty="e">The whole company</button>
+<div class="tw"><table id="tyt"></table></div><p id="tyx" class="cm"></p>
+<div class="box rem">The four criteria are <b>independent lenses</b>: a database can be, say, <i>multiuser + enterprise + centralized + transactional</i> all at once.</div>`,
+ar:`<p><b>عوامل تعقيد النظام:</b> حجم المؤسسة، وظيفتها، ثقافتها المؤسسية، ونشاطاتها وبيئتها.</p><ul><li><b>حسب عدد المستخدمين:</b> مستخدم واحد (سطح المكتب) أو متعدد (مجموعة عمل/مؤسسة).</li><li><b>حسب النطاق:</b> سطح مكتب، مجموعة عمل، مؤسسة.</li><li><b>حسب الموقع:</b> مركزية أو موزعة.</li><li><b>حسب الاستخدام:</b> معاملاتية، دعم قرار، مستودع بيانات.</li></ul><div class="box rem">المعايير الأربعة مستقلة، فقد تكون القاعدة متعددة المستخدمين ومؤسسية ومركزية ومعاملاتية في آن واحد.</div>`},
+
+{id:"functions",tag:"Slide 8",t:"DBMS Functions",lead:"Nine jobs a DBMS performs behind the scenes.",
+en:`<p>Tap each function to see what it means in practice:</p>
+<div class="grid">
+<div class="chip"><b>1 · Data dictionary management</b><small>Stores the definitions of data elements and their relationships (the metadata) and answers every program that needs them.</small></div>
+<div class="chip"><b>2 · Data storage management</b><small>Handles the complex physical structures that hold data, so users never worry about where bytes live.</small></div>
+<div class="chip"><b>3 · Data transformation &amp; presentation</b><small>Converts physically stored data into the logical format users and programs expect.</small></div>
+<div class="chip"><b>4 · Security management</b><small>Enforces who may see or change which data.</small></div>
+<div class="chip"><b>5 · Multi-user access control</b><small>Lets many users work at the same time without corrupting the data.</small></div>
+<div class="chip"><b>6 · Backup &amp; recovery</b><small>Saves copies and restores the database after failures.</small></div>
+<div class="chip"><b>7 · Data integrity management</b><small>Applies rules that keep data correct and reduce redundancy.</small></div>
+<div class="chip"><b>8 · Access languages &amp; APIs (DDL, DML)</b><small>Provides languages such as SQL and interfaces for programs to talk to the DBMS.</small></div>
+<div class="chip"><b>9 · Communication interfaces</b><small>Allows access over networks and the Internet, e.g. from web browsers.</small></div></div>
+<h3>DDL vs. DML</h3>
+<div class="tw"><table><tr><th></th><th>DDL (Data Definition Language)</th><th>DML (Data Manipulation Language)</th></tr><tr><td><b>Works on</b></td><td>The <b>structure</b> (schema)</td><td>The <b>data</b> inside</td></tr><tr><td><b>Typical commands</b></td><td class="mono">CREATE, ALTER, DROP</td><td class="mono">SELECT, INSERT, UPDATE, DELETE</td></tr></table></div>
+<h3>🎮 Interactive: sort the statements</h3><div id="dd"></div><p id="ddm" class="cm"></p>
+<div class="box tip">Mnemonic: <b>D</b>efinition = <b>D</b>esign the container; <b>M</b>anipulation = <b>M</b>ove the contents.</div>`,
+ar:`<p>وظائف الـ DBMS التسع: (1) إدارة قاموس البيانات (تعريفات البيانات وعلاقاتها)، (2) إدارة تخزين البيانات، (3) تحويل البيانات وعرضها بالشكل المنطقي المتوقع، (4) إدارة الأمان، (5) التحكم بوصول المستخدمين المتعددين، (6) النسخ الاحتياطي والاسترجاع، (7) إدارة سلامة البيانات وتقليل التكرار، (8) لغات الوصول (DDL و DML) وواجهات برمجة التطبيقات، (9) واجهات الاتصال (الشبكة والإنترنت).</p><ul><li><b>DDL:</b> يعمل على البنية (CREATE, ALTER, DROP).</li><li><b>DML:</b> يعمل على البيانات (SELECT, INSERT, UPDATE, DELETE).</li></ul>`},
+
+{id:"models",tag:"Slide 9",t:"Database Models: Conceptual vs. Implementation",lead:"Same data, two different levels of description.",
+en:`<div class="box"><b class="kw">Database model</b>: a collection of <b>logical constructs</b> used to represent the <b>data structure</b> and the <b>data relationships</b> found inside a database.</div>
+<div class="tw"><table><tr><th></th><th>Conceptual model</th><th>Implementation model</th></tr><tr><td><b>Focus</b></td><td>The logical nature of the data representation</td><td>How data is represented in the database / how structures are implemented</td></tr><tr><td><b>Answers</b></td><td><b>WHAT</b> is represented</td><td><b>HOW</b> it is represented</td></tr><tr><td><b>Audience</b></td><td>Designers and business users</td><td>Database builders and the DBMS</td></tr></table></div>
+<h3>🎮 Interactive: one fact, two views</h3>
+<button class="b on" data-cm="c">Conceptual (what)</button><button class="b" data-cm="i">Implementation (how)</button>
+<pre class="sql mono" id="cmo"></pre><p id="cmt" class="cm"></p>
+<div class="box rem">Part 2's hierarchical, network, relational and object-oriented models are <b>implementation</b> models.</div>`,
+ar:`<p><b>نموذج قاعدة البيانات:</b> مجموعة تراكيب منطقية تمثل بنية البيانات والعلاقات بينها.</p><ul><li><b>النموذج المفاهيمي (Conceptual):</b> يركز على الطبيعة المنطقية، أي <b>ماذا</b> يُمثَّل وليس كيف.</li><li><b>نموذج التنفيذ (Implementation):</b> يركز على <b>كيف</b> تُمثَّل البيانات وكيف تُنفَّذ الهياكل.</li></ul><div class="box rem">النماذج الهرمي والشبكي والعلائقي والكائني (من البارت 2) هي نماذج تنفيذ.</div>`},
+
+{id:"relationships",tag:"Slides 10, 18–20",t:"Relationships: 1:1, 1:M, M:N",lead:"How records in one entity connect to records in another.",
+en:`<div class="tw"><table><tr><th>Type</th><th>Rule</th><th>Lecture example</th></tr>
+<tr><td><b>One-to-one (1:1)</b></td><td>Each record on one side matches exactly one on the other side</td><td>EMPLOYEE (1) manages STORE (1): a store has one manager and a manager runs one store</td></tr>
+<tr><td><b>One-to-many (1:M)</b></td><td>One record matches many on the other side, but each of those matches only one</td><td>PAINTER (1) paints PAINTING (M)</td></tr>
+<tr><td><b>Many-to-many (M:N)</b></td><td>Records on both sides can match many on the other side</td><td>EMPLOYEE (M) learns SKILL (N)</td></tr></table></div>
+<h3>🎮 Interactive: draw the relationship</h3>
+<button class="b on" data-rl="a">1:1</button><button class="b" data-rl="b">1:M</button><button class="b" data-rl="c">M:N</button>
+<div class="tw"><svg id="rsvg" viewBox="0 0 520 300" width="100%" style="min-width:420px"></svg></div><p id="rlt"></p>
+<div class="box rem">Practical note (standard design practice, beyond the slides): in tables, a <b>1:M</b> link is stored with a <b>foreign key on the "many" side</b>, and an <b>M:N</b> link needs a third <b>bridge table</b>.</div>
+<div class="box tip">Read the sentence both ways. "Each painting has <i>one</i> painter" and "a painter has <i>many</i> paintings" → 1:M.</div>`,
+ar:`<ul><li><b>واحد-لواحد (1:1):</b> كل سجل يقابله سجل واحد فقط، مثل الموظف يدير متجراً واحداً والمتجر له مدير واحد.</li><li><b>واحد-لمتعدد (1:M):</b> الرسام يرسم لوحات كثيرة، وكل لوحة لرسام واحد فقط.</li><li><b>متعدد-لمتعدد (M:N):</b> الموظف يتعلم مهارات كثيرة، والمهارة يتعلمها موظفون كثيرون.</li></ul><p>جرّب الأزرار لرسم الخطوط بين الرسامين واللوحات. ملاحظة تصميمية: علاقة 1:M تُخزَّن بمفتاح أجنبي في جانب "المتعدد"، وعلاقة M:N تحتاج جدولاً ثالثاً وسيطاً.</p>`},
+
+{id:"relational",tag:"Slides 11–13",t:"The Relational Model: Structure & Linking",lead:"Tables connected by shared values, not by pointers.",
+en:`<ul><li>An <b>RDBMS</b> lets users work with data in a <b>human-friendly logical</b> way.</li><li>The database is seen as a <b>collection of tables</b>.</li><li>Each table is a series of <b>row/column intersections</b>.</li><li>Tables (relations) are <b>related</b> by sharing a <b>common entity characteristic</b>.</li><li>The relationship type is often drawn in a <b>relational schema</b>.</li><li>A table gives complete data and <b>structural independence</b>.</li></ul>
+<div class="box rem"><b>Contrast with Part 2:</b> hierarchical and network models link records with <b>physical pointers</b>; the relational model links tables through <b>matching values</b> such as Prof# or AGENT_CODE.</div>
+<h3>🎮 Interactive: follow the link</h3>
+<button class="b on" data-ex="a">AGENT ↔ CUSTOMER</button><button class="b" data-ex="p">PROFESSOR ↔ STUDENT</button>
+<div class="tw"><table id="lp"></table></div><div class="tw"><table id="lc"></table></div><pre class="sql mono" id="lq"></pre>
+<div class="tw"><svg viewBox="0 0 560 70" width="100%" style="min-width:420px"><rect class="bx" x="20" y="18" width="150" height="34" rx="6"/><text id="ta" x="42" y="40">AGENT (1)</text><rect class="bx" x="390" y="18" width="150" height="34" rx="6"/><text id="tb" x="402" y="40">CUSTOMER (M)</text><path class="ln" d="M170 35 L390 35"/><text id="tk" x="215" y="28" style="fill:#f472b6">link through AGENT_CODE</text></svg></div>`,
+ar:`<ul><li>الـ RDBMS يسمح بالتعامل مع البيانات بشكل منطقي قريب من الإنسان.</li><li>قاعدة البيانات تُرى كمجموعة جداول، وكل جدول صفوف وأعمدة.</li><li>الجداول (العلاقات) ترتبط ببعضها عبر خاصية مشتركة (مثل Prof# أو AGENT_CODE).</li><li>يُعرض نوع العلاقة غالباً في مخطط علائقي (Relational schema).</li><li>الجدول يعطي بيانات كاملة واستقلالاً بنيوياً.</li></ul><div class="box rem">الفرق عن البارت 2: الهرمي والشبكي يربطان بمؤشرات فيزيائية، أما العلائقي فيربط بقيم متطابقة بين الجداول.</div><p>اضغط على وكيل أو أستاذ في الجدول التفاعلي لترى العملاء/الطلاب المرتبطين به.</p>`},
+
+{id:"relpros",tag:"Slide 14",t:"Relational Model: Advantages & Disadvantages",lead:"Why it won, and what it costs.",
+en:`<div class="two"><div class="box pro"><b>✅ Advantages</b><ul><li><b>Structural independence</b></li><li>Improved <b>conceptual simplicity</b></li><li>Easier database <b>design, implementation, management and usage</b></li><li><b>Ad hoc query</b> capability (SQL)</li><li>Powerful database management system</li></ul></div>
+<div class="box con"><b>❌ Disadvantages</b><ul><li>Substantial <b>hardware and system software overhead</b></li><li>Possibility of <b>poor design and implementation</b></li><li>Potential <b>"islands of information"</b> problems</li></ul></div></div>
+<p><b>Islands of information</b> appear when departments each build their own separate relational databases; the data ends up scattered and unshared, much like the file-system silos from Part 2.</p>
+<h3>🎮 Interactive: structural independence</h3>
+<p>Run a structure change and see whether the old query still works:</p>
+<pre class="sql mono"><span class="kw">SELECT</span> CUS_LNAME, AGENT_CODE <span class="kw">FROM</span> customer;  <span class="cm">-- existing application query</span></pre>
+<button class="b" id="alt">⚙️ ALTER TABLE customer ADD CUS_EMAIL</button><button class="b" id="alr">↻ Reset</button>
+<div class="tw"><table id="at2"></table></div><p id="atx" class="cm"></p>
+<div class="box tip">Advantage keywords: <b>independence · simplicity · easy · SQL · powerful</b>. Disadvantage keywords: <b>overhead · poor design · islands</b>.</div>`,
+ar:`<p><b>المزايا:</b> استقلال بنيوي، بساطة مفاهيمية أفضل، تصميم وتنفيذ وإدارة واستخدام أسهل، استعلامات مخصصة (SQL)، ونظام إدارة قوي.</p><p><b>العيوب:</b> عبء كبير على العتاد وبرمجيات النظام، احتمال سوء التصميم والتنفيذ، ومشكلة "جزر المعلومات" عندما يبني كل قسم قاعدته المنفصلة فتتشتت البيانات.</p><p>في النشاط: إضافة عمود جديد لا تكسر الاستعلام القديم، وهذا هو الاستقلال البنيوي.</p>`},
+
+{id:"central",tag:"Slides 15–16",t:"Centralized vs. Client-Server Databases",lead:"Where does the processing happen?",
+en:`<div class="tw"><table><tr><th></th><th>Centralized database</th><th>Client-server database</th></tr>
+<tr><td><b>Where processing happens</b></td><td>All of it on one <b>central computer</b></td><td>Core database processing on the <b>server</b>; application processing on the <b>clients</b></td></tr>
+<tr><td><b>Remote machines do</b></td><td>Only <b>input/output</b></td><td>Request data, manipulate results and manage the user interface</td></tr>
+<tr><td><b>Where data lives</b></td><td>On the central computer</td><td>On a central server</td></tr></table></div>
+<h3>🎮 Interactive: switch the architecture</h3>
+<button class="b on" data-ar="c">Centralized</button><button class="b" data-ar="s">Client-server</button><button class="b" id="fly">▶ Send a request</button>
+<div class="tw"><svg id="csv" viewBox="0 0 600 260" width="100%" style="min-width:480px">
+<path class="ln" d="M140 50 L230 115"/><path class="ln" d="M140 200 L230 150"/><path class="ln" d="M460 50 L370 115"/><path class="ln" d="M460 200 L370 150"/>
+<rect class="bx" x="230" y="95" width="140" height="70" rx="8" style="fill:#3b1782"/><text x="246" y="124" id="ct1">Central DB computer</text><text x="246" y="146" id="ct2" style="font-size:10px">All processing here</text>
+<g id="tm"></g><circle id="pk" r="7" cx="-20" cy="-20" fill="#f472b6"/></svg></div><p id="cst" class="cm"></p>
+<div class="box rem">The location list on slide 7 also names <b>distributed</b> databases (data spread over several places); the slides only name it, while these two slides contrast centralized with client-server.</div>
+<div class="box tip">Key phrase: centralized = <b>"dumb" terminals, only I/O</b>. Client-server = <b>work is split</b> between server and clients.</div>`,
+ar:`<ul><li><b>قاعدة مركزية:</b> كل المعالجة على حاسوب مركزي واحد، والأجهزة البعيدة تنفذ الإدخال والإخراج فقط.</li><li><b>عميل-خادم (Client-Server):</b> كل البيانات على خادم مركزي، ومعالجة إدارة القاعدة الأساسية على الخادم، أما ملفات التطبيق ومعالجة طلب البيانات ومعالجة النتائج وإدارة الواجهة فعلى أجهزة العملاء.</li></ul><p>بدّل بين الوضعين في الرسم وأرسل طلباً لترى من يعالج ماذا. وتُذكر القواعد الموزعة في تصنيف الموقع فقط.</p>`},
+
+{id:"summary",tag:"Cheat sheet · Slide 17",t:"One-Page Summary & Exam Tips",lead:"Read this the night before the exam. (Slide 17 is the Thank-You slide.)",
+en:`<div class="tw"><table><tr><th>Concept</th><th>One-line answer</th></tr>
+<tr><td><b>5 components</b></td><td>Hardware, software, people, procedures, data</td></tr>
+<tr><td><b>Systems administrator</b></td><td>Runs and maintains the hardware/software environment</td></tr>
+<tr><td><b>DBA</b></td><td>Authorises access; coordinates, controls and monitors use; acquires resources</td></tr>
+<tr><td><b>Database designer</b></td><td>Defines content, structure, constraints and transactions</td></tr>
+<tr><td><b>Analyst / programmer</b></td><td>Understands user needs / writes the applications</td></tr>
+<tr><td><b>Procedures</b></td><td>Rules and instructions for designing and using the system</td></tr>
+<tr><td><b>Classification</b></td><td>Users · scope · location · use</td></tr>
+<tr><td><b>DBMS functions</b></td><td>9: dictionary, storage, transformation, security, multi-user, backup, integrity, languages/APIs, communication</td></tr>
+<tr><td><b>Conceptual vs implementation</b></td><td>What is represented vs how it is represented</td></tr>
+<tr><td><b>Relationships</b></td><td>1:1 manager–store · 1:M painter–paintings · M:N employee–skills</td></tr>
+<tr><td><b>Relational model</b></td><td>Tables linked by shared values; SQL; structural independence</td></tr>
+<tr><td><b>Centralized / client-server</b></td><td>Everything central, terminals only I/O / work split between server and clients</td></tr></table></div>
+<h3>Don't mix these up</h3>
+<div class="tw"><table><tr><th>Pair</th><th>Difference</th></tr>
+<tr><td><b>DBA vs systems administrator</b></td><td>DBA looks after the <i>database use and access</i>; the sysadmin looks after the <i>machines and software environment</i></td></tr>
+<tr><td><b>Designer vs analyst</b></td><td>Designer defines the database structure; analyst gathers user requirements</td></tr>
+<tr><td><b>DBMS vs database system</b></td><td>One software component vs the whole five-component package</td></tr>
+<tr><td><b>DDL vs DML</b></td><td>Structure commands vs data commands</td></tr>
+<tr><td><b>Conceptual vs implementation</b></td><td>What vs how</td></tr>
+<tr><td><b>1:M vs M:N</b></td><td>"Many" on one side only vs on both sides</td></tr>
+<tr><td><b>Centralized vs client-server</b></td><td>Only I/O remote vs application work done on clients</td></tr></table></div>
+<div class="box tip">Likely exam items: the <b>five components</b>, <b>who-does-what</b> roles, the <b>9 DBMS functions</b>, <b>relationship types with examples</b>, and <b>relational pros/cons</b>.</div>`,
+ar:`<ul><li>المكونات الخمسة: عتاد، برمجيات، أشخاص، إجراءات، بيانات.</li><li>مدير النظام يدير البيئة، والـ DBA يدير الصلاحيات والمراقبة، والمصمم يحدد البنية، والمحلل يفهم الاحتياجات، والمبرمج يكتب التطبيقات.</li><li>التصنيف: مستخدمون، نطاق، موقع، استخدام.</li><li>وظائف الـ DBMS التسع، وDDL للبنية وDML للبيانات.</li><li>مفاهيمي = ماذا، تنفيذي = كيف.</li><li>العلاقات: 1:1 و 1:M و M:N مع أمثلتها.</li><li>العلائقي: جداول مرتبطة بقيم مشتركة، SQL، استقلال بنيوي؛ عيوبه: العبء، سوء التصميم، جزر المعلومات.</li><li>مركزي: أجهزة طرفية إدخال/إخراج فقط؛ عميل-خادم: توزيع العمل.</li></ul><div class="box tip">أكثر المواضيع تكراراً: المكونات الخمسة، أدوار الأشخاص، وظائف الـ DBMS التسع، أنواع العلاقات، ومزايا وعيوب العلائقي. السلايد 17 مجرد شكر.</div>`}
+];
+const K=[["DBA","Authorises access, coordinates and monitors use, and acquires resources.","مدير قاعدة البيانات: يمنح الصلاحيات وينسق ويراقب الاستخدام."],["Systems Administrator","Runs and maintains the hardware and software environment.","مدير النظام: يشغل ويصون بيئة العتاد والبرمجيات."],["Database Designer","Defines content, structure, constraints and transactions.","مصمم القاعدة: يحدد المحتوى والبنية والقيود."],["Procedures","Rules and instructions governing design and use of the system.","الإجراءات: قواعد تحكم تصميم النظام واستخدامه."],["Data Dictionary","DBMS store of data definitions and relationships (metadata).","قاموس البيانات: تعريفات البيانات وعلاقاتها."],["DDL / DML","Structure commands (CREATE) vs data commands (SELECT, INSERT).","DDL للبنية وDML للبيانات."],["Conceptual Model","Focuses on WHAT is represented, not how.","النموذج المفاهيمي: ماذا يُمثَّل."],["Implementation Model","Focuses on HOW data is represented and implemented.","نموذج التنفيذ: كيف تُمثَّل البيانات."],["One-to-Many (1:M)","One record relates to many; each of those to only one.","واحد لمتعدد."],["Many-to-Many (M:N)","Records on both sides relate to many on the other.","متعدد لمتعدد."],["Relational Model","Tables linked by shared values; supports SQL.","النموذج العلائقي: جداول مرتبطة بقيم مشتركة."],["Islands of Information","Scattered, unshared relational databases across departments.","جزر المعلومات: قواعد منفصلة غير مشتركة."],["Centralized DB","All processing on a central computer; terminals do I/O only.","مركزية: كل المعالجة على حاسوب مركزي."],["Client-Server DB","Server does core DB work; clients run apps and the interface.","عميل-خادم: الخادم يدير القاعدة والعملاء التطبيقات."]];
+const Q=[
+["The five components of a database system are hardware, software, people, procedures and…",["Networks","Data","Clients","Reports"],1,"The fifth component is data.","المكونات: عتاد، برمجيات، أشخاص، إجراءات، و… البيانات."],
+["Who authorises access to the database and monitors its use and efficiency?",["End user","Programmer","DBA","Systems analyst"],2,"That is the DBA's role.","الـ DBA يمنح الصلاحيات ويراقب الاستخدام."],
+["A server is failing and the operating system needs patching. Who handles this?",["Systems administrator","Database designer","End user","Analyst"],0,"The systems administrator manages the running environment.","مدير النظام يدير بيئة التشغيل."],
+["Who defines the content, structure and constraints of a new database?",["Database designer","End user","Systems administrator","Programmer"],0,"That is the database designer.","المصمم يحدد المحتوى والبنية والقيود."],
+["A staff member runs monthly reports and updates a customer's phone number. This person is a(n)…",["End user","DBA","Designer","Systems administrator"],0,"End users query, report and update data.","مستخدم نهائي."],
+["Procedures in a database system are…",["Stored facts","Rules and instructions governing design and use","Computer peripherals","Network cables"],1,"Procedures = instructions and rules.","الإجراءات = تعليمات وقواعد."],
+["Which is NOT a factor affecting database system complexity?",["Organisation's size","Corporate culture","Organisational activities and environment","Monitor brand"],3,"Factors: size, function, culture, activities and environment.","ماركة الشاشة ليست عاملاً."],
+["Which grouping of classification criteria is correct?",["Users: single-user / multiuser; Location: centralized / distributed","Users: transactional / centralized","Use: desktop / workgroup","Location: single-user / enterprise"],0,"Use = transactional, decision support, data warehouse; scope = desktop, workgroup, enterprise.","التجميع الصحيح للمعايير."],
+["Which DBMS function stores definitions of data elements and their relationships?",["Backup management","Data dictionary management","Security management","Communication interfaces"],1,"The data dictionary holds metadata.","إدارة قاموس البيانات."],
+["Several users edit the same data at once without corrupting it. Which function is responsible?",["Multi-user access control","Data storage management","Data transformation","DDL"],0,"Multi-user access control.","التحكم بوصول عدة مستخدمين."],
+["CREATE TABLE belongs to…, while SELECT belongs to…",["DML, DDL","DDL, DML","DDL, DDL","DML, DML"],1,"CREATE is definition; SELECT manipulates data.","CREATE من DDL و SELECT من DML."],
+["Which sentence describes an implementation model?",["It is concerned with what is represented","It emphasises how data is represented in the database","It ignores structures","It is only for end users"],1,"Implementation models focus on how.","نموذج التنفيذ يركز على كيف."],
+["Each store has one manager and each manager runs one store. This is…",["1:1","1:M","M:N","None"],0,"EMPLOYEE (1) manages STORE (1).","واحد لواحد."],
+["A painter paints many paintings, but each painting has only one painter. This is…",["1:1","1:M","M:N","Hierarchical only"],1,"PAINTER (1) paints PAINTING (M).","واحد لمتعدد."],
+["Employees learn many skills and each skill is learned by many employees. This is…",["1:1","1:M","M:N","No relationship"],2,"EMPLOYEE (M) learns SKILL (N).","متعدد لمتعدد."],
+["In the relational model, AGENT and CUSTOMER tables are linked through…",["A physical pointer","A shared AGENT_CODE value","A class hierarchy","A tape index"],1,"Tables share a common characteristic.","يرتبطان عبر قيمة AGENT_CODE المشتركة."],
+["Which is an advantage of the relational model?",["Ad hoc queries with SQL","Islands of information","High hardware overhead","Poor design risk"],0,"Ad hoc query capability (SQL) is an advantage.","استعلامات SQL المخصصة ميزة."],
+["Departments each build separate relational databases and data stays unshared. This relational disadvantage is called…",["Structural independence","Islands of information","Client-server","Referential binding"],1,"Islands of information.","جزر المعلومات."],
+["In a centralized database, the remote terminals…",["Process all queries","Perform only input/output","Hold the data","Act as servers"],1,"All processing is on the central computer.","الأجهزة البعيدة تنفذ إدخال/إخراج فقط."],
+["In a client-server database, the client computers handle…",["Core DBMS processing","Application processing, requesting data and the user interface","All data storage","Nothing"],1,"The server does core DB processing; clients do application work.","العملاء يعالجون التطبيق والواجهة."]
+];
+
+/* ---------- BUILD ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* ---------- BUILD PAGE ---------- */
+
+const main=$("#main"),nav=$("#nav");
+let doneSet=new Set();try{doneSet=new Set(JSON.parse(localStorage.getItem("ch13done")||"[]"))}catch(e){}
+const frame=(id,tag,title,inner,i)=>`<section id="${id}"><div class="top"><div class="dots"><i></i><i></i><i></i></div><span class="t mono">-- ${id}.sql</span><span class="tag">${tag}</span>${i<S.length?`<button class="dn" data-id="${id}">☐ Studied</button>`:""}<button class="tr">🌐 عربي</button></div><div class="body">${inner}</div></section>`;
+S.forEach((s,i)=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${s.id}">${i+1}. ${s.t.split(/[:&,]/)[0].replace("Course ","").trim()}</a>`);
+  main.insertAdjacentHTML("beforeend",frame(s.id,s.tag,s.t,`<h2><span class="n">0${i+1}</span>${s.t}</h2><p class="lead">${s.lead}</p><div class="en">${s.en}</div><div class="ar">${s.ar}</div>`,i));
+});
+nav.insertAdjacentHTML("beforeend",`<a href="#keywords">Keywords</a><a href="#quiz">Quiz</a><span class="pg mono" id="pg"></span>`);
+main.insertAdjacentHTML("beforeend",frame("keywords","Flip cards","Keywords",`<h2><span class="n">★</span>Key Terms</h2><p class="lead">Tap a card to flip it. Try to answer before you flip.</p><div class="kwg">${K.map(k=>`<div class="card"><div><span class="a">${k[0]}</span><span class="z"><span class="en2">${k[1]}</span><span class="ar2" style="display:none;direction:rtl">${k[2]}</span></span></div></div>`).join("")}</div>`,99));
+main.insertAdjacentHTML("beforeend",frame("quiz","20 questions","Quiz",`<h2><span class="n">?</span>Practice Quiz</h2><p class="lead">Pick an answer for instant feedback.</p><div class="sc mono" id="score">0 / 20</div>${Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><p class="ar qa">${q[4]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="ex"><b>✔</b> ${q[3]}</p></div>`).join("")}<button class="b" id="reset">↻ Reset quiz</button>`,99));
+
+/* translate */
+$$(".tr").forEach(b=>b.onclick=()=>{const sec=b.closest("section"),ar=sec.classList.toggle("arOn");
+  $$(".body > .ar",sec).forEach(a=>a.classList.toggle("show",ar));
+  $$(".ar2",sec).forEach(a=>a.style.display=ar?"block":"none");$$(".en2",sec).forEach(a=>a.style.display=ar?"none":"block");
+  $$(".qa",sec).forEach(a=>a.classList.toggle("show",ar));b.textContent=ar?"🌐 English":"🌐 عربي"});
+/* studied */
+const upd=()=>{$$(".dn").forEach(b=>{const on=doneSet.has(b.dataset.id);b.classList.toggle("on",on);b.textContent=on?"☑ Studied":"☐ Studied";b.closest("section").classList.toggle("done",on)});$("#pg").textContent=doneSet.size+"/"+S.length+" studied";try{localStorage.setItem("ch13done",JSON.stringify([...doneSet]))}catch(e){}};
+$$(".dn").forEach(b=>b.onclick=()=>{doneSet.has(b.dataset.id)?doneSet.delete(b.dataset.id):doneSet.add(b.dataset.id);upd()});upd();
+$$(".card").forEach(c=>c.onclick=()=>c.classList.toggle("f"));
+$$(".chip").forEach(c=>{if(c.querySelector("small"))c.onclick=()=>c.classList.toggle("o")});
+/* quiz */
+let sc=0;
+$$(".q").forEach(qe=>{const i=+qe.dataset.i;$$(".opt",qe).forEach(o=>o.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;const j=+o.dataset.j,c=Q[i][2];o.classList.add(j===c?"ok":"no");if(j!==c)$$(".opt",qe)[c].classList.add("ok");else sc++;$(".ex",qe).classList.add("show");$("#score").textContent=sc+" / 20"})});
+$("#reset").onclick=()=>{sc=0;$("#score").textContent="0 / 20";$$(".q").forEach(q=>{delete q.dataset.done;$$(".opt",q).forEach(o=>o.className="opt");$(".ex",q).classList.remove("show")})};
+/* stack */
+(()=>{const L=[["👥 People","Administer, design, build and use the system.","#2a1052"],["📜 Procedures","Rules that govern how the system is designed and used.","#3b1782"],["🗂️ Data","The facts stored in the database.","#4c1d95"],["🧩 Software","Operating system, DBMS, applications and utilities.","#5b21b6"],["🖥️ Hardware","The computer and peripherals everything runs on.","#6d28d9"]];
+$("#stack").innerHTML=L.map((l,i)=>`<div class="layer" style="background:${l[2]};margin-left:${i*10}px"><b>${l[0]}</b><small>${l[1]}</small></div>`).join("");$$("#stack .layer").forEach(l=>l.onclick=()=>l.classList.toggle("on"))})();
+/* people game */
+(()=>{const R=["Systems administrator","DBA","Database designer","Analyst / programmer","End user"],Sc=[["Give a new employee read-only access to the sales tables.",1],["Decide which tables, constraints and transactions the new system needs.",2],["Replace a failing server and keep the operating system up to date.",0],["Interview the staff to understand their reporting needs.",3],["Run the month-end report and correct a customer's phone number.",4]];let i=0,done=false;
+const d=()=>{done=false;$("#rq").textContent="Scenario "+(i+1)+"/"+Sc.length+": "+Sc[i][0];$("#ro").innerHTML=R.map((r,k)=>`<button class="b" data-k="${k}">${r}</button>`).join("");$("#rf").textContent="";$$("#ro .b").forEach(b=>b.onclick=()=>{if(done)return;const k=+b.dataset.k;if(k===Sc[i][1]){done=true;b.classList.add("on");$("#rf").textContent="✔ Correct: "+R[k]+"."}else{b.style.borderColor="var(--bad)";$("#rf").textContent="✖ Not "+R[k]+". Try another role."}})};
+$("#rn").onclick=()=>{i=(i+1)%Sc.length;d()};d()})();
+/* types */
+(()=>{const P={d:["Single-user (desktop database)","Desktop","A student's personal contacts on one laptop."],w:["Multiuser (workgroup database)","Workgroup","A department team sharing one database."],e:["Multiuser (enterprise database)","Enterprise","A company-wide system with many users."]};
+const d=k=>{const p=P[k];$("#tyt").innerHTML=`<tr><th>Criterion</th><th>This profile</th></tr><tr><td>Number of users</td><td>${p[0]}</td></tr><tr><td>Scope</td><td>${p[1]}</td></tr><tr><td>Location</td><td>Centralized or distributed (independent choice)</td></tr><tr><td>Use</td><td>Transactional, decision support or data warehouse (independent choice)</td></tr>`;$("#tyx").textContent="Example: "+p[2];$$("[data-ty]").forEach(b=>b.classList.toggle("on",b.dataset.ty===k))};
+$$("[data-ty]").forEach(b=>b.onclick=()=>d(b.dataset.ty));d("d")})();
+/* DDL/DML */
+(()=>{const L=[["CREATE TABLE agent (AGENT_CODE INT);","DDL"],["SELECT * FROM customer;","DML"],["ALTER TABLE customer ADD CUS_EMAIL VARCHAR(40);","DDL"],["INSERT INTO agent VALUES (504,'Lee');","DML"],["DROP TABLE old_orders;","DDL"],["UPDATE customer SET CUS_PHONE='123' WHERE CUS_CODE=10010;","DML"]];
+$("#dd").innerHTML=L.map((l,i)=>`<div class="box" data-i="${i}"><code class="mono">${l[0]}</code><br><button class="b" data-a="DDL">DDL</button><button class="b" data-a="DML">DML</button> <span class="rs"></span></div>`).join("");
+$$("#dd .box").forEach(bx=>{const i=+bx.dataset.i;$$(".b",bx).forEach(b=>b.onclick=()=>{const ok=b.dataset.a===L[i][1],r=$(".rs",bx);r.textContent=ok?"✔ "+L[i][1]:"✖ try again";r.style.color=ok?"var(--ok)":"var(--bad)"})})})();
+/* conceptual vs implementation */
+(()=>{const T={c:['Entity: PAINTER  ——paints——  Entity: PAINTING\n(one painter, many paintings)',"Conceptual: describes WHAT exists and how things relate, with no storage detail."],i:['<span class="kw">CREATE TABLE</span> painting (\n  painting_id <span class="fn">INT</span> <span class="kw">PRIMARY KEY</span>,\n  painter_id  <span class="fn">INT</span>   <span class="cm">-- link back to painter</span>\n);',"Implementation: describes HOW the same fact is stored in a particular (here relational) system."]};
+const d=k=>{$("#cmo").innerHTML=T[k][0];$("#cmt").textContent=T[k][1];$$("[data-cm]").forEach(b=>b.classList.toggle("on",b.dataset.cm===k))};
+$$("[data-cm]").forEach(b=>b.onclick=()=>d(b.dataset.cm));d("c")})();
+/* relationships */
+(()=>{const E={a:[[0,0],[1,1],[2,2]],b:[[0,0],[0,3],[1,1],[2,2],[2,4],[2,5]],c:[[0,0],[0,3],[0,4],[1,0],[1,1],[1,4],[2,1],[2,2],[2,4],[2,5]]},Tx={a:"EMPLOYEE (1) manages STORE (1): every record has exactly one partner.",b:"PAINTER (1) paints PAINTING (M): Pr1 and Pr3 own several paintings, yet each painting has a single painter.",c:"EMPLOYEE (M) learns SKILL (N): lines cross because both sides can have many partners. (Drawn with painters and paintings, like the lecture diagram.)"},col=["#f472b6","#e9e3f5","#60a5fa"],ly=[90,150,210],ry=[40,85,130,175,220,265];
+const d=k=>{const R=k==="a"?ly:ry;let s='<text x="40" y="18" style="fill:#c4b5fd">Painter</text><text x="405" y="18" style="fill:#c4b5fd">Painting</text>';E[k].forEach(([a,b])=>s+=`<path class="ln" d="M95 ${ly[a]} L405 ${R[b]}" style="stroke:${col[a]}"/>`);ly.forEach((y,i)=>s+=`<rect class="bx" x="40" y="${y-16}" width="55" height="32" rx="6"/><text x="52" y="${y+4}">Pr${i+1}</text>`);const n=Math.max(...E[k].map(x=>x[1]))+1;for(let i=0;i<n;i++)s+=`<rect class="bx" x="405" y="${R[i]-16}" width="55" height="32" rx="6"/><text x="417" y="${R[i]+4}">Pg${i+1}</text>`;$("#rsvg").innerHTML=s;$("#rlt").textContent=Tx[k];$$("[data-rl]").forEach(b=>b.classList.toggle("on",b.dataset.rl===k))};
+$$("[data-rl]").forEach(b=>b.onclick=()=>d(b.dataset.rl));d("a")})();
+/* relational linking */
+(()=>{const X={a:{pn:"agent",cn:"customer",key:"AGENT_CODE",ph:["AGENT_CODE","AGENT_LNAME","AGENT_FNAME"],pr:[["501","Alby","Alex"],["502","Hahn","Leah"],["503","Okon","John"]],ch:["CUS_CODE","CUS_LNAME","CUS_FNAME","AGENT_CODE"],cr:[[10010,"Ramas","Alfred",502],[10011,"Dunne","Leona",501],[10012,"Smith","Kathy",502],[10013,"Olowski","Paul",502],[10014,"Orlando","Myron",501],[10015,"O'Brian","Amy",503],[10016,"Brown","James",502],[10017,"Williams","George",503],[10018,"Farriss","Anne",501],[10019,"Smith","Olette",503]],sel:"CUS_LNAME, CUS_FNAME",tbl:"customer",ta:"AGENT (1)",tb:"CUSTOMER (M)"},p:{pn:"professor",cn:"student",key:"Prof#",ph:["Prof#","Name","Office#"],pr:[["J13","Jones","SB312"],["M7","Morgen","BA218"],["D23","Davis","SB 106"]],ch:["Stud#","S_name","Class","Prof#"],cr:[[1234,"Smith","Fr","M7"],[4678,"Davis","So","D23"],[2943,"Evans","Fr","M7"],[1874,"Allen","Jr","J13"],[4017,"Lloyd","Fr","D23"],[2318,"Marx","Sr","J13"],[6021,"Keen","So","M7"],[5503,"Watts","Jr","J13"]],sel:"S_name, Class",tbl:"student",ta:"PROFESSOR (1)",tb:"STUDENT (M)"}};
+let ex="a",sk=null;
+const d=()=>{const x=X[ex];$("#lp").innerHTML="<tr>"+x.ph.map(h=>`<th>${h}</th>`).join("")+"<th></th></tr>"+x.pr.map(r=>`<tr class="${r[0]===sk?"hl":""}">${r.map(v=>`<td>${v}</td>`).join("")}<td><button class="b" data-k="${r[0]}">Show linked rows</button></td></tr>`).join("");
+$("#lc").innerHTML="<tr>"+x.ch.map(h=>`<th>${h}</th>`).join("")+"</tr>"+x.cr.map(r=>`<tr class="${String(r[3])===sk?"hl":""}">${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+$("#lq").innerHTML=sk?`<span class="kw">SELECT</span> ${x.sel} <span class="kw">FROM</span> ${x.tbl} <span class="kw">WHERE</span> ${x.key} = <span class="str">${isNaN(sk)?"'"+sk+"'":sk}</span>;`:`<span class="cm">-- pick a ${x.pn} to see the matching ${x.cn} rows</span>`;
+$("#ta").textContent=x.ta;$("#tb").textContent=x.tb;$("#tk").textContent="link through "+x.key;$$("#lp .b").forEach(b=>b.onclick=()=>{sk=b.dataset.k;d()});$$("[data-ex]").forEach(b=>b.classList.toggle("on",b.dataset.ex===ex))};
+$$("[data-ex]").forEach(b=>b.onclick=()=>{ex=b.dataset.ex;sk=null;d()});d()})();
+/* structural independence */
+(()=>{let ad=false;const R=[[10010,"Ramas",502],[10011,"Dunne",501],[10012,"Smith",502]];
+const d=()=>{$("#at2").innerHTML="<tr><th>CUS_CODE</th><th>CUS_LNAME</th><th>AGENT_CODE</th>"+(ad?'<th class="hl">CUS_EMAIL</th>':"")+"</tr>"+R.map(r=>"<tr>"+r.map(v=>`<td>${v}</td>`).join("")+(ad?'<td class="hl">NULL</td>':"")+"</tr>").join("");$("#atx").textContent=ad?"✔ The old SELECT CUS_LNAME, AGENT_CODE query still works unchanged: structural independence.":"Press the button to change the table structure."};
+$("#alt").onclick=()=>{ad=true;d()};$("#alr").onclick=()=>{ad=false;d()};d()})();
+/* centralized vs client-server */
+(()=>{let m="c";const T=[[20,20],[20,170],[460,20],[460,170]],E=[[140,50,230,115],[140,200,230,150],[460,50,370,115],[460,200,370,150]];
+const lab={c:["Terminal","Only I/O done here","Central DB computer","All processing here","Centralized: terminals only send input and show output; the central computer does all the database processing."],s:["Client","App + UI + requests","Server","Data + core DBMS work","Client-server: the server stores the data and runs the core DBMS processing; clients run the application and the interface."]};
+const d=k=>{m=k;const l=lab[k];$("#tm").innerHTML=T.map(([x,y])=>`<rect class="bx" x="${x}" y="${y}" width="120" height="60" rx="8"/><text x="${x+14}" y="${y+26}">${l[0]}</text><text x="${x+10}" y="${y+46}" style="font-size:10px">${l[1]}</text>`).join("");$("#ct1").textContent=l[2];$("#ct2").textContent=l[3];$("#cst").textContent=l[4];$$("[data-ar]").forEach(b=>b.classList.toggle("on",b.dataset.ar===k))};
+$$("[data-ar]").forEach(b=>b.onclick=()=>d(b.dataset.ar));d("c");
+let busy=false;$("#fly").onclick=()=>{if(busy)return;busy=true;const i=Math.random()*4|0,[x1,y1,x2,y2]=E[i],t0=performance.now(),D=1600,pk=$("#pk");const st=t=>{const p=Math.min((t-t0)/D,1),q=p<.5?p*2:2-p*2;pk.setAttribute("cx",x1+(x2-x1)*q);pk.setAttribute("cy",y1+(y2-y1)*q);if(p<1)requestAnimationFrame(st);else{pk.setAttribute("cx",-20);busy=false}};requestAnimationFrame(st);$("#cst").textContent=m==="c"?"The request goes to the central computer, which does ALL the work and returns the result for display.":"The client builds and sends the request; the server runs the core database processing and returns data; the client handles the results and the interface."}})();
+
+/* typed hero */
+const qs=["SELECT c.CUS_LNAME, a.AGENT_LNAME\nFROM customer c JOIN agent a\n  ON c.AGENT_CODE = a.AGENT_CODE;","CREATE TABLE agent (\n  AGENT_CODE INT PRIMARY KEY\n); -- DDL","INSERT INTO customer\nVALUES (10020, 'Hamdan', 502); -- DML","-- 1:M  PAINTER paints PAINTING\nSELECT * FROM painting\nWHERE painter_id = 1;","-- client-server:\n-- server runs the DBMS core"];
+const hl=t=>t.replace(/\b(SELECT|FROM|WHERE|AND|INSERT INTO|VALUES)\b/g,'<span class="kw">$1</span>').replace(/\b(\d+)\b/g,'<span class="num">$1</span>').replace(/'[^']*'/g,m=>`<span class="str">${m}</span>`).replace(/(--.*)/g,'<span class="cm">$1</span>');
+let qi=0,ci=0;const ty=$("#typed");
+(function tick(){const q=qs[qi];ci++;ty.innerHTML=hl(q.slice(0,ci))+'<span class="cur"></span>';if(ci>=q.length){ci=0;qi=(qi+1)%qs.length;setTimeout(tick,2200)}else setTimeout(tick,45)})();
+/* scroll */
+addEventListener("scroll",()=>{const h=document.documentElement;$("#bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";let cur="";$$("section").forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))});
+
+/* ---------- ANIMATED SQL BACKGROUND (rain + reactive dot grid) ---------- */
+(function(){
+const cv=$("#bg"),cx=cv.getContext("2d");let W,H,mx=-999,my=-999,cols=[];
+const CH="SELECTFROMWHEREJOINTABLEINSERTUPDATEKEY01{}();*=<>".split(""),GAP=24,SP=52;
+const mk=i=>({x:i*GAP+8,y:Math.random()*H,v:.6+Math.random()*1.4,len:8+(Math.random()*10|0),ch:Array.from({length:20},()=>CH[Math.random()*CH.length|0]),on:Math.random()<.45});
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;cols=Array.from({length:Math.ceil(W/GAP)},(_,i)=>mk(i))};rs();
+addEventListener("resize",rs);addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY});
+const cyls=Array.from({length:4},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:20+Math.random()*22,v:.12+Math.random()*.2}));
+function cyl(x,y,s){cx.save();cx.globalAlpha=.16;cx.strokeStyle="#f0abfc";cx.lineWidth=1.2;for(let k=0;k<3;k++){const yy=y+k*s*.5;cx.beginPath();cx.ellipse(x,yy,s,s*.3,0,0,7);cx.stroke();if(k<2){cx.beginPath();cx.moveTo(x-s,yy);cx.lineTo(x-s,yy+s*.5);cx.moveTo(x+s,yy);cx.lineTo(x+s,yy+s*.5);cx.stroke()}}cx.restore()}
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function draw(){cx.clearRect(0,0,W,H);cx.font="13px Consolas,monospace";
+ cols.forEach(c=>{if(!c.on){if(Math.random()<.004)c.on=true;return}
+  if(!still)c.y+=c.v;if(c.y-c.len*16>H){c.y=-20;c.v=.6+Math.random()*1.4;c.on=Math.random()<.7}
+  for(let k=0;k<c.len;k++){const a=1-k/c.len;cx.fillStyle=k===0?`rgba(244,114,182,${.85*a})`:`rgba(167,139,250,${.32*a})`;cx.fillText(c.ch[k%c.ch.length],c.x,c.y-k*16)}
+  if(Math.random()<.03)c.ch[Math.random()*c.ch.length|0]=CH[Math.random()*CH.length|0]});
+ for(let gx=SP/2;gx<W;gx+=SP)for(let gy=SP/2;gy<H;gy+=SP){const dx=gx-mx,dy=gy-my,d=Math.hypot(dx,dy)||1;let x=gx,y=gy,r=1,a=.2;
+  if(d<150){const f=1-d/150;x+=dx/d*f*12;y+=dy/d*f*12;r=1+f*2.4;a=.25+f*.7;if(f>.3){cx.strokeStyle=`rgba(96,165,250,${f*.4})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y);cx.lineTo(mx,my);cx.stroke()}}
+  cx.fillStyle=d<150?`rgba(244,114,182,${a})`:`rgba(139,92,246,${a})`;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+ cyls.forEach(c=>{if(!still)c.y-=c.v;if(c.y<-100){c.y=H+60;c.x=Math.random()*W}cyl(c.x,c.y,c.s)});
+ if(!still)requestAnimationFrame(draw)}
+draw();
+})();
+
+</script>
+</body>
+</html>

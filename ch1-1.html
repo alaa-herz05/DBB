@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals of Database · Chapter 1 Part 1 · Study Guide</title>
+<style>
+:root{--bg:#06030c;--card:rgba(20,12,38,.80);--line:#2e1c52;--p:#a855f7;--p2:#7c3aed;--p3:#d8b4fe;--pk:#e879f9;--cy:#22d3ee;--tx:#e9e3f5;--mut:#9a8fb5;--str:#86efac;--num:#fbbf24;--ok:#34d399;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif;line-height:1.75;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.glow{position:fixed;z-index:0;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none}
+.g1{width:480px;height:480px;background:#6d28d9;top:-120px;right:-100px}.g2{width:420px;height:420px;background:#be185d;bottom:-160px;left:-120px;opacity:.18}
+nav,header,main,footer{position:relative;z-index:2}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kw{color:var(--pk);font-weight:700}.fn{color:var(--p3)}.str{color:var(--str)}.num{color:var(--num)}.cm{color:var(--mut)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--p2),var(--pk),var(--cy));z-index:99}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#08040fdd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:8px 14px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--p3);margin-right:8px}nav .pg{margin-left:auto;font-size:12px;color:var(--cy);padding-left:10px}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:20px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--p);background:#2a1052}
+/* hero */
+header{max-width:1100px;margin:70px auto 10px;padding:0 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--cy);border:1px solid #164e63;background:#083344aa;padding:3px 12px;border-radius:20px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.15;margin:14px 0;background:linear-gradient(90deg,#fff,var(--p3) 45%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:520px}
+.term{margin-top:18px;background:#0a0615ee;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px #7c3aed33;overflow:hidden}
+.term .tb{display:flex;gap:6px;padding:8px 12px;background:#10091f;border-bottom:1px solid var(--line)}.tb i{width:10px;height:10px;border-radius:50%}
+.tb i:nth-child(1){background:#f87171}.tb i:nth-child(2){background:#fbbf24}.tb i:nth-child(3){background:#34d399}
+.term pre{padding:14px 16px;min-height:96px;font-size:14px;white-space:pre-wrap}
+.cur{display:inline-block;width:8px;height:15px;background:var(--p3);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{perspective:1000px;height:360px;display:flex;align-items:center;justify-content:center}
+.orbit{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-14deg);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(360deg)}}@keyframes spinr{to{transform:rotateY(-360deg)}}
+.tbl{position:absolute;left:-62px;top:-46px;width:124px;background:linear-gradient(160deg,#2a1052,#12091f);border:1px solid var(--p);border-radius:8px;font-size:10px;font-family:Consolas,monospace;box-shadow:0 0 18px #a855f755;transform:rotateY(calc(var(--i)*60deg)) translateZ(190px)}
+.tbl b{display:block;background:var(--p2);color:#fff;padding:3px 8px;border-radius:7px 7px 0 0;font-size:11px}.tbl span{display:block;padding:2px 8px;color:var(--p3)}
+.dbw{position:absolute;left:-60px;top:-85px;width:120px;transform-style:preserve-3d;animation:spinr 22s linear infinite}
+.disc{position:relative;width:120px;height:46px;margin-top:2px;background:linear-gradient(90deg,#3b0f7a,#a855f7 45%,#5b21b6);filter:drop-shadow(0 0 14px #a855f799)}
+.disc::before{content:"";position:absolute;top:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0abfc,#a855f7);}
+.disc::after{content:"";position:absolute;bottom:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#3b0f7a,#6d28d9 50%,#4c1d95);z-index:-1}
+.disc:not(:first-child)::before{background:linear-gradient(135deg,#c084fc,#7c3aed)}
+.disc i{position:absolute;right:16px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pl 2s infinite}@keyframes pl{50%{opacity:.25}}
+.disc:nth-child(2) i{animation-delay:.6s}.disc:nth-child(3) i{animation-delay:1.2s}
+/* layout */
+main{max-width:1000px;margin:auto;padding:0 18px 60px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:30px 0}
+.stat{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--p3);font-family:Consolas,monospace}.stat span{font-size:13px;color:var(--mut)}
+section{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;margin:28px 0;overflow:hidden;transition:.3s}
+section:hover{border-color:#6b34c4;box-shadow:0 0 40px #7c3aed26}
+section.done{border-color:#065f46}
+.top{display:flex;align-items:center;gap:10px;padding:11px 18px;background:#0a0514;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#3b2468}
+.top .t{flex:1;font-size:13px;color:var(--mut);min-width:120px}
+.tag{font-size:11px;color:var(--p3);background:#2a1052;border-radius:10px;padding:2px 9px}
+.tr,.dn{cursor:pointer;border:0;border-radius:8px;padding:6px 13px;font-weight:600;font-size:13px;color:#fff}
+.tr{background:linear-gradient(90deg,var(--p2),var(--p))}.dn{background:#1b1030;border:1px solid var(--line);color:var(--mut)}
+.dn.on{background:#064e3b;border-color:var(--ok);color:var(--ok)}.tr:hover{filter:brightness(1.2)}
+.body{padding:22px 26px}
+h2{font-size:25px;color:#fff;margin-bottom:6px}h2 .n{color:var(--pk);font-family:Consolas,monospace;margin-right:10px}
+.lead{color:var(--p3);margin-bottom:12px;font-size:15px}
+h3{color:var(--p3);margin:18px 0 6px;font-size:17px}
+p,li{color:#d6cdea}ul{margin:6px 0 6px 22px}li::marker{color:var(--p)}b,strong{color:#fff}
+.box{background:#0a0514cc;border-left:3px solid var(--p);border-radius:8px;padding:12px 16px;margin:12px 0}
+.box.tip{border-color:var(--num)}.box.tip::before{content:"💡 EXAM TIP";display:block;font-size:11px;letter-spacing:1px;color:var(--num);margin-bottom:2px}
+.box.rem{border-color:var(--cy)}.box.rem::before{content:"📌 REMEMBER";display:block;font-size:11px;letter-spacing:1px;color:var(--cy);margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.chip{background:#150b28;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--p);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed33}
+.chip small{display:none;color:var(--p3);margin-top:4px}.chip.o small{display:block}.chip.o{border-color:var(--cy)}
+.ar{display:none;direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",sans-serif;border-top:1px dashed var(--p2);margin-top:16px;padding-top:12px}
+.ar.show{display:block}.ar h3{color:var(--pk)}.ar ul{margin:6px 22px 6px 0}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;max-width:100%}
+.tw{overflow-x:auto}td,th{border:1px solid var(--line);padding:7px 14px;text-align:left}th{background:#2a1052;color:#fff}td{background:#0a0514aa}
+pre.sql{background:#07030f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13.5px;overflow-x:auto;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.node{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#150b28;cursor:pointer;transition:.3s;font-weight:600}
+.node.on{background:linear-gradient(90deg,var(--p2),var(--pk));border-color:var(--p3);box-shadow:0 0 18px var(--p);color:#fff}
+.arrow{color:var(--p)}.arrow.go{animation:mv 1s infinite}@keyframes mv{50%{transform:translateX(5px);color:var(--cy)}}
+button.b{cursor:pointer;background:#150b28;color:var(--p3);border:1px solid var(--p2);border-radius:8px;padding:7px 14px;font-size:13px;margin:2px}
+button.b:hover,button.b.on{background:var(--p2);color:#fff}
+.sel{opacity:.55}.sel.y{opacity:1;border-color:var(--ok);color:var(--ok)}
+.layer{padding:11px 16px;border-radius:10px;margin:6px 0;cursor:pointer;border:1px solid var(--line);background:#150b28;transition:.25s}
+.layer:hover,.layer.on{border-color:var(--cy);transform:scale(1.015)}.layer small{display:none;color:var(--p3)}.layer.on small{display:block}
+svg text{font-family:Segoe UI,sans-serif;font-size:12px;fill:#e9e3f5}svg .bx{fill:#1b0f33;stroke:var(--p);stroke-width:1.4}svg .ln{stroke:var(--cy);stroke-width:1.5;fill:none;stroke-dasharray:5 4;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-18}}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{perspective:700px;height:132px;cursor:pointer}.card>div{position:relative;width:100%;height:100%;transition:.55s;transform-style:preserve-3d}.card.f>div{transform:rotateY(180deg)}
+.card .a,.card .z{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:13px}
+.card .a{background:linear-gradient(135deg,#2a1052,#12091f);color:#fff;font-weight:700;font-size:16px;font-family:Consolas,monospace}
+.card .z{background:#07030f;transform:rotateY(180deg);border-color:var(--p);color:#d6cdea;flex-direction:column;gap:3px}
+.q{background:#07030fcc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.qt{font-weight:600;color:#fff;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#150b28;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;transition:.2s}
+.opt:hover{border-color:var(--p);padding-left:16px}.opt.ok{background:#064e3b;border-color:var(--ok)}.opt.no{background:#4c1218;border-color:var(--bad)}
+.ex{display:none;margin-top:8px;font-size:13px;color:var(--p3)}.ex.show{display:block}
+.sc{position:sticky;top:60px;float:right;z-index:5;background:linear-gradient(90deg,var(--p2),var(--pk));padding:6px 16px;border-radius:20px;font-weight:700;box-shadow:0 0 20px var(--p)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{height:300px;transform:scale(.8)}.tbl{transform:rotateY(calc(var(--i)*60deg)) translateZ(150px)}}
+@media(max-width:600px){.body{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* sidebar navigation (same as part 3) */
+@media(min-width:1100px){nav{top:0;bottom:0;right:auto;width:250px;flex-direction:column;align-items:stretch;gap:3px;padding:18px 12px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;white-space:normal}
+nav b{font-size:16px;margin:0 0 10px 6px}nav a{border-radius:10px;font-size:13px;line-height:1.3}nav .pg{margin:12px 6px 0;padding:0}body{padding-left:250px}html{scroll-padding-top:20px}header{margin-top:40px}.sc{top:20px}#bar{left:250px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div class="glow g1"></div><div class="glow g2"></div><div id="bar"></div>
+<nav id="nav"><b class="mono">&gt;_ ch1-1</b><a href="index.html">⌂ Home</a><a href="ch1-2.html">Next part →</a></nav>
+
+<header>
+  <div>
+    <span class="eyebrow mono">CHAPTER 1 · PART 1 · INTRODUCTION</span>
+    <h1>Fundamentals of Database</h1>
+    <p class="sub">A complete, self-contained reference for the first part of the course. Everything from the lecture slides is covered here, reorganised and explained so you can study from this page alone.</p>
+    <div class="term"><div class="tb"><i></i><i></i><i></i></div><pre class="mono" id="typed"></pre></div>
+  </div>
+  <div class="scene" aria-hidden="true"><div class="orbit">
+    <div class="dbw"><div class="disc"><i></i></div><div class="disc"><i></i></div><div class="disc"><i></i></div></div>
+    <div class="tbl" style="--i:0"><b>clients</b><span>ClientID</span><span>ClientName</span></div>
+    <div class="tbl" style="--i:1"><b>invoices</b><span>InvoiceNo</span><span>Amount</span></div>
+    <div class="tbl" style="--i:2"><b>products</b><span>ProductID</span><span>Price</span></div>
+    <div class="tbl" style="--i:3"><b>students</b><span>StudentID</span><span>email</span></div>
+    <div class="tbl" style="--i:4"><b>metadata</b><span>table_name</span><span>data_type</span></div>
+    <div class="tbl" style="--i:5"><b>orders</b><span>OrderID</span><span>Date</span></div>
+  </div></div>
+</header>
+
+<main id="main">
+  <div class="intro">
+    <div class="stat"><b>9</b><span>study modules</span></div>
+    <div class="stat"><b>14</b><span>flip-card key terms</span></div>
+    <div class="stat"><b>20</b><span>practice questions</span></div>
+    <div class="stat"><b>AR</b><span>Arabic toggle on every part</span></div>
+  </div>
+</main>
+<footer class="mono">-- end of chapter 1 · part 1 · <span class="kw">COMMIT</span>;</footer>
+
+<script>
+/* ---------- CONTENT (rewritten as a study reference) ---------- */
+const S=[
+{id:"roadmap",tag:"Slides 1–4",t:"Course Roadmap & Learning Goals",lead:"What this part is about and what you should be able to do afterwards.",
+en:`<p>This is the opening lecture of <b>Fundamentals of Database</b>. It starts with a short team ice-breaker and then builds the vocabulary you will use for the rest of the course: data, information, database, metadata, DBMS and database system.</p>
+<h3>By the end of this part you should be able to</h3>
+<div class="grid"><div class="chip o"><b>1 · Recognise databases</b><small>Spot everyday situations where a database is working behind the scenes.</small></div>
+<div class="chip o"><b>2 · Explain core ideas</b><small>Describe the basic concepts and principles behind storing and organising data.</small></div>
+<div class="chip o"><b>3 · Define "database"</b><small>Give a precise definition and tell it apart from related terms.</small></div>
+<div class="chip o"><b>4 · Describe the DBMS</b><small>State what a DBMS is and list its typical functions.</small></div></div>
+<div class="box rem"><b>Course outcome a1:</b> describe database concepts, architecture, environment, models and characteristics. This lecture covers the <i>concepts</i> part.</div>`,
+ar:`<p>هذه المحاضرة الافتتاحية للمادة، وتبني المصطلحات الأساسية التي ستحتاجها لاحقاً: البيانات، المعلومات، قاعدة البيانات، الميتاداتا، الـ DBMS ونظام قاعدة البيانات.</p><h3>بعد هذا الجزء يجب أن تكون قادراً على</h3><ul><li>التعرف على المواقف اليومية التي تعمل فيها قواعد البيانات خلف الكواليس.</li><li>شرح الأفكار والمبادئ الأساسية لتخزين البيانات وتنظيمها.</li><li>تعريف قاعدة البيانات والتمييز بينها وبين المصطلحات القريبة.</li><li>وصف الـ DBMS وذكر وظائفه.</li></ul><div class="box rem">مخرج المادة a1: وصف مفاهيم قواعد البيانات ومعماريتها وبيئتها ونماذجها وخصائصها، وهذه المحاضرة تغطي جانب المفاهيم.</div>`},
+
+{id:"uses",tag:"Slide 5",t:"Databases in Everyday Life",lead:"You use databases dozens of times a day, usually without noticing.",
+en:`<p>Any system that must remember, search or update large amounts of structured information relies on a database. Click each card to see what is stored behind the scenes.</p>
+<div class="grid" id="uses"></div>
+<div class="box rem">Common thread: <b>store once, retrieve quickly, update safely, share with many users.</b></div>`,
+ar:`<p>أي نظام يحتاج لتذكّر أو بحث أو تحديث كميات كبيرة من المعلومات المنظمة يعتمد على قاعدة بيانات. اضغط على كل بطاقة لترى ما يُخزَّن خلف الكواليس: البحث العلمي، السوبرماركت، بطاقات الائتمان، المكتبة، التأمين، الإنترنت، الجامعة، ووكالات السفر.</p><div class="box rem">القاسم المشترك: تخزين مرة واحدة، استرجاع سريع، تحديث آمن، ومشاركة بين عدة مستخدمين.</div>`},
+
+{id:"data",tag:"Slides 6, 16",t:"Data vs. Information",lead:"Two words that sound similar but mean very different things.",
+en:`<p>Think of <b>data</b> as raw ingredients and <b>information</b> as the finished meal. Data on its own has little meaning; once it is organised and processed in a useful context, it becomes information that supports decisions.</p>
+<div class="tw"><table><tr><th></th><th>Data</th><th>Information</th></tr>
+<tr><td><b>Nature</b></td><td>Raw facts about things and events</td><td>Data after processing / transformation</td></tr>
+<tr><td><b>Value</b></td><td>Low on its own</td><td>Useful for decision making</td></tr>
+<tr><td><b>Forms</b></td><td colspan=2>Text, numbers, figures, graphics, images, audio and video recordings, and more</td></tr>
+<tr><td><b>Example</b></td><td>45, 17, 55</td><td>"Client Joe is 45 days overdue"</td></tr></table></div>
+<h3>🎮 Interactive: the student example</h3>
+<p>A student record can hold many facts, but a given purpose needs only a few. Click the attributes you think are useful for contacting and identifying a student:</p>
+<div class="grid" id="stu" style="grid-template-columns:repeat(auto-fill,minmax(125px,1fr))"></div>
+<pre class="sql mono" id="stuOut"></pre>
+<div class="box tip">Data becomes information when it is <b>selected, organised and given context</b> for a purpose.</div>`,
+ar:`<p>فكّر في البيانات كمكونات خام وفي المعلومات كالوجبة الجاهزة. البيانات وحدها قليلة المعنى، وعند معالجتها ووضعها في سياق مفيد تصبح معلومات تدعم القرار.</p><ul><li><b>البيانات:</b> حقائق خام (نص، أرقام، رسومات، صور، صوت وفيديو).</li><li><b>المعلومات:</b> بيانات معالجة ذات قيمة لاتخاذ القرار.</li></ul><p>في مثال الطالب: من بين كل الخصائص (الاسم، الرقم الجامعي، التخصص، الجنس، الهاتف، الجنسية...) نحتاج فقط الاسم والرقم الجامعي والإيميل لغرض التعريف والتواصل.</p><div class="box tip">تتحول البيانات إلى معلومات عندما تُختار وتُنظَّم ويُعطى لها سياق لغرض محدد.</div>`},
+
+{id:"db",tag:"Slide 6",t:"Database & Relational Database",lead:"Organised storage that makes information easy to reach.",
+en:`<p>A <b class="kw">database (DB)</b> is an organised collection of <b>related</b> data kept on a computer. The organisation is the whole point: it lets programs and people find the information hidden in the data quickly and efficiently, instead of digging through scattered files.</p>
+<p>In a <b class="kw">relational database</b> the data lives in <b>tables</b> (rows and columns) that are linked to each other. Three basic operations work on these tables:</p>
+<pre class="sql mono"><span class="cm">-- add a new row</span>
+<span class="kw">INSERT INTO</span> clients <span class="kw">VALUES</span> (<span class="num">111</span>, <span class="str">'Joe'</span>, <span class="num">45</span>);
+<span class="cm">-- change existing values</span>
+<span class="kw">UPDATE</span> clients <span class="kw">SET</span> DaysOverdue = <span class="num">50</span> <span class="kw">WHERE</span> ClientID = <span class="num">111</span>;
+<span class="cm">-- remove a row</span>
+<span class="kw">DELETE FROM</span> clients <span class="kw">WHERE</span> ClientID = <span class="num">111</span>;</pre>
+<div class="box rem">Database = related data, organised, stored on a computer. Relational database = related <b>tables</b> + insert / update / delete.</div>`,
+ar:`<p><b>قاعدة البيانات</b> مجموعة منظمة من البيانات <b>المترابطة</b> محفوظة على الحاسوب، والتنظيم هو الهدف الأساسي لأنه يسمح بالوصول السريع والكفء للمعلومات بدل البحث في ملفات مبعثرة.</p><p>في <b>قاعدة البيانات العلائقية</b> تُخزَّن البيانات في جداول (صفوف وأعمدة) مرتبطة ببعضها، وتُنفَّذ عليها ثلاث عمليات أساسية: الإدراج (INSERT)، التعديل (UPDATE)، والحذف (DELETE).</p>`},
+
+{id:"meta",tag:"Slides 7, 8, 17",t:"Metadata: Data About Data",lead:"The label that turns a pile of numbers into something meaningful.",
+en:`<p><b class="kw">Metadata</b> describes <i>how</i> the data is structured and what its properties are. It is not the data itself, but without it the data cannot be understood or used correctly.</p>
+<h3>What metadata records</h3>
+<ul><li>The names of the data structures (tables, columns)</li><li>The data types (number, text, date…)</li><li>Descriptions of what each item means</li><li>Any other characteristic of the data</li></ul>
+<h3>🎮 Interactive: same numbers, with and without metadata</h3>
+<button class="b" id="mbtn">Toggle metadata on / off</button>
+<div class="tw"><table id="mt"></table></div>
+<p id="mnote" class="cm"></p>
+<div class="box rem"><b>Analogy:</b> imagine searching for "Abu Ahmad" inside a huge apartment building. Without a name board or flat number (the metadata), the person exists but is nearly impossible to find.</div>`,
+ar:`<p><b>الميتاداتا</b> تصف كيف تُنظَّم البيانات وما خصائصها، وهي ليست البيانات نفسها، لكن بدونها لا يمكن فهم البيانات أو استخدامها بشكل صحيح.</p><p>تسجّل: أسماء هياكل البيانات (الجداول والأعمدة)، أنواع البيانات، وصف كل عنصر، وأي خصائص أخرى.</p><p>انظر للجدول التفاعلي: الأرقام نفسها بدون عناوين لا معنى لها، ومع ClientID و ClientName و DaysOverdue تصبح مفهومة.</p><div class="box rem">تشبيه: البحث عن "أبو أحمد" داخل بناية ضخمة؛ بدون لوحة اسم أو رقم شقة (الميتاداتا) يصبح الوصول إليه شبه مستحيل.</div>`},
+
+{id:"dbms",tag:"Slides 9–11",t:"DBMS: The Database Manager",lead:"The software layer that sits between everyone and the data.",
+en:`<p>A <b class="kw">Database Management System (DBMS)</b> is the software that talks to the <b>users</b>, the <b>application programs</b> and the <b>database</b>. Nobody touches the stored data directly; every request goes through the DBMS. Well-known products: <b>IBM DB2, Microsoft SQL Server, Oracle</b>.</p>
+<h3>Typical functions</h3>
+<div class="grid"><div class="chip o"><b>Create</b><small>Build new databases and their structures.</small></div><div class="chip o"><b>Manipulate</b><small>Insert, store, retrieve, update and delete data.</small></div><div class="chip o"><b>Maintain</b><small>Keep the database healthy and consistent over time.</small></div></div>
+<h3>🎮 Interactive: follow the request</h3>
+<div class="flow" id="flow"></div><p id="flowTxt" class="cm">Click a node.</p>
+<h3>Picture: the DBMS as middleman</h3>
+<div class="tw"><svg viewBox="0 0 620 230" width="100%" style="min-width:520px">
+<rect class="bx" x="10" y="30" width="110" height="60" rx="10"/><text x="30" y="65">End users</text>
+<rect class="bx" x="10" y="140" width="110" height="60" rx="10"/><text x="30" y="175">End users</text>
+<rect class="bx" x="230" y="85" width="150" height="70" rx="10" style="fill:#3b1782"/><text x="262" y="125">DBMS</text>
+<path class="ln" d="M120 60 L230 110"/><path class="ln" d="M120 170 L230 130"/><path class="ln" d="M380 120 L440 120"/>
+<text x="130" y="68" style="font-size:10px">request ⇄ data</text>
+<rect class="bx" x="440" y="15" width="170" height="200" rx="12"/><text x="470" y="35" style="fill:#d8b4fe">Database structure</text>
+<ellipse cx="525" cy="62" rx="55" ry="15" style="fill:#7c1d6f;stroke:#e879f9"/><text x="495" y="66">Metadata</text>
+<rect class="bx" x="460" y="90" width="130" height="30" rx="6"/><text x="492" y="110">Customers</text>
+<rect class="bx" x="460" y="130" width="130" height="30" rx="6"/><text x="496" y="150">Invoices</text>
+<rect class="bx" x="460" y="170" width="130" height="30" rx="6"/><text x="496" y="190">Products</text></svg></div>
+<h3>Why a DBMS is worth having</h3>
+<div class="grid"><div class="chip o"><b>⚡ Efficiency</b><small>Data management becomes faster and more effective.</small></div><div class="chip o"><b>🔓 Better access</b><small>End users reach more data, and data that is better managed.</small></div><div class="chip o"><b>🧩 Integrated view</b><small>One consistent picture of the organisation's operations.</small></div><div class="chip o"><b>✅ Fewer conflicts</b><small>Lower chance of inconsistent (contradicting) data.</small></div></div>`,
+ar:`<p><b>نظام إدارة قواعد البيانات (DBMS)</b> هو البرنامج الذي يتعامل مع المستخدمين وبرامج التطبيقات وقاعدة البيانات. لا أحد يلمس البيانات المخزنة مباشرة، بل كل طلب يمر عبر الـ DBMS. من أشهر المنتجات: IBM DB2 و Microsoft SQL Server و Oracle.</p><h3>وظائفه</h3><ul><li><b>الإنشاء:</b> بناء قواعد البيانات وهياكلها.</li><li><b>المعالجة:</b> إدراج وتخزين واسترجاع وتعديل وحذف البيانات.</li><li><b>الصيانة:</b> إبقاء القاعدة سليمة ومتسقة.</li></ul><p>الرسم يوضح أن المستخدم يرسل طلباً فيعيد الـ DBMS البيانات، وأن بنية القاعدة تضم الميتاداتا مع جداول المستخدمين (العملاء، الفواتير، المنتجات).</p><h3>فوائد الـ DBMS</h3><ul><li>كفاءة وفعالية أعلى في إدارة البيانات.</li><li>وصول أفضل للمستخدمين لبيانات أكثر وأحسن إدارة.</li><li>رؤية متكاملة لعمليات المؤسسة.</li><li>تقليل احتمال البيانات المتضاربة.</li></ul>`},
+
+{id:"inter",tag:"Slide 12",t:"Interacting with a Database",lead:"Who talks to the data, and through which door.",
+en:`<p>A <b>front-end application</b> is the friendly screen or program that lets users work with the DBMS without writing database commands. An <b>end-user</b> (business user) is anyone who uses the database system to carry out their daily tasks and processes.</p>
+<p>There are two ways for an end-user to reach the data. Switch between them:</p>
+<button class="b on" data-m="d">Direct interaction</button><button class="b" data-m="i">Indirect interaction</button>
+<div class="flow" id="path"></div><p id="pathTxt"></p>
+<div class="tw"><table><tr><th></th><th>Direct</th><th>Indirect</th></tr><tr><td><b>Route</b></td><td>User → DBMS</td><td>User → front-end app → DBMS</td></tr><tr><td><b>Typical user</b></td><td>Technical / advanced</td><td>Business / everyday user</td></tr><tr><td><b>Ease</b></td><td>Needs query knowledge</td><td>Easy, guided screens</td></tr></table></div>`,
+ar:`<p><b>التطبيق الأمامي (Front-end)</b> هو الواجهة التي تتيح للمستخدم العمل مع الـ DBMS دون كتابة أوامر قواعد البيانات. و<b>المستخدم النهائي</b> هو أي شخص يستخدم النظام لإنجاز مهامه اليومية.</p><ul><li><b>تفاعل مباشر:</b> المستخدم ← DBMS مباشرة (يحتاج معرفة بالاستعلامات).</li><li><b>تفاعل غير مباشر:</b> المستخدم ← تطبيق أمامي ← DBMS (أسهل وأكثر استخداماً لدى مستخدمي الأعمال).</li></ul>`},
+
+{id:"system",tag:"Slide 13",t:"Database System & Its Architecture",lead:"Putting the pieces together, and not confusing them.",
+en:`<div class="box"><b class="kw">Database system</b> = <b>DBMS software</b> + <b>the data itself</b> + <b>database applications</b>.<br>Its general purpose is to let users interact efficiently with the information in a database.</div>
+<h3>🎮 Layers of the architecture (click a layer)</h3><div id="layers"></div>
+<h3>Don't mix these three up</h3>
+<div class="tw"><table><tr><th>Term</th><th>What it is</th><th>Example</th></tr><tr><td><b>Database</b></td><td>The organised data (plus its metadata)</td><td>Company's customer tables</td></tr><tr><td><b>DBMS</b></td><td>Software that manages the database</td><td>Oracle, SQL Server</td></tr><tr><td><b>Database system</b></td><td>The whole package: DBMS + data + applications</td><td>An entire booking system</td></tr></table></div>`,
+ar:`<div class="box"><b>نظام قاعدة البيانات</b> = برنامج الـ DBMS + البيانات نفسها + تطبيقات قاعدة البيانات، وهدفه تمكين تفاعل كفء بين المستخدمين والمعلومات.</div><p>الطبقات من الأعلى: المستخدمون/المبرمجون ← برامج التطبيقات والاستعلامات ← برنامج معالجة الاستعلامات ← برنامج الوصول للبيانات المخزنة ← تعريف القاعدة (الميتاداتا) والقاعدة المخزنة.</p><ul><li><b>قاعدة البيانات:</b> البيانات المنظمة (مع الميتاداتا).</li><li><b>DBMS:</b> البرنامج الذي يديرها.</li><li><b>نظام قاعدة البيانات:</b> الحزمة الكاملة (DBMS + بيانات + تطبيقات).</li></ul>`},
+
+{id:"apps",tag:"Slide 14",t:"How Applications Talk to the DBMS",lead:"Two kinds of requests cover almost everything.",
+en:`<p>Applications never read files directly; they send requests to the DBMS, and these requests fall into two families.</p>
+<div class="grid"><div class="box"><b class="fn">1 · Retrieval queries</b><br>Ask for data. They reach into different parts of the database and assemble the answer to a question.<pre class="sql mono"><span class="kw">SELECT</span> ClientName <span class="kw">FROM</span> clients
+<span class="kw">WHERE</span> DaysOverdue &gt; <span class="num">50</span>;</pre></div>
+<div class="box"><b class="fn">2 · Operation commands</b><br>Change data: <b>insert, delete, modify</b>. They may read existing values, update them, or create new data and store it.<pre class="sql mono"><span class="kw">INSERT</span> … / <span class="kw">UPDATE</span> … / <span class="kw">DELETE</span> …</pre></div></div>
+<div class="box tip">Query = <b>reads</b> and returns a result. Command = <b>changes</b> what is stored.</div>`,
+ar:`<p>التطبيقات لا تقرأ الملفات مباشرة، بل ترسل طلبات للـ DBMS وهي نوعان:</p><ul><li><b>استعلامات الاسترجاع:</b> تطلب بيانات وتجمع الإجابة من أجزاء مختلفة من القاعدة (SELECT).</li><li><b>أوامر العمليات:</b> تغيّر البيانات: إدراج، حذف، تعديل؛ وقد تقرأ قيماً وتحدّثها أو تنشئ بيانات جديدة وتخزنها.</li></ul><div class="box tip">الاستعلام يقرأ ويعيد نتيجة، أما الأمر فيغيّر ما هو مخزَّن.</div>`},
+
+{id:"summary",tag:"Cheat sheet",t:"One-Page Summary & Exam Tips",lead:"Read this the night before the exam.",
+en:`<div class="tw"><table><tr><th>Concept</th><th>One-line answer</th></tr>
+<tr><td><b>Data</b></td><td>Raw facts about things and events</td></tr><tr><td><b>Information</b></td><td>Processed data valuable for decisions</td></tr>
+<tr><td><b>Database</b></td><td>Organised collection of related data on a computer</td></tr><tr><td><b>Relational DB</b></td><td>Related tables with insert / update / delete</td></tr>
+<tr><td><b>Metadata</b></td><td>Data about data: names, types, descriptions</td></tr><tr><td><b>DBMS</b></td><td>Software linking users, applications and the database</td></tr>
+<tr><td><b>Database system</b></td><td>DBMS + data + applications</td></tr><tr><td><b>Direct / Indirect</b></td><td>Through the DBMS / through a front-end app</td></tr>
+<tr><td><b>Query / Command</b></td><td>Retrieve data / change data</td></tr></table></div>
+<div class="box tip">Questions often ask you to <b>compare</b>: data vs information, DBMS vs database system, direct vs indirect interaction. Practise each pair out loud.</div>
+<div class="box tip">DBMS benefits to memorise: <b>efficiency · better access · integrated view · less inconsistency</b>.</div>`,
+ar:`<ul><li>البيانات: حقائق خام. المعلومات: بيانات معالجة مفيدة للقرار.</li><li>قاعدة البيانات: مجموعة منظمة من البيانات المترابطة. العلائقية: جداول مترابطة.</li><li>الميتاداتا: بيانات عن البيانات.</li><li>DBMS: برنامج يربط المستخدمين والتطبيقات والقاعدة.</li><li>نظام قاعدة البيانات: DBMS + بيانات + تطبيقات.</li><li>مباشر: عبر الـ DBMS، وغير مباشر: عبر تطبيق أمامي.</li><li>الاستعلام يسترجع، والأمر يغيّر.</li></ul><div class="box tip">غالباً تأتي أسئلة مقارنة: البيانات والمعلومات، الـ DBMS ونظام قاعدة البيانات، التفاعل المباشر وغير المباشر. فوائد الـ DBMS: الكفاءة، الوصول الأفضل، الرؤية المتكاملة، تقليل التضارب.</div>`}
+];
+
+const U=[["🔬","Scientific data collection","Measurements and experiment results stored for later analysis."],["🛒","Supermarket purchases","Barcode → price lookup, stock levels updated after each sale."],["💳","Credit card payments","Account limit checked and every transaction recorded."],["📚","Local library","Catalogue search, member records and book loans."],["🛡️","Taking out insurance","Customer details, policies and claims."],["🌐","Using the Internet","Accounts, search indexes, posts, orders and more."],["🎓","Studying at university","Registration, courses, grades and schedules."],["✈️","Booking a holiday","Flight and hotel availability, reservations, payments."]];
+const K=[["Data","Raw facts about things and events.","حقائق خام عن الأشياء والأحداث."],["Information","Processed data useful for decisions.","بيانات معالجة مفيدة للقرار."],["Database","Organised collection of related data.","مجموعة منظمة من البيانات المترابطة."],["Relational DB","Related tables; insert / update / delete.","جداول مترابطة."],["Metadata","Data describing structure and properties.","بيانات تصف بنية البيانات وخصائصها."],["DBMS","Software managing the database.","برنامج يدير قاعدة البيانات."],["Database System","DBMS + data + applications.","DBMS + بيانات + تطبيقات."],["Front-end App","Easy interface to the DBMS.","واجهة سهلة للتعامل مع الـ DBMS."],["End-user","Person using the DB for daily tasks.","شخص يستخدم القاعدة لمهامه اليومية."],["Direct Interaction","User → DBMS.","المستخدم ← DBMS."],["Indirect Interaction","User → app → DBMS.","المستخدم ← تطبيق ← DBMS."],["Retrieval Query","Request that reads data.","طلب يقرأ البيانات."],["Operation Command","Insert, delete or modify data.","أمر إدراج أو حذف أو تعديل."],["Inconsistent Data","Contradicting copies; DBMS reduces it.","بيانات متضاربة يقللها الـ DBMS."]];
+const Q=[
+["Which statement best describes raw facts about things and events?",["Information","Data","Metadata","A query"],1,"Raw facts = data.","أي عبارة تصف الحقائق الخام؟ (البيانات)"],
+["A manager reads 'Client Joe is 74 days overdue'. This is…",["Raw data only","Information","Metadata","A DBMS"],1,"Processed data with context that supports a decision.","جملة مفهومة تدعم القرار = معلومات."],
+["Which is NOT a data format?",["Text","Images","Audio / video","Electric current"],3,"Formats: text, numbers, figures, graphics, images, audio/video.","أيها ليس صيغة بيانات؟"],
+["The main purpose of organising a database is to…",["Look attractive","Allow efficient access to information","Hide data","Increase file count"],1,"Organisation = efficient access.","هدف التنظيم هو الوصول الكفء للمعلومات."],
+["A relational database stores data mainly in…",["Related tables","Image files","One long text","Audio clips"],0,"Related tables supporting insert, update, delete.","القاعدة العلائقية تخزن في جداول مترابطة."],
+["Metadata is best defined as…",["Backup data","Data about data","Encrypted data","Old data"],1,"Describes structure and properties.","الميتاداتا = بيانات عن البيانات."],
+["Which does metadata normally include?",["Data types","User's photos","Network cables","Printer queue"],0,"Names, types, descriptions, characteristics.","من محتويات الميتاداتا أنواع البيانات."],
+["Numbers 111, 45 shown with headers ClientID, DaysOverdue illustrate…",["Data with metadata","Data without metadata","A DBMS","An application"],0,"Headers are the metadata.","العناوين هي الميتاداتا."],
+["Searching for 'Abu Ahmad' in a building with no flat numbers shows the need for…",["Faster lifts","Metadata","More data","A bigger building"],1,"Metadata helps locate and understand data.","الحاجة إلى الميتاداتا."],
+["Which is a DBMS product?",["Oracle","Notepad","Paint","Media player"],0,"DB2, SQL Server, Oracle.","Oracle منتج DBMS."],
+["Which is NOT a typical DBMS function?",["Creating databases","Retrieving data","Maintaining databases","Manufacturing hardware"],3,"Create, manipulate, maintain.","التصنيع ليس من وظائف الـ DBMS."],
+["Which is a benefit of using a DBMS?",["More inconsistent data","Lower probability of inconsistent data","Slower management","Hidden operations"],1,"Reduces inconsistency.","يقلل احتمال التضارب."],
+["In the DBMS diagram, the DBMS sits between…",["Printer and screen","End users and the database","Two keyboards","Two clouds"],1,"It manages the interaction between user and database.","الـ DBMS بين المستخدم والقاعدة."],
+["Besides customer, invoice and product tables, the database structure contains…",["Metadata","A compiler","A game","A browser"],0,"Slide diagram shows metadata plus end-user data.","تحتوي أيضاً على ميتاداتا."],
+["A front-end application mainly…",["Eases user–DBMS interaction","Replaces the DBMS","Deletes metadata","Prints reports only"],0,"It provides an easy mechanism for interaction.","تسهّل التفاعل."],
+["A clerk uses an order-entry screen to update the database. This is…",["Direct interaction","Indirect interaction","Metadata","Retrieval only"],1,"Through a front-end application.","عبر تطبيق أمامي = غير مباشر."],
+["A user typing queries straight to the DBMS is using…",["Indirect interaction","Direct interaction","A front-end app","No interaction"],1,"Directly through the DBMS.","مباشر عبر الـ DBMS."],
+["A database system is…",["DBMS only","Data only","DBMS + data + applications","Users only"],2,"Full package.","DBMS + بيانات + تطبيقات."],
+["A query such as SELECT … FROM clients is a…",["Retrieval query","Operation command","Metadata","Front-end app"],0,"It reads and returns data.","استعلام استرجاع."],
+["INSERT, DELETE and UPDATE are examples of…",["Retrieval queries","Operation commands","Metadata","End users"],1,"They change stored data.","أوامر عمليات."]
+];
+
+/* ---------- BUILD PAGE ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const main=$("#main"),nav=$("#nav");
+let doneSet=new Set();try{doneSet=new Set(JSON.parse(localStorage.getItem("ch11done")||"[]"))}catch(e){}
+const frame=(id,tag,title,inner,i)=>`<section id="${id}"><div class="top"><div class="dots"><i></i><i></i><i></i></div><span class="t mono">-- ${id}.sql</span><span class="tag">${tag}</span>${i<9?`<button class="dn" data-id="${id}">☐ Studied</button>`:""}<button class="tr">🌐 عربي</button></div><div class="body">${inner}</div></section>`;
+S.forEach((s,i)=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${s.id}">${i+1}. ${s.t.split(/[:&,]/)[0].replace("Course ","").trim()}</a>`);
+  main.insertAdjacentHTML("beforeend",frame(s.id,s.tag,s.t,`<h2><span class="n">0${i+1}</span>${s.t}</h2><p class="lead">${s.lead}</p><div class="en">${s.en}</div><div class="ar">${s.ar}</div>`,i));
+});
+nav.insertAdjacentHTML("beforeend",`<a href="#keywords">Keywords</a><a href="#quiz">Quiz</a><span class="pg mono" id="pg"></span>`);
+main.insertAdjacentHTML("beforeend",frame("keywords","Flip cards","Keywords",`<h2><span class="n">★</span>Key Terms</h2><p class="lead">Tap a card to flip it. Try to answer before you flip.</p><div class="kwg">${K.map(k=>`<div class="card"><div><span class="a">${k[0]}</span><span class="z"><span class="en2">${k[1]}</span><span class="ar2" style="display:none;direction:rtl">${k[2]}</span></span></div></div>`).join("")}</div>`,9));
+main.insertAdjacentHTML("beforeend",frame("quiz","20 questions","Quiz",`<h2><span class="n">?</span>Practice Quiz</h2><p class="lead">Pick an answer for instant feedback.</p><div class="sc mono" id="score">0 / 20</div>${Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><p class="ar qa">${q[4]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="ex"><b>✔</b> ${q[3]}</p></div>`).join("")}<button class="b" id="reset">↻ Reset quiz</button>`,9));
+
+/* translate */
+$$(".tr").forEach(b=>b.onclick=()=>{const sec=b.closest("section"),ar=sec.classList.toggle("arOn");
+  $$(".body > .ar",sec).forEach(a=>a.classList.toggle("show",ar));
+  $$(".ar2",sec).forEach(a=>a.style.display=ar?"block":"none");$$(".en2",sec).forEach(a=>a.style.display=ar?"none":"block");
+  $$(".qa",sec).forEach(a=>a.classList.toggle("show",ar));b.textContent=ar?"🌐 English":"🌐 عربي"});
+/* studied */
+const upd=()=>{$$(".dn").forEach(b=>{const on=doneSet.has(b.dataset.id);b.classList.toggle("on",on);b.textContent=on?"☑ Studied":"☐ Studied";b.closest("section").classList.toggle("done",on)});$("#pg").textContent=doneSet.size+"/9 studied";try{localStorage.setItem("ch11done",JSON.stringify([...doneSet]))}catch(e){}};
+$$(".dn").forEach(b=>b.onclick=()=>{doneSet.has(b.dataset.id)?doneSet.delete(b.dataset.id):doneSet.add(b.dataset.id);upd()});upd();
+/* cards & chips */
+$$(".card").forEach(c=>c.onclick=()=>c.classList.toggle("f"));
+$$(".chip").forEach(c=>{if(!c.classList.contains("o")||c.querySelector("small"))c.onclick=()=>c.classList.toggle("o")});
+$("#uses").innerHTML=U.map(u=>`<div class="chip"><b>${u[0]} ${u[1]}</b><small>${u[2]}</small></div>`).join("");
+$$("#uses .chip").forEach(c=>c.onclick=()=>c.classList.toggle("o"));
+/* quiz */
+let sc=0;
+$$(".q").forEach(qe=>{const i=+qe.dataset.i;$$(".opt",qe).forEach(o=>o.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;const j=+o.dataset.j,c=Q[i][2];o.classList.add(j===c?"ok":"no");if(j!==c)$$(".opt",qe)[c].classList.add("ok");else sc++;$(".ex",qe).classList.add("show");$("#score").textContent=sc+" / 20"})});
+$("#reset").onclick=()=>{sc=0;$("#score").textContent="0 / 20";$$(".q").forEach(q=>{delete q.dataset.done;$$(".opt",q).forEach(o=>o.className="opt");$(".ex",q).classList.remove("show")})};
+/* student widget */
+const attrs=["Name","Student ID","Major","Gender","Phone#","Has a car","Nationality","email","Height","Weight"],need=["Name","Student ID","email"];
+$("#stu").innerHTML=attrs.map(a=>`<div class="chip sel" style="text-align:center">${a}</div>`).join("");
+const su=()=>{const s=$$("#stu .y").map(e=>e.textContent);$("#stuOut").innerHTML=`<span class="kw">SELECT</span> ${s.length?s.join(", "):"<span class='cm'>/* pick attributes */</span>"} <span class="kw">FROM</span> student;\n<span class="cm">${s.length===3&&need.every(n=>s.includes(n))?"✔ This is the information set used in the lecture example.":"Hint: the lecture keeps three attributes for identification and contact."}</span>`};
+$$("#stu .chip").forEach(c=>c.onclick=()=>{c.classList.toggle("y");su()});su();
+/* metadata widget */
+let wm=false;const rows=[[111,"Joe",45],[123,"Sue",17],[101,"Bob",55],[341,"Joe",74],[117,"Pam",101]];
+const dt=()=>{$("#mt").innerHTML=(wm?`<tr><th colspan=3>Clients in Default</th></tr><tr><th>ClientID</th><th>ClientName</th><th>DaysOverdue</th></tr>`:"")+rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");$("#mnote").textContent=wm?"With metadata: every column has a name, so the numbers are meaningful.":"Without metadata: is 45 an age, a price, a score? Impossible to tell."};
+$("#mbtn").onclick=()=>{wm=!wm;dt()};dt();
+/* dbms flow */
+const nd=[["🗄️ Data","Data sits in the database, described by its metadata."],["⚙️ DBMS","The DBMS receives requests, finds or changes the data, and enforces consistency."],["📱 Application","Applications turn user actions into queries or commands for the DBMS."],["👥 Users","End users receive results as meaningful information."]];
+$("#flow").innerHTML=nd.map((n,i)=>`<span class="node">${n[0]}</span>${i<3?'<span class="arrow">➜</span>':""}`).join("");
+$$("#flow .node").forEach((n,i)=>n.onclick=()=>{$$("#flow .node").forEach(x=>x.classList.remove("on"));$$("#flow .arrow").forEach((a,k)=>a.classList.toggle("go",k>=i-1&&k<=i));n.classList.add("on");$("#flowTxt").textContent=nd[i][1]});
+/* interaction widget */
+const paths={d:[["👤 End-user"],["⚙️ DBMS"],["🗄️ Database"],"The user sends commands straight to the DBMS, which works on the database."],i:[["👤 End-user"],["📱 Front-end application"],["⚙️ DBMS"],["🗄️ Database"],"The user only sees friendly screens; the application talks to the DBMS on their behalf."]};
+const dp=m=>{const p=paths[m],t=p[p.length-1];$("#path").innerHTML=p.slice(0,-1).map((n,i,a)=>`<span class="node on">${n[0]}</span>${i<a.length-1?'<span class="arrow go">➜</span>':""}`).join("");$("#pathTxt").textContent=t;$$("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m))};
+$$("[data-m]").forEach(b=>b.onclick=()=>dp(b.dataset.m));dp("d");
+/* layers */
+const L=[["Users / Programmers","The people who need information or who write programs.","#1e0b3a"],["Application programs & queries","Programs and queries that express what users want.","#2a1052"],["DBMS: query processing","Software that interprets and processes queries and programs.","#3b1782"],["DBMS: stored-data access","Software that physically reads and writes the stored data.","#4c1d95"],["Stored definition (metadata) & stored database","The metadata describing the structure, and the data itself.","#6d28d9"]];
+$("#layers").innerHTML=L.map((l,i)=>`<div class="layer" style="background:${l[2]};margin-left:${i*8}px"><b>${i+1}. ${l[0]}</b><small>${l[1]}</small></div>`).join("");
+$$(".layer").forEach(l=>l.onclick=()=>l.classList.toggle("on"));
+/* typed hero */
+const qs=["SELECT knowledge\nFROM fundamentals_of_database\nWHERE chapter = 1 AND part = 1;","SELECT ClientName\nFROM clients\nWHERE DaysOverdue > 50;","INSERT INTO students\nVALUES (2024001,'Sara','sara@uni.edu');","-- DBMS: your data's gatekeeper\nSELECT * FROM metadata;"];
+const hl=t=>t.replace(/\b(SELECT|FROM|WHERE|AND|INSERT INTO|VALUES)\b/g,'<span class="kw">$1</span>').replace(/\b(\d+)\b/g,'<span class="num">$1</span>').replace(/'[^']*'/g,m=>`<span class="str">${m}</span>`).replace(/(--.*)/g,'<span class="cm">$1</span>');
+let qi=0,ci=0;const ty=$("#typed");
+(function tick(){const q=qs[qi];ci++;ty.innerHTML=hl(q.slice(0,ci))+'<span class="cur"></span>';if(ci>=q.length){ci=0;qi=(qi+1)%qs.length;setTimeout(tick,2200)}else setTimeout(tick,45)})();
+/* scroll */
+addEventListener("scroll",()=>{const h=document.documentElement;$("#bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";let cur="";$$("section").forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))});
+
+/* ---------- ANIMATED SQL BACKGROUND ---------- */
+(function(){
+const cv=$("#bg"),cx=cv.getContext("2d");let W,H,mx=-999,my=-999;
+const T=["SELECT","FROM","WHERE","INSERT","UPDATE","DELETE","JOIN","TABLE","PRIMARY KEY","DBMS","COUNT(*)","GROUP BY","ORDER BY","CREATE","INDEX","VARCHAR","INT","NULL","LIKE","DISTINCT"];
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener("resize",rs);
+addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY});
+const words=Array.from({length:34},()=>({t:T[Math.random()*T.length|0],x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.4,s:11+Math.random()*10,a:.06+Math.random()*.14}));
+const pts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));
+function cyl(x,y,s,a){cx.save();cx.globalAlpha=a;cx.strokeStyle="#c084fc";cx.lineWidth=1.2;for(let k=0;k<3;k++){const yy=y+k*s*.5;cx.beginPath();cx.ellipse(x,yy,s,s*.3,0,0,7);cx.stroke();if(k<2){cx.beginPath();cx.moveTo(x-s,yy);cx.lineTo(x-s,yy+s*.5);cx.moveTo(x+s,yy);cx.lineTo(x+s,yy+s*.5);cx.stroke()}}cx.restore()}
+const cyls=Array.from({length:5},()=>({x:Math.random()*W,y:Math.random()*H,s:22+Math.random()*26,v:.1+Math.random()*.2,a:.12}));
+function draw(){cx.clearRect(0,0,W,H);
+ pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<120){p.x+=dx/d*1.2;p.y+=dy/d*1.2}});
+ for(let i=0;i<pts.length;i++){const a=pts[i];cx.fillStyle="rgba(216,180,254,.5)";cx.beginPath();cx.arc(a.x,a.y,1.8,0,7);cx.fill();
+  for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){cx.strokeStyle=`rgba(168,85,247,${.28*(1-d/130)})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  const d=Math.hypot(a.x-mx,a.y-my);if(d<170){cx.strokeStyle=`rgba(34,211,238,${.5*(1-d/170)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}}
+ cyls.forEach(c=>{c.y-=c.v;if(c.y<-100){c.y=H+60;c.x=Math.random()*W}cyl(c.x,c.y,c.s,c.a)});
+ words.forEach(w=>{w.y+=w.v;if(w.y>H+20){w.y=-20;w.x=Math.random()*W}cx.font=w.s+"px Consolas,monospace";cx.fillStyle=`rgba(192,132,252,${w.a})`;cx.fillText(w.t,w.x,w.y)});
+ requestAnimationFrame(draw)}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)draw();else draw();
+})();
+</script>
+</body>
+</html>

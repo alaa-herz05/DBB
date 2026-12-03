@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals of Database · Chapter 1 Part 2 · Study Guide</title>
+<style>
+:root{--bg:#06030c;--card:rgba(20,12,38,.80);--line:#2e1c52;--p:#a855f7;--p2:#7c3aed;--p3:#d8b4fe;--pk:#e879f9;--cy:#22d3ee;--tx:#e9e3f5;--mut:#9a8fb5;--str:#86efac;--num:#fbbf24;--ok:#34d399;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif;line-height:1.75;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.glow{position:fixed;z-index:0;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none}
+.g1{width:480px;height:480px;background:#6d28d9;top:-120px;right:-100px}.g2{width:420px;height:420px;background:#be185d;bottom:-160px;left:-120px;opacity:.18}
+nav,header,main,footer{position:relative;z-index:2}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kw{color:var(--pk);font-weight:700}.fn{color:var(--p3)}.str{color:var(--str)}.num{color:var(--num)}.cm{color:var(--mut)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--p2),var(--pk),var(--cy));z-index:99}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#08040fdd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:8px 14px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--p3);margin-right:8px}nav .pg{margin-left:auto;font-size:12px;color:var(--cy);padding-left:10px}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:20px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--p);background:#2a1052}
+/* hero */
+header{max-width:1100px;margin:70px auto 10px;padding:0 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--cy);border:1px solid #164e63;background:#083344aa;padding:3px 12px;border-radius:20px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.15;margin:14px 0;background:linear-gradient(90deg,#fff,var(--p3) 45%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:520px}
+.term{margin-top:18px;background:#0a0615ee;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px #7c3aed33;overflow:hidden}
+.term .tb{display:flex;gap:6px;padding:8px 12px;background:#10091f;border-bottom:1px solid var(--line)}.tb i{width:10px;height:10px;border-radius:50%}
+.tb i:nth-child(1){background:#f87171}.tb i:nth-child(2){background:#fbbf24}.tb i:nth-child(3){background:#34d399}
+.term pre{padding:14px 16px;min-height:96px;font-size:14px;white-space:pre-wrap}
+.cur{display:inline-block;width:8px;height:15px;background:var(--p3);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{perspective:1000px;height:360px;display:flex;align-items:center;justify-content:center}
+.orbit{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-14deg);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(360deg)}}@keyframes spinr{to{transform:rotateY(-360deg)}}
+.tbl{position:absolute;left:-62px;top:-46px;width:124px;background:linear-gradient(160deg,#2a1052,#12091f);border:1px solid var(--p);border-radius:8px;font-size:10px;font-family:Consolas,monospace;box-shadow:0 0 18px #a855f755;transform:rotateY(calc(var(--i)*60deg)) translateZ(190px)}
+.tbl b{display:block;background:var(--p2);color:#fff;padding:3px 8px;border-radius:7px 7px 0 0;font-size:11px}.tbl span{display:block;padding:2px 8px;color:var(--p3)}
+.dbw{position:absolute;left:-60px;top:-85px;width:120px;transform-style:preserve-3d;animation:spinr 22s linear infinite}
+.disc{position:relative;width:120px;height:46px;margin-top:2px;background:linear-gradient(90deg,#3b0f7a,#a855f7 45%,#5b21b6);filter:drop-shadow(0 0 14px #a855f799)}
+.disc::before{content:"";position:absolute;top:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0abfc,#a855f7);}
+.disc::after{content:"";position:absolute;bottom:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#3b0f7a,#6d28d9 50%,#4c1d95);z-index:-1}
+.disc:not(:first-child)::before{background:linear-gradient(135deg,#c084fc,#7c3aed)}
+.disc i{position:absolute;right:16px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pl 2s infinite}@keyframes pl{50%{opacity:.25}}
+.disc:nth-child(2) i{animation-delay:.6s}.disc:nth-child(3) i{animation-delay:1.2s}
+/* layout */
+main{max-width:1000px;margin:auto;padding:0 18px 60px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:30px 0}
+.stat{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:26px;color:var(--p3);font-family:Consolas,monospace}.stat span{font-size:13px;color:var(--mut)}
+section{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;margin:28px 0;overflow:hidden;transition:.3s}
+section:hover{border-color:#6b34c4;box-shadow:0 0 40px #7c3aed26}
+section.done{border-color:#065f46}
+.top{display:flex;align-items:center;gap:10px;padding:11px 18px;background:#0a0514;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#3b2468}
+.top .t{flex:1;font-size:13px;color:var(--mut);min-width:120px}
+.tag{font-size:11px;color:var(--p3);background:#2a1052;border-radius:10px;padding:2px 9px}
+.tr,.dn{cursor:pointer;border:0;border-radius:8px;padding:6px 13px;font-weight:600;font-size:13px;color:#fff}
+.tr{background:linear-gradient(90deg,var(--p2),var(--p))}.dn{background:#1b1030;border:1px solid var(--line);color:var(--mut)}
+.dn.on{background:#064e3b;border-color:var(--ok);color:var(--ok)}.tr:hover{filter:brightness(1.2)}
+.body{padding:22px 26px}
+h2{font-size:25px;color:#fff;margin-bottom:6px}h2 .n{color:var(--pk);font-family:Consolas,monospace;margin-right:10px}
+.lead{color:var(--p3);margin-bottom:12px;font-size:15px}
+h3{color:var(--p3);margin:18px 0 6px;font-size:17px}
+p,li{color:#d6cdea}ul{margin:6px 0 6px 22px}li::marker{color:var(--p)}b,strong{color:#fff}
+.box{background:#0a0514cc;border-left:3px solid var(--p);border-radius:8px;padding:12px 16px;margin:12px 0}
+.box.tip{border-color:var(--num)}.box.tip::before{content:"💡 EXAM TIP";display:block;font-size:11px;letter-spacing:1px;color:var(--num);margin-bottom:2px}
+.box.rem{border-color:var(--cy)}.box.rem::before{content:"📌 REMEMBER";display:block;font-size:11px;letter-spacing:1px;color:var(--cy);margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.chip{background:#150b28;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--p);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed33}
+.chip small{display:none;color:var(--p3);margin-top:4px}.chip.o small{display:block}.chip.o{border-color:var(--cy)}
+.ar{display:none;direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",sans-serif;border-top:1px dashed var(--p2);margin-top:16px;padding-top:12px}
+.ar.show{display:block}.ar h3{color:var(--pk)}.ar ul{margin:6px 22px 6px 0}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;max-width:100%}
+.tw{overflow-x:auto}td,th{border:1px solid var(--line);padding:7px 14px;text-align:left}th{background:#2a1052;color:#fff}td{background:#0a0514aa}
+pre.sql{background:#07030f;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13.5px;overflow-x:auto;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.node{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#150b28;cursor:pointer;transition:.3s;font-weight:600}
+.node.on{background:linear-gradient(90deg,var(--p2),var(--pk));border-color:var(--p3);box-shadow:0 0 18px var(--p);color:#fff}
+.arrow{color:var(--p)}.arrow.go{animation:mv 1s infinite}@keyframes mv{50%{transform:translateX(5px);color:var(--cy)}}
+button.b{cursor:pointer;background:#150b28;color:var(--p3);border:1px solid var(--p2);border-radius:8px;padding:7px 14px;font-size:13px;margin:2px}
+button.b:hover,button.b.on{background:var(--p2);color:#fff}
+.sel{opacity:.55}.sel.y{opacity:1;border-color:var(--ok);color:var(--ok)}
+.layer{padding:11px 16px;border-radius:10px;margin:6px 0;cursor:pointer;border:1px solid var(--line);background:#150b28;transition:.25s}
+.layer:hover,.layer.on{border-color:var(--cy);transform:scale(1.015)}.layer small{display:none;color:var(--p3)}.layer.on small{display:block}
+svg text{font-family:Segoe UI,sans-serif;font-size:12px;fill:#e9e3f5}svg .bx{fill:#1b0f33;stroke:var(--p);stroke-width:1.4}svg .ln{stroke:var(--cy);stroke-width:1.5;fill:none;stroke-dasharray:5 4;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-18}}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{perspective:700px;height:132px;cursor:pointer}.card>div{position:relative;width:100%;height:100%;transition:.55s;transform-style:preserve-3d}.card.f>div{transform:rotateY(180deg)}
+.card .a,.card .z{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:13px}
+.card .a{background:linear-gradient(135deg,#2a1052,#12091f);color:#fff;font-weight:700;font-size:16px;font-family:Consolas,monospace}
+.card .z{background:#07030f;transform:rotateY(180deg);border-color:var(--p);color:#d6cdea;flex-direction:column;gap:3px}
+.q{background:#07030fcc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.qt{font-weight:600;color:#fff;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#150b28;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;transition:.2s}
+.opt:hover{border-color:var(--p);padding-left:16px}.opt.ok{background:#064e3b;border-color:var(--ok)}.opt.no{background:#4c1218;border-color:var(--bad)}
+.ex{display:none;margin-top:8px;font-size:13px;color:var(--p3)}.ex.show{display:block}
+.sc{position:sticky;top:60px;float:right;z-index:5;background:linear-gradient(90deg,var(--p2),var(--pk));padding:6px 16px;border-radius:20px;font-weight:700;box-shadow:0 0 20px var(--p)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{height:300px;transform:scale(.8)}.tbl{transform:rotateY(calc(var(--i)*60deg)) translateZ(150px)}}
+@media(max-width:600px){.body{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hl{background:#4c1d95!important;color:#fff}td.cl{cursor:pointer}
+.node.bad{border-color:var(--bad);color:var(--bad);background:#2a0b12}.node.good{border-color:var(--ok);color:var(--ok);background:#06281f}
+tr.bad td{background:#4c1218}.dup{box-shadow:0 0 14px var(--bad);border-color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.pro{border-left-color:var(--ok)}.con{border-left-color:var(--bad)}.msg{min-height:44px}
+/* sidebar navigation (same as part 3) */
+@media(min-width:1100px){nav{top:0;bottom:0;right:auto;width:250px;flex-direction:column;align-items:stretch;gap:3px;padding:18px 12px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;white-space:normal}
+nav b{font-size:16px;margin:0 0 10px 6px}nav a{border-radius:10px;font-size:13px;line-height:1.3}nav .pg{margin:12px 6px 0;padding:0}body{padding-left:250px}html{scroll-padding-top:20px}header{margin-top:40px}.sc{top:20px}#bar{left:250px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div class="glow g1"></div><div class="glow g2"></div><div id="bar"></div>
+<nav id="nav"><b class="mono">&gt;_ ch1-2</b><a href="index.html">⌂ Home</a><a href="ch1-1.html">← Previous part</a><a href="ch1-3.html">Next part →</a></nav>
+
+<header>
+  <div>
+    <span class="eyebrow mono">CHAPTER 1 · PART 2 · DATABASE MODELS</span>
+    <h1>Fundamentals of Database</h1>
+    <p class="sub">From file-based systems to hierarchical, network and object-oriented models. Everything in the Part 2 slides, reorganised and explained so you can study from this page alone.</p>
+    <div class="term"><div class="tb"><i></i><i></i><i></i></div><pre class="mono" id="typed"></pre></div>
+  </div>
+  <div class="scene" aria-hidden="true"><div class="orbit">
+    <div class="dbw"><div class="disc"><i></i></div><div class="disc"><i></i></div><div class="disc"><i></i></div></div>
+    <div class="tbl" style="--i:0"><b>customer</b><span>CUS_LNAME</span><span>CUS_PHONE</span></div><div class="tbl" style="--i:1"><b>student_info</b><span>Id No.</span><span>Major</span></div><div class="tbl" style="--i:2"><b>sales_file</b><span>CUSTOMER</span><span>SALES</span></div><div class="tbl" style="--i:3"><b>parent_child</b><span>Prof#</span><span>Next_Stud</span></div><div class="tbl" style="--i:4"><b>orders</b><span>customer</span><span>salesperson</span></div><div class="tbl" style="--i:5"><b>class_obj</b><span>attributes</span><span>methods</span></div>
+  </div></div>
+</header>
+
+<main id="main">
+  <div class="intro">
+    <div class="stat"><b>12</b><span>study modules</span></div>
+    <div class="stat"><b>14</b><span>flip-card key terms</span></div>
+    <div class="stat"><b>20</b><span>practice questions</span></div>
+    <div class="stat"><b>AR</b><span>Arabic toggle on every part</span></div>
+  </div>
+</main>
+<footer class="mono">-- end of chapter 1 · part 2 · <span class="kw">COMMIT</span>;</footer>
+
+<script>
+const S=[
+{id:"filesys",tag:"Slides 1–2",t:"File-Based Systems: The Starting Point",lead:"Before databases existed, this is how organisations kept their data.",
+en:`<p>Part 2 of the chapter moves from <i>what</i> a database is to <i>where it came from</i> and <i>which designs exist</i>. It starts with the <b>file-based system</b>: a set of application programs that do jobs for end users, where <b>every program defines and manages its own data files</b>.</p>
+<div class="box rem"><b>Analogy:</b> every department keeps its own paper filing cabinet and its own clerk. Nobody shares folders, so the same customer may be filed three times, in three formats.</div>
+<h3>Why study something that is outdated?</h3>
+<div class="grid"><div class="chip o"><b>🕰️ Historical view</b><small>Shows how data management evolved into databases.</small></div><div class="chip o"><b>⚠️ Avoid pitfalls</b><small>Teaches the mistakes of data management that databases were built to fix.</small></div><div class="chip o"><b>🧠 Design complexity</b><small>Makes it easier to understand why database design is complicated.</small></div><div class="chip o"><b>🔄 Conversion</b><small>Gives practical knowledge for converting a file system into a database system.</small></div></div>
+<div class="box tip">The four reasons to study file systems are a classic short-answer question. Remember: <b>history · pitfalls · design · conversion</b>.</div>`,
+ar:`<p>هذا الجزء ينتقل من "ما هي قاعدة البيانات" إلى "من أين جاءت وما أنواع تصاميمها". يبدأ بنظام الملفات: مجموعة برامج تطبيقية تخدم المستخدمين، وكل برنامج يعرّف ويدير ملفات بياناته الخاصة.</p><div class="box rem">تشبيه: كل قسم له خزانة ملفات ورقية وموظف خاص به، فقد يُحفظ العميل نفسه ثلاث مرات بصيغ مختلفة.</div><p><b>لماذا ندرس نظام الملفات؟</b> لإعطاء منظور تاريخي، لتجنب أخطاء إدارة البيانات، لفهم تعقيد تصميم قواعد البيانات، ولاكتساب معرفة مفيدة عند تحويل نظام ملفات إلى نظام قاعدة بيانات.</p>`},
+
+{id:"terms",tag:"Slides 3–4",t:"Basic Terminology: Field, Record, File",lead:"Four words you must define precisely in the exam.",
+en:`<div class="tw"><table><tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Data</b></td><td>Raw facts with little meaning until organised logically</td><td>11011, Nari, IT</td></tr>
+<tr><td><b>Field</b></td><td>A character or group of characters (letters or digits) with a specific meaning</td><td>Phone number, birth date, customer name, year-to-date sales</td></tr>
+<tr><td><b>Record</b></td><td>A logically connected set of one or more fields describing a person, place or thing</td><td>One whole student row</td></tr>
+<tr><td><b>File</b></td><td>A collection of related records</td><td>The complete Student Info table</td></tr></table></div>
+<div class="box rem">Hierarchy of building blocks: <b>fields → record → file</b>. Fields live in columns, a record is a row, a file is the whole table.</div>
+<h3>🎮 Interactive: Student Info</h3>
+<button class="b on" data-tm="field">Field</button><button class="b" data-tm="record">Record</button><button class="b" data-tm="file">File</button>
+<div class="tw"><table id="tt"></table></div><p id="ttx" class="cm"></p>`,
+ar:`<ul><li><b>البيانات:</b> حقائق خام قليلة المعنى حتى تُنظَّم منطقياً.</li><li><b>الحقل (Field):</b> حرف أو مجموعة حروف/أرقام لها معنى محدد، مثل رقم الهاتف أو تاريخ الميلاد.</li><li><b>السجل (Record):</b> مجموعة حقول مترابطة تصف شخصاً أو مكاناً أو شيئاً (صف كامل).</li><li><b>الملف (File):</b> مجموعة سجلات مترابطة (الجدول بأكمله).</li></ul><div class="box rem">التسلسل: حقول ← سجل ← ملف. الحقل عمود، والسجل صف، والملف الجدول كله.</div>`},
+
+{id:"schema",tag:"Slide 5",t:"Data Model, Schema & Instance",lead:"Three terms that are easy to mix up.",
+en:`<div class="grid"><div class="box"><b class="kw">Data model</b><br>A collection of <b>concepts</b> used to describe the <b>structure</b> of a database (for example the relational model).</div>
+<div class="box"><b class="kw">Schema</b><br>The <b>description</b> of a database, fixed during database design and <b>not expected to change often</b>.</div>
+<div class="box"><b class="kw">Instance</b><br>The database as it is <b>running</b>: the memory reserved for a specific database and the data it holds at that moment.</div></div>
+<div class="box rem">Schema = the <b>blueprint</b> (columns and types). Instance = what is <b>currently inside</b> (rows). Blueprint rarely changes; contents change constantly.</div>
+<h3>🎮 Interactive: same schema, different instances</h3>
+<pre class="sql mono"><span class="kw">CREATE TABLE</span> student (StudentID <span class="fn">INT</span>, Name <span class="fn">VARCHAR</span>(30), Major <span class="fn">VARCHAR</span>(10));  <span class="cm">-- schema 🔒</span></pre>
+<button class="b" id="inst">⏱ Move to the next time snapshot</button>
+<div class="tw"><table id="it"></table></div><p id="itl" class="cm"></p>`,
+ar:`<ul><li><b>نموذج البيانات (Data model):</b> مجموعة مفاهيم تصف بنية قاعدة البيانات.</li><li><b>المخطط (Schema):</b> وصف قاعدة البيانات، يُحدد وقت التصميم ولا يُتوقع أن يتغير كثيراً.</li><li><b>النسخة/الحالة (Instance):</b> قاعدة البيانات أثناء التشغيل وما تحويه من بيانات في لحظة معينة.</li></ul><div class="box rem">المخطط = المخطط الهندسي (الأعمدة والأنواع) ونادراً يتغير، أما الـ Instance فهو المحتوى الحالي (الصفوف) ويتغير باستمرار. جرّب الزر لترى نفس البنية بصفوف مختلفة.</div>`},
+
+{id:"simple",tag:"Slides 6–7",t:"Anatomy of a File-Based System",lead:"Each department builds its own mini-system, and data gets copied.",
+en:`<p>In the lecture example the <b>Sales</b> and <b>Personnel</b> departments each own separate programs. Every set contains <b>file-management programs</b> (data entry, updates) and <b>file-report programs</b> (printed output), tied to one file such as CUSTOMER, SALES or AGENT. The second example, a property-rental company, shows what this leads to: <b>Sales</b> and <b>Contracts</b> each keep their own client and property files.</p>
+<div class="tw"><svg viewBox="0 0 620 190" width="100%" style="min-width:520px">
+<rect class="bx" x="20" y="10" width="110" height="34" rx="8"/><text x="38" y="32">Sales dept</text>
+<rect class="bx" x="20" y="80" width="150" height="46" rx="8" style="fill:#3b1782"/><text x="34" y="107">Sales programs</text>
+<rect class="bx" x="230" y="80" width="110" height="46" rx="8"/><text x="256" y="107">Sales files</text>
+<rect class="bx" x="440" y="10" width="130" height="34" rx="8"/><text x="456" y="32">Contracts dept</text>
+<rect class="bx" x="440" y="80" width="150" height="46" rx="8" style="fill:#3b1782"/><text x="452" y="107">Contract programs</text>
+<rect class="bx" x="440" y="145" width="110" height="38" rx="8"/><text x="456" y="168">Contracts files</text>
+<path class="ln" d="M75 44 L75 80"/><path class="ln" d="M170 103 L230 103"/><path class="ln" d="M505 44 L505 80"/><path class="ln" d="M505 126 L505 145"/>
+<g id="dupln" style="opacity:0;transition:.4s"><path d="M340 103 L400 150 L440 164" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="150" style="fill:#f87171">same data twice!</text></g></svg></div>
+<div class="grid"><div class="box"><b class="fn">Sales files</b><br><div class="chip fdup"><b>PropertyForRent</b><small>propertyNo, street, city, postcode, type, rooms, rent, ownerNo</small></div><div class="chip"><b>PrivateOwner</b><small>ownerNo, fName, lName, address, telNo</small></div><div class="chip fdup"><b>Client</b><small>clientNo, fName, lName, address, telNo, prefType, maxRent</small></div></div>
+<div class="box"><b class="fn">Contracts files</b><br><div class="chip"><b>Lease</b><small>leaseNo, propertyNo, clientNo, rent, paymentMethod, deposit, paid, rentStart, rentFinish, duration</small></div><div class="chip fdup"><b>PropertyForRent</b><small>propertyNo, street, city, postcode, rent</small></div><div class="chip fdup"><b>Client</b><small>clientNo, fName, lName, address, telNo</small></div></div></div>
+<button class="b" id="dupb">🔍 Reveal duplicated data</button><p id="dupt" class="cm">Click to reveal what is stored twice.</p>
+<div class="box tip">Notice that the two copies of PropertyForRent and Client do <b>not</b> even have identical attribute lists.</div>`,
+ar:`<p>في المثال، قسم المبيعات وقسم شؤون الموظفين لكل منهما برامجه الخاصة: برامج إدارة الملفات (إدخال وتحديث) وبرامج تقارير، مرتبطة بملف مثل CUSTOMER أو SALES أو AGENT. ومثال شركة تأجير العقارات يُظهر النتيجة: قسما المبيعات والعقود يحتفظ كل منهما بملفات العملاء والعقارات الخاصة به.</p><p>اضغط الزر لترى البيانات المكررة: Client و PropertyForRent مخزَّنة في القسمين، وحتى قوائم الحقول غير متطابقة بينهما.</p>`},
+
+{id:"mgmt",tag:"Slides 8–11",t:"Management, Dependence & Naming",lead:"Why programs break when files change, and how to name fields well.",
+en:`<h3>Data management weaknesses</h3>
+<ul><li>Needs <b>extensive programming</b> in a third-generation language (3GL).</li><li>As the <b>number of files grows</b>, administration becomes difficult.</li><li><b>Changing</b> an existing file structure is important but hard.</li><li><b>Security</b> features are hard to program, so they are usually left out.</li></ul>
+<h3>Structural vs. data dependence</h3>
+<div class="tw"><table><tr><th></th><th>Structural dependence</th><th>Data dependence</th></tr><tr><td><b>Trigger</b></td><td>Change in a file's <b>structure</b></td><td>Change in a file's <b>data characteristics</b></td></tr><tr><td><b>Consequence</b></td><td>All programs using the file must be modified</td><td>All data-access programs must be changed</td></tr><tr><td><b>Key idea</b></td><td colspan=2>Programs know the file's layout, so they depend on it. The difference between the <b>logical format</b> (how users see data) and the <b>physical format</b> (how it is stored) makes this matter.</td></tr></table></div>
+<h3>🎮 Interactive: add a field and watch the programs</h3>
+<button class="b on" data-ap="file">File-based approach</button><button class="b" data-ap="db">Database approach</button><button class="b" id="addf">➕ Add field: email</button><button class="b" id="rstf">Reset</button>
+<div class="flow" id="progs"></div><pre class="sql mono" id="rec"></pre><p id="dtx" class="cm"></p>
+<h3>Field definitions and naming conventions</h3>
+<p>A flexible record definition <b>anticipates reporting needs</b> by splitting fields into components: Customer Name → last name, first name, initial; Customer Address → street address, city, state. Field names must be <b>descriptive</b> and reflect the designer's documentation needs and the users' reporting and processing requirements.</p>
+<button class="b" data-nm="c">One combined field</button><button class="b on" data-nm="s">Split fields</button>
+<div class="tw"><table id="nm"></table></div><pre class="sql mono" id="nq"></pre>
+<div class="tw"><table><tr><th>Field</th><th>Contents</th></tr><tr><td class="mono">CUS_LNAME</td><td>Customer last name</td></tr><tr><td class="mono">CUS_FNAME</td><td>Customer first name</td></tr><tr><td class="mono">CUS_INITIAL</td><td>Customer initial</td></tr><tr><td class="mono">CUS_AREACODE</td><td>Customer area code</td></tr><tr><td class="mono">CUS_PHONE</td><td>Customer phone</td></tr><tr><td class="mono">CUS_ADDRESS</td><td>Customer street address</td></tr></table></div>
+<div class="box tip">Naming pattern: <b>prefix for the entity (CUS_) + meaningful part (LNAME)</b>.</div>`,
+ar:`<p><b>ضعف إدارة البيانات:</b> يتطلب برمجة مكثفة بلغة الجيل الثالث، وتصبح الإدارة صعبة مع زيادة عدد الملفات، وتعديل بنية الملفات مهم لكنه صعب، وميزات الأمان صعبة البرمجة فتُهمَل غالباً.</p><ul><li><b>الاعتماد على البنية:</b> أي تغيير في بنية الملف يتطلب تعديل كل البرامج التي تستخدمه.</li><li><b>الاعتماد على البيانات:</b> أي تغيير في خصائص البيانات يتطلب تغيير كل برامج الوصول، والسبب الفرق بين الصيغة المنطقية والصيغة الفيزيائية.</li></ul><p><b>تسمية الحقول:</b> التعريف الجيد يفكك الحقول لمكوناتها (الاسم ← الأخير، الأول، الحرف الأوسط؛ العنوان ← الشارع، المدينة، الولاية) وتكون الأسماء وصفية مثل CUS_LNAME.</p>`},
+
+{id:"redund",tag:"Slide 12",t:"Data Redundancy & Anomalies",lead:"Storing the same fact many times is where the trouble starts.",
+en:`<p><b>Uncontrolled data redundancy</b> (the same data stored in many places) leads to two families of problems:</p>
+<div class="grid"><div class="box"><b class="fn">Data inconsistency</b><br>Copies disagree, so the data lacks <b>integrity</b>.</div><div class="box"><b class="fn">Data anomalies</b><br>Updates, inserts or deletes cause unwanted side effects.</div></div>
+<div class="tw"><table><tr><th>Anomaly</th><th>What goes wrong</th></tr><tr><td><b>Modification</b></td><td>Changing a value in one copy but not the others</td></tr><tr><td><b>Insertion</b></td><td>Cannot add some data without adding other, unrelated data</td></tr><tr><td><b>Deletion</b></td><td>Removing one fact accidentally destroys another</td></tr></table></div>
+<h3>🎮 Interactive: trigger each anomaly</h3>
+<p class="cm">Every row repeats the customer's address (redundancy).</p>
+<button class="b" id="am">✏️ Modification</button><button class="b" id="ai">➕ Insertion</button><button class="b" id="ad">🗑️ Deletion</button><button class="b" id="arst">↻ Reset</button>
+<div class="tw"><table id="at"></table></div><p id="an" class="msg"></p>
+<div class="box tip">Match the example to the anomaly: <b>edit one copy = modification · cannot add without another fact = insertion · lose extra facts when deleting = deletion</b>.</div>`,
+ar:`<p>التكرار غير المنضبط للبيانات (تخزين الحقيقة نفسها في أماكن كثيرة) يؤدي إلى: <b>عدم اتساق البيانات</b> (النسخ تتعارض وتفقد سلامة البيانات)، و<b>شذوذ البيانات (Anomalies)</b>:</p><ul><li><b>شذوذ التعديل:</b> تعديل قيمة في نسخة وترك النسخ الأخرى.</li><li><b>شذوذ الإدراج:</b> لا يمكن إضافة بيانات دون إضافة بيانات أخرى غير مرتبطة.</li><li><b>شذوذ الحذف:</b> حذف حقيقة يدمّر حقيقة أخرى بالخطأ.</li></ul><p>جرّب الأزرار في الجدول التفاعلي لترى كل حالة.</p>`},
+
+{id:"limits",tag:"Slide 13",t:"Limitations of File-Based Systems",lead:"The five weaknesses that motivated the database approach.",
+en:`<p>Tap each card for what it means in practice:</p>
+<div class="grid">
+<div class="chip"><b>1 · Separation and isolation of data</b><small>Each program maintains its own set of data, so information is locked inside separate islands.</small></div>
+<div class="chip"><b>2 · Duplication of data</b><small>Wasted space, and potentially different values and/or different formats for the same item.</small></div>
+<div class="chip"><b>3 · Data dependence</b><small>The file structure is defined inside the program code, so changing it means changing the programs.</small></div>
+<div class="chip"><b>4 · Incompatible file formats</b><small>Programs written in different languages cannot easily read each other's files.</small></div>
+<div class="chip"><b>5 · Fixed queries</b><small>Programs are written for particular functions; every new requirement needs a new program.</small></div></div>
+<div class="box rem">Database systems answer these problems with <b>shared data, controlled redundancy, a central structure definition, a common format and flexible queries</b> (like the SELECT statements you saw in Part 1).</div>
+<pre class="sql mono"><span class="cm">-- file system: new question = new program</span>
+<span class="cm">-- database: new question = new query</span>
+<span class="kw">SELECT</span> Name <span class="kw">FROM</span> student <span class="kw">WHERE</span> Major = <span class="str">'SE'</span>;</pre>`,
+ar:`<ul><li><b>فصل وعزل البيانات:</b> كل برنامج يحتفظ ببياناته الخاصة.</li><li><b>تكرار البيانات:</b> هدر مساحة وقيم أو صيغ مختلفة للعنصر نفسه.</li><li><b>الاعتماد على البيانات:</b> بنية الملف معرّفة داخل كود البرنامج.</li><li><b>صيغ ملفات غير متوافقة:</b> برامج بلغات مختلفة لا تقرأ ملفات بعضها بسهولة.</li><li><b>استعلامات ثابتة:</b> كل متطلب جديد يحتاج برنامجاً جديداً.</li></ul><div class="box rem">أنظمة قواعد البيانات تحل هذه المشاكل بمشاركة البيانات، وتكرار منضبط، وتعريف مركزي للبنية، وصيغة موحدة، واستعلامات مرنة.</div>`},
+
+{id:"models",tag:"Slide 14",t:"Database Models Overview",lead:"Four implementation models, three decades of evolution.",
+en:`<p>The implementation database models are the <b>hierarchical</b>, <b>network</b>, <b>relational</b> and <b>object-oriented</b> models. Click a row of the timeline:</p>
+<div class="tw"><table id="mod"><tr><th>Year</th><th>Data model</th><th>Data representation</th><th>Relationships</th><th>Integrity constraints</th></tr>
+<tr data-r="0"><td>1960's</td><td>Hierarchical / Network</td><td>Records</td><td>Using sets</td><td>No integrity constraints</td></tr>
+<tr data-r="1"><td>1970's</td><td>Relational</td><td>Collections of records</td><td>Mathematical relationships</td><td>Referential and type constraints</td></tr>
+<tr data-r="2"><td>1980's</td><td>OODB</td><td>Complex data types</td><td>References</td><td>Static, dynamic and transitional constraints</td></tr></table></div>
+<p id="modt" class="cm">Pick a row.</p>
+<div class="box tip">Timeline trick: <b>60s = records + sets, 70s = relations (maths), 80s = objects (complex types)</b>. Integrity rules get richer with each generation.</div>`,
+ar:`<p>النماذج التنفيذية لقواعد البيانات: الهرمي، الشبكي، العلائقي، والكائني. الجدول الزمني: الستينات (هرمي/شبكي): سجلات وعلاقات بالمجموعات وبلا قيود سلامة؛ السبعينات (علائقي): مجموعات سجلات وعلاقات رياضية وقيود مرجعية ونوعية؛ الثمانينات (كائني): أنواع بيانات معقدة وعلاقات بالمراجع وقيود ثابتة وديناميكية وانتقالية.</p>`},
+
+{id:"hier",tag:"Slides 15–18",t:"Hierarchical Model",lead:"A family tree for data: one parent, many children.",
+en:`<p>Records are organised as an <b>upside-down tree</b>. A layer is the <b>parent</b> of the segments directly beneath it, and those are its <b>children</b>. The tree is stored as a hierarchical path on the storage media. Records are connected with <b>physical pointers</b>: the stored location of the related record.</p>
+<div class="box rem">A <b>hierarchical relationship</b>: each lower-level entity relates to <b>only one</b> type of entity above it, while one parent can have <b>two or more children</b> (customer → invoices → billing months).</div>
+<h3>🎮 Interactive: follow the pointers</h3>
+<p>Each professor stores a pointer to the <b>first student</b>; each student stores a pointer to the <b>next student</b> of the same professor (* = end of chain).</p>
+<div class="tw"><table id="pf"></table></div><div class="tw"><table id="st"></table></div><pre class="sql mono" id="pt">Press a "Follow" button.</pre>
+<p class="cm">In real systems a pointer is usually a displacement in a file (for example "starts at byte 4028"), not a label like P203.</p>
+<div class="grid"><div class="box pro"><b>✅ Strength</b><br>Very efficient <b>high-speed retrieval</b> along the tree.</div><div class="box con"><b>❌ Weaknesses</b><br>Hard to modify as data needs change; hard to represent non-hierarchical relationships (you need multiple linked hierarchical databases).</div></div>`,
+ar:`<p>السجلات تُنظَّم كشجرة مقلوبة: الطبقة العليا هي الأب للقطع تحتها وهي أبناؤها، وتُخزَّن الشجرة كمسار هرمي. وترتبط السجلات بمؤشرات فيزيائية (موقع السجل المرتبط). العلاقة الهرمية: كل كيان أدنى يرتبط بنوع واحد فقط من الكيانات الأعلى، وللأب أكثر من ابن.</p><p>في الجدول التفاعلي: كل أستاذ يحمل مؤشراً لأول طالب، وكل طالب يحمل مؤشراً للطالب التالي (* = نهاية السلسلة).</p><p><b>القوة:</b> استرجاع عالي السرعة. <b>الضعف:</b> صعوبة التعديل مع تغير الاحتياجات وصعوبة تمثيل علاقات غير هرمية.</p>`},
+
+{id:"net",tag:"Slides 19–20",t:"Network Model",lead:"Like the hierarchy, but a child may have several parents.",
+en:`<p>The network model also uses <b>physical pointers</b> and offers fast retrieval, but it supports <b>network relationships as well as hierarchical ones</b>. A <b>network relationship</b> lets one lower-level entity link to <b>two or more</b> higher-level entities, e.g. an order linked to both the <b>customer</b> who placed it and the <b>salesperson</b> who made the sale.</p>
+<h3>🎮 Interactive: hierarchical vs. network</h3>
+<button class="b on" data-nw="h">Hierarchical</button><button class="b" data-nw="n">Network</button>
+<div class="tw"><svg viewBox="0 0 600 250" width="100%" style="min-width:520px">
+<g id="nh"><path class="ln" d="M115 49 L95 105"/><path class="ln" d="M115 49 L305 105"/><path class="ln" d="M305 139 L190 198"/><path class="ln" d="M305 139 L400 198"/></g>
+<g id="nx" style="opacity:0;transition:.5s"><path class="ln" d="M435 49 L305 105" style="stroke:#e879f9"/><path class="ln" d="M435 49 L405 198" style="stroke:#e879f9"/><path class="ln" d="M95 139 L175 198" style="stroke:#e879f9"/></g>
+<rect class="bx" x="60" y="15" width="110" height="34" rx="6"/><text x="104" y="37">Ali</text>
+<rect class="bx" x="380" y="15" width="110" height="34" rx="6"/><text x="418" y="37">Noor</text>
+<rect class="bx" x="40" y="105" width="110" height="34" rx="6"/><text x="56" y="127">Invoice 001</text>
+<rect class="bx" x="250" y="105" width="110" height="34" rx="6"/><text x="266" y="127">Invoice 004</text>
+<rect class="bx" x="135" y="198" width="110" height="34" rx="6"/><text x="168" y="220">June ’03</text>
+<rect class="bx" x="345" y="198" width="110" height="34" rx="6"/><text x="376" y="220">Sept ’03</text></svg></div>
+<p id="nwt"></p>
+<div class="tw"><table><tr><th></th><th>Hierarchical</th><th>Network</th></tr><tr><td><b>Parents per child</b></td><td>One</td><td>Two or more</td></tr><tr><td><b>Links</b></td><td>Physical pointers</td><td>Physical pointers</td></tr><tr><td><b>Retrieval</b></td><td colspan=2>Very fast (both)</td></tr><tr><td><b>Weakness</b></td><td>Cannot express network relationships without a second linked database</td><td>Hard to modify; complex pointer structures that are hard to manipulate and for end-users to understand</td></tr></table></div>`,
+ar:`<p>النموذج الشبكي يستخدم أيضاً مؤشرات فيزيائية وسرعة استرجاع عالية، لكنه يدعم العلاقات الشبكية والهرمية معاً. العلاقة الشبكية تسمح لكيان أدنى بالارتباط بكيانين أو أكثر من المستوى الأعلى، مثل طلب مرتبط بالعميل الذي أنشأه وبالبائع الذي أتمّ البيع.</p><p>النموذج الهرمي لا يدعم هذه العلاقات، ولتمثيلها يجب إنشاء قاعدة ثانية وربطها بالأولى. <b>عيوب الشبكي:</b> صعوبة تعديل احتياجات المؤسسة، وهياكل مؤشرات معقدة يصعب التعامل معها وفهمها للمستخدم النهائي.</p>`},
+
+{id:"oodm",tag:"Slides 21–23",t:"Object-Oriented Model",lead:"Data and behaviour packaged together as objects.",
+en:`<div class="grid"><div class="chip o"><b>Object</b><small>Abstraction of a real-world entity or event.</small></div><div class="chip o"><b>Attribute</b><small>Describes a property of an object.</small></div><div class="chip o"><b>Class</b><small>Group of similar objects sharing structure (attributes) and behaviour (methods).</small></div><div class="chip o"><b>Class hierarchy &amp; inheritance</b><small>Classes form a hierarchy; a class inherits attributes and methods of the classes above it.</small></div></div>
+<h3>Characteristics</h3>
+<ul><li>An object is described by its <b>factual content</b>.</li><li>It includes <b>relationships</b> between the facts inside it and with other objects.</li><li>It is a <b>self-contained building block</b> for autonomous structures (e.g. a Cardigan Sweater linked to catalogue items, sizes and colour swatches).</li></ul>
+<h3>🎮 Interactive: inheritance</h3><p>Pick a class and see what it owns and what it inherits:</p>
+<div id="cls"></div><div class="box" id="clo">Pick a class.</div>
+<div class="two"><div class="box pro"><b>✅ Advantages</b><ul><li>Adds <b>semantic</b> content</li><li>Visual presentation includes semantic content</li><li>Database <b>integrity</b></li><li>Both <b>structural and data independence</b></li></ul></div>
+<div class="box con"><b>❌ Disadvantages</b><ul><li>Lack of OODM <b>standards</b></li><li><b>Complex</b> navigational data access</li><li>Steep learning curve</li><li>High system overhead <b>slows</b> transactions</li></ul></div></div>
+<div class="box tip">Unlike file systems, OODM gives <b>structural and data independence</b>. Unlike the relational model, it has <b>no widely accepted standard</b>.</div>`,
+ar:`<ul><li><b>الكائن (Object):</b> تجريد لكيان أو حدث من العالم الحقيقي.</li><li><b>الخاصية (Attribute):</b> تصف خاصية الكائن.</li><li><b>الصنف (Class):</b> مجموعة كائنات متشابهة تشترك في البنية (خصائص) والسلوك (دوال Methods).</li><li><b>الوراثة (Inheritance):</b> الأصناف تشكل تسلسلاً هرمياً، والصنف يرث خصائص ودوال الأصناف فوقه.</li></ul><p>الكائن يُوصف بمحتواه الواقعي، ويتضمن علاقات بين حقائقه ومع كائنات أخرى، وهو لبنة بناء مستقلة. <b>المزايا:</b> محتوى دلالي، عرض مرئي دلالي، سلامة بيانات، واستقلال بنيوي واستقلال بيانات. <b>العيوب:</b> غياب المعايير، وصول معقد ملاحي، منحنى تعلم حاد، وعبء عالٍ يبطئ المعاملات.</p>`},
+
+{id:"summary",tag:"Cheat sheet · Slide 24",t:"One-Page Summary & Exam Tips",lead:"Read this the night before the exam. (Slide 24 is just the Thank-You slide.)",
+en:`<div class="tw"><table><tr><th>Concept</th><th>One-line answer</th></tr>
+<tr><td><b>File-based system</b></td><td>Programs that each define and manage their own data files</td></tr>
+<tr><td><b>Field / Record / File</b></td><td>Single attribute / set of fields about one entity / set of related records</td></tr>
+<tr><td><b>Data model</b></td><td>Concepts for describing database structure</td></tr>
+<tr><td><b>Schema vs instance</b></td><td>Design description (stable) vs data held right now (changing)</td></tr>
+<tr><td><b>Structural dependence</b></td><td>Structure change forces program changes</td></tr>
+<tr><td><b>Data dependence</b></td><td>Data-characteristic change forces access-program changes</td></tr>
+<tr><td><b>Redundancy</b></td><td>Duplicate data causing inconsistency and anomalies</td></tr>
+<tr><td><b>Anomalies</b></td><td>Modification, insertion and deletion problems</td></tr>
+<tr><td><b>Hierarchical</b></td><td>Tree, one parent per child, pointers, fast but rigid</td></tr>
+<tr><td><b>Network</b></td><td>Child can have several parents, pointers, fast but complex</td></tr>
+<tr><td><b>Relational</b></td><td>1970s, tables with mathematical relationships</td></tr>
+<tr><td><b>OODM</b></td><td>Objects, classes, inheritance; independent but non-standard</td></tr></table></div>
+<h3>Don't mix these up</h3>
+<div class="tw"><table><tr><th>Pair</th><th>Difference</th></tr>
+<tr><td><b>Data model vs schema</b></td><td>Model = the toolkit of concepts; schema = one particular database's description made with it</td></tr>
+<tr><td><b>Schema vs instance</b></td><td>Blueprint vs current contents</td></tr>
+<tr><td><b>Structural vs data dependence</b></td><td>File layout changes vs data characteristic changes</td></tr>
+<tr><td><b>Record vs file</b></td><td>One row vs the whole collection of rows</td></tr>
+<tr><td><b>Hierarchical vs network</b></td><td>One parent only vs several parents</td></tr></table></div>
+<div class="box tip">Frequent exam items: the <b>5 limitations</b>, the <b>3 anomalies</b>, the <b>timeline table</b>, and the <b>advantages/disadvantages of OODM</b>.</div>
+<div class="box tip">Each model improved on the last: records and pointers → mathematical relations → objects with richer integrity rules.</div>`,
+ar:`<ul><li>نظام الملفات: برامج يدير كلٌّ منها ملفاته الخاصة.</li><li>الحقل/السجل/الملف: خاصية / صف كامل / مجموعة سجلات.</li><li>Schema ثابت نسبياً، وInstance هو المحتوى الحالي المتغير.</li><li>الاعتماد على البنية والبيانات يجبران على تعديل البرامج.</li><li>التكرار يسبب عدم اتساق وشذوذاً (تعديل، إدراج، حذف).</li><li>الهرمي: شجرة وأب واحد؛ الشبكي: عدة آباء؛ العلائقي: السبعينات؛ الكائني: كائنات وأصناف ووراثة.</li></ul><div class="box tip">تكرر في الامتحانات: العيوب الخمسة، الشذوذات الثلاثة، جدول الأجيال الزمني، ومزايا وعيوب النموذج الكائني. السلايد 24 مجرد شكر.</div>`}
+];
+const K=[["Field","One character or group of characters with a specific meaning (a column).","حقل: حرف أو مجموعة حروف لها معنى محدد (عمود)."],["Record","Logically connected fields describing a person, place or thing (a row).","سجل: حقول مترابطة تصف شيئاً (صف)."],["File","A collection of related records.","ملف: مجموعة سجلات مترابطة."],["Data Model","Concepts used to describe the structure of a database.","نموذج بيانات: مفاهيم لوصف بنية القاعدة."],["Schema","Design-time description of a database; rarely changes.","مخطط: وصف التصميم ونادراً يتغير."],["Instance","The running database and its data at a given moment.","Instance: القاعدة وبياناتها وقت التشغيل."],["Structural Dependence","Changing a file structure forces changes in all its programs.","اعتماد بنيوي: تغيير البنية يفرض تعديل البرامج."],["Data Dependence","Changing data characteristics forces changes in access programs.","اعتماد على البيانات: يفرض تغيير برامج الوصول."],["Data Redundancy","Uncontrolled duplication of data.","تكرار البيانات غير المنضبط."],["Anomaly","Modification, insertion or deletion problem caused by redundancy.","شذوذ: مشكلة تعديل/إدراج/حذف سببها التكرار."],["Pointer","Physical location of a related record.","مؤشر: الموقع الفيزيائي للسجل المرتبط."],["Hierarchical Model","Upside-down tree; each child has one parent.","هرمي: شجرة مقلوبة لكل ابن أب واحد."],["Network Model","A child may link to two or more parents.","شبكي: الابن قد يرتبط بأكثر من أب."],["Object-Oriented Model","Objects, classes, methods and inheritance.","كائني: كائنات وأصناف ودوال ووراثة."]];
+const Q=[
+["A collection of application programs where each program manages its own data is a…",["Relational database","File-based system","Network model","Data warehouse"],1,"That is the definition of a file-based system.","مجموعة برامج يدير كل منها بياناته الخاصة هي نظام ملفات."],
+["Which is NOT a reason to study file systems?",["Historical perspective","Avoiding data-management pitfalls","Helping convert to a database system","Because they are the best modern choice"],3,"Reasons: history, pitfalls, design understanding, conversion.","ليس سبباً: لأنها أفضل خيار حديث."],
+["A customer's birth date stored in the file is an example of a…",["Field","File","Schema","Pointer"],0,"A field is a single piece with a specific meaning.","تاريخ الميلاد مثال على حقل."],
+["In the Student Info table, the row (55447, Feras, IT, MS) is a…",["Field","Record","File","Schema"],1,"One row = one record; the whole table = file.","الصف الكامل سجل، والجدول ملف."],
+["Adding 100 new students to a table changes the…",["Schema","Data model","Instance","Field definition"],2,"Contents change the instance; the structure stays.","إضافة صفوف تغير الـ Instance لا الـ Schema."],
+["A data model is…",["A stored table","A collection of concepts describing database structure","A deleted record","A program"],1,"It describes how structure can be represented.","مجموعة مفاهيم تصف البنية."],
+["Which items were duplicated between the Sales and Contracts files?",["Lease and Owner","Client and PropertyForRent","Sales and Agent","Report and Entry"],1,"Both departments stored Client and PropertyForRent.","Client و PropertyForRent مكررة."],
+["Which is a weakness of file-system data management?",["Easy security","Extensive 3GL programming","Few files","Automatic structure changes"],1,"It needs extensive 3GL programming; security is hard and usually omitted.","يتطلب برمجة 3GL مكثفة."],
+["Adding a column to a file forces every program using it to change. This is…",["Structural dependence","Data redundancy","Insertion anomaly","Inheritance"],0,"Structure change → program modification.","اعتماد بنيوي."],
+["Data dependence matters because of the difference between…",["Logical and physical formats","Parent and child","Class and object","Fields and files"],0,"Logical vs physical data format.","الفرق بين الصيغة المنطقية والفيزيائية."],
+["Which is the better field design?",["CUS_NAME holding the whole name","CUS_LNAME, CUS_FNAME, CUS_INITIAL","A field called X1","One field for name and address"],1,"Split fields into components and name them descriptively.","الحقول المفككة بأسماء وصفية."],
+["Uncontrolled data redundancy leads to…",["Integrity","Inconsistency and anomalies","Faster queries","Better security"],1,"Duplicates can disagree and cause anomalies.","التكرار يسبب عدم اتساق وشذوذاً."],
+["Noor's address is updated in one row but not in two others. This is a…",["Modification anomaly","Deletion anomaly","Network relationship","Pointer"],0,"Only one copy changed.","شذوذ تعديل."],
+["You cannot record a new customer until he places an order. This is a…",["Modification anomaly","Insertion anomaly","Deletion anomaly","Class hierarchy"],1,"Cannot insert one fact without another.","شذوذ إدراج."],
+["Which is NOT a limitation of file-based systems?",["Isolation of data","Incompatible formats","Fixed queries","One shared structure definition for all programs"],3,"Shared central definitions are a database advantage.","التعريف المركزي ميزة قواعد البيانات."],
+["Which model first appeared in the 1970s with mathematical relationships?",["Hierarchical","Network","Relational","OODB"],2,"1960s hierarchical/network, 1970s relational, 1980s OODB.","العلائقي في السبعينات."],
+["In the hierarchical model, records are linked using…",["Physical pointers","Classes","Schemas","Email"],0,"Pointers give the physical location of related data.","مؤشرات فيزيائية."],
+["A class in the object-oriented model is…",["One row","A collection of similar objects sharing attributes and methods","A pointer","A deleted file"],1,"Classes can inherit from classes above them.","الصنف مجموعة كائنات متشابهة بخصائص ودوال."],
+["An order linked to both a customer and a salesperson needs the…",["Network model","Hierarchical model only","File system only","A second field"],0,"A child with two or more parents is a network relationship.","علاقة شبكية."],
+["Which is a disadvantage of the object-oriented model?",["Lack of standards","Structural independence","Data independence","Semantic content"],0,"Disadvantages: lack of standards, complex access, steep learning curve, overhead.","غياب المعايير."]
+];
+
+/* ---------- BUILD ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* ---------- BUILD PAGE ---------- */
+
+const main=$("#main"),nav=$("#nav");
+let doneSet=new Set();try{doneSet=new Set(JSON.parse(localStorage.getItem("ch12done")||"[]"))}catch(e){}
+const frame=(id,tag,title,inner,i)=>`<section id="${id}"><div class="top"><div class="dots"><i></i><i></i><i></i></div><span class="t mono">-- ${id}.sql</span><span class="tag">${tag}</span>${i<S.length?`<button class="dn" data-id="${id}">☐ Studied</button>`:""}<button class="tr">🌐 عربي</button></div><div class="body">${inner}</div></section>`;
+S.forEach((s,i)=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${s.id}">${i+1}. ${s.t.split(/[:&,]/)[0].replace("Course ","").trim()}</a>`);
+  main.insertAdjacentHTML("beforeend",frame(s.id,s.tag,s.t,`<h2><span class="n">0${i+1}</span>${s.t}</h2><p class="lead">${s.lead}</p><div class="en">${s.en}</div><div class="ar">${s.ar}</div>`,i));
+});
+nav.insertAdjacentHTML("beforeend",`<a href="#keywords">Keywords</a><a href="#quiz">Quiz</a><span class="pg mono" id="pg"></span>`);
+main.insertAdjacentHTML("beforeend",frame("keywords","Flip cards","Keywords",`<h2><span class="n">★</span>Key Terms</h2><p class="lead">Tap a card to flip it. Try to answer before you flip.</p><div class="kwg">${K.map(k=>`<div class="card"><div><span class="a">${k[0]}</span><span class="z"><span class="en2">${k[1]}</span><span class="ar2" style="display:none;direction:rtl">${k[2]}</span></span></div></div>`).join("")}</div>`,99));
+main.insertAdjacentHTML("beforeend",frame("quiz","20 questions","Quiz",`<h2><span class="n">?</span>Practice Quiz</h2><p class="lead">Pick an answer for instant feedback.</p><div class="sc mono" id="score">0 / 20</div>${Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><p class="ar qa">${q[4]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="ex"><b>✔</b> ${q[3]}</p></div>`).join("")}<button class="b" id="reset">↻ Reset quiz</button>`,99));
+
+/* translate */
+$$(".tr").forEach(b=>b.onclick=()=>{const sec=b.closest("section"),ar=sec.classList.toggle("arOn");
+  $$(".body > .ar",sec).forEach(a=>a.classList.toggle("show",ar));
+  $$(".ar2",sec).forEach(a=>a.style.display=ar?"block":"none");$$(".en2",sec).forEach(a=>a.style.display=ar?"none":"block");
+  $$(".qa",sec).forEach(a=>a.classList.toggle("show",ar));b.textContent=ar?"🌐 English":"🌐 عربي"});
+/* studied */
+const upd=()=>{$$(".dn").forEach(b=>{const on=doneSet.has(b.dataset.id);b.classList.toggle("on",on);b.textContent=on?"☑ Studied":"☐ Studied";b.closest("section").classList.toggle("done",on)});$("#pg").textContent=doneSet.size+"/"+S.length+" studied";try{localStorage.setItem("ch12done",JSON.stringify([...doneSet]))}catch(e){}};
+$$(".dn").forEach(b=>b.onclick=()=>{doneSet.has(b.dataset.id)?doneSet.delete(b.dataset.id):doneSet.add(b.dataset.id);upd()});upd();
+$$(".card").forEach(c=>c.onclick=()=>c.classList.toggle("f"));
+$$(".chip").forEach(c=>{if(c.querySelector("small"))c.onclick=()=>c.classList.toggle("o")});
+/* quiz */
+let sc=0;
+$$(".q").forEach(qe=>{const i=+qe.dataset.i;$$(".opt",qe).forEach(o=>o.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;const j=+o.dataset.j,c=Q[i][2];o.classList.add(j===c?"ok":"no");if(j!==c)$$(".opt",qe)[c].classList.add("ok");else sc++;$(".ex",qe).classList.add("show");$("#score").textContent=sc+" / 20"})});
+$("#reset").onclick=()=>{sc=0;$("#score").textContent="0 / 20";$$(".q").forEach(q=>{delete q.dataset.done;$$(".opt",q).forEach(o=>o.className="opt");$(".ex",q).classList.remove("show")})};
+/* terms */
+(()=>{const H=["Id No.","Name","Faculty","Major"],R=[[11011,"Nari","IT","CS"],[24114,"Abodeh","FE","MIS"],[11445,"Galo","CSIT","SE"],[55447,"Feras","IT","MS"],[44557,"Hamodeh","IT","SE"]];
+let m="field",sc=3,sr=3;
+const tx={field:"FIELD = one column: a single characteristic (attribute) such as Major. Click any cell to pick another column.",record:"RECORD = one row: all the data about one occurrence of the entity (here, one student). Click a cell to pick another row.",file:"FILE = the whole set of records describing every occurrence of the entity."};
+const dr=()=>{$("#tt").innerHTML="<tr><th colspan=4>Student Info</th></tr><tr>"+H.map((h,c)=>`<th class="${(m==="field"&&c===sc)||m==="file"?"hl":""}">${h}</th>`).join("")+"</tr>"+R.map((r,i)=>"<tr>"+r.map((v,c)=>`<td class="cl ${m==="file"||(m==="field"&&c===sc)||(m==="record"&&i===sr)?"hl":""}" data-r="${i}" data-c="${c}">${v}</td>`).join("")+"</tr>").join("");
+$("#ttx").textContent=tx[m];$$("#tt td").forEach(td=>td.onclick=()=>{sr=+td.dataset.r;sc=+td.dataset.c;dr()});$$("[data-tm]").forEach(b=>b.classList.toggle("on",b.dataset.tm===m))};
+$$("[data-tm]").forEach(b=>b.onclick=()=>{m=b.dataset.tm;dr()});dr()})();
+/* schema/instance */
+(()=>{const sn=[[[1,"Sara","IT"],[2,"Omar","CS"]],[[1,"Sara","IT"],[2,"Omar","CS"],[3,"Lina","MIS"]],[[2,"Omar","CS"],[3,"Lina","MIS"],[4,"Yazan","SE"]]],lb=["Snapshot at 9:00","Snapshot at 11:00","Snapshot at 15:00"];let k=0;
+const d=()=>{$("#it").innerHTML="<tr><th>StudentID</th><th>Name</th><th>Major</th></tr>"+sn[k].map(r=>"<tr>"+r.map(v=>`<td>${v}</td>`).join("")+"</tr>").join("");$("#itl").textContent=lb[k]+" · "+sn[k].length+" rows (instance changes) · same 3 columns (schema 🔒)"};
+$("#inst").onclick=()=>{k=(k+1)%3;d()};d()})();
+/* duplicates */
+$("#dupb").onclick=()=>{const on=$("#dupln").style.opacity!=="1";$("#dupln").style.opacity=on?1:0;$$(".fdup").forEach(c=>c.classList.toggle("dup",on));$("#dupt").textContent=on?"Client and PropertyForRent are stored in both departments with different attribute lists: wasted space and a risk of conflicting values or formats.":"Click to reveal what is stored twice."};
+/* dependence */
+(()=>{let ap="file",ad=false;const P=["📋 Registration program","📊 Report program","💰 Billing program"];
+const d=()=>{$("#progs").innerHTML=P.map(p=>`<span class="node ${ad?(ap==="file"?"bad":"good"):""}">${p}${ad?(ap==="file"?" ✖ must be rewritten":" ✔ unchanged"):""}</span>`).join("");
+$("#rec").innerHTML=ap==="file"?`<span class="cm">-- layout is hard-coded inside every program</span>\n[ID:5][NAME:20][FACULTY:4][MAJOR:4]${ad?'<span class="kw">[EMAIL:30]</span>':""}`:`<span class="cm">-- structure is stored once, centrally</span>\n${ad?'<span class="kw">ALTER TABLE</span> student <span class="kw">ADD</span> email <span class="fn">VARCHAR</span>(30);':'<span class="kw">SELECT</span> id, name, faculty, major <span class="kw">FROM</span> student;'}`;
+$("#dtx").textContent=!ad?"Press ➕ to add a new field to the student data.":ap==="file"?"Structural dependence: the file structure changed, so every program using it must be modified, recompiled and re-tested.":"With a database the structure is described centrally, so existing programs that do not use the new field keep working.";
+$$("[data-ap]").forEach(b=>b.classList.toggle("on",b.dataset.ap===ap))};
+$$("[data-ap]").forEach(b=>b.onclick=()=>{ap=b.dataset.ap;d()});$("#addf").onclick=()=>{ad=true;d()};$("#rstf").onclick=()=>{ad=false;d()};d()})();
+/* naming */
+(()=>{let sp=true;const d=()=>{$("#nm").innerHTML=sp?'<tr><th>CUS_LNAME</th><th>CUS_FNAME</th><th>CUS_INITIAL</th></tr><tr><td>Omar</td><td>Ali</td><td>H</td></tr><tr><td>Hassan</td><td>Noor</td><td>M</td></tr>':'<tr><th>CUS_NAME</th></tr><tr><td>Ali H. Omar</td></tr><tr><td>Noor M. Hassan</td></tr>';
+$("#nq").innerHTML=sp?'<span class="kw">SELECT</span> CUS_LNAME, CUS_FNAME <span class="kw">FROM</span> customer <span class="kw">ORDER BY</span> CUS_LNAME;\n<span class="cm">-- easy: sort or search by last name directly</span>':'<span class="cm">-- to sort by last name the program must cut the text apart</span>\n<span class="kw">SELECT</span> CUS_NAME <span class="kw">FROM</span> customer;  <span class="cm">-- no clean way to ORDER BY last name</span>';
+$$("[data-nm]").forEach(b=>b.classList.toggle("on",(b.dataset.nm==="s")===sp))};
+$$("[data-nm]").forEach(b=>b.onclick=()=>{sp=b.dataset.nm==="s";d()});d()})();
+/* anomalies */
+(()=>{const base=()=>[{o:1,c:"Noor",a:"Amman",i:"Laptop"},{o:2,c:"Noor",a:"Amman",i:"Mouse"},{o:3,c:"Noor",a:"Amman",i:"Phone"},{o:4,c:"Sam",a:"Irbid",i:"Tablet"}];let R=base();
+const msg=t=>$("#an").textContent=t;
+const d=()=>{const bad=new Set();R.forEach(x=>R.forEach(y=>{if(x.c===y.c&&x.a!==y.a)bad.add(x.c)}));$("#at").innerHTML="<tr><th>OrderNo</th><th>Customer</th><th>Address</th><th>Item</th></tr>"+R.map(r=>`<tr class="${bad.has(r.c)?"bad":""}"><td>${r.o}</td><td>${r.c}</td><td>${r.a}</td><td>${r.i}</td></tr>`).join("")};
+$("#am").onclick=()=>{const r=R.find(x=>x.c==="Noor");if(r){r.a="Zarqa";d();msg("Modification anomaly: Noor's address changed in ONE row only, so the file now holds two different addresses for the same person.")}};
+$("#ai").onclick=()=>msg("Insertion anomaly: Lina is a new customer with no order yet, but every row is an order line, so there is nowhere to store her details until she buys something.");
+$("#ad").onclick=()=>{R=R.filter(x=>x.o!==4);d();msg("Deletion anomaly: cancelling Sam's only order erased the row, and Sam's customer details vanished with it.")};
+$("#arst").onclick=()=>{R=base();d();msg("Table reset.")};d();msg("Pick an anomaly to trigger.")})();
+/* models timeline */
+(()=>{const T=["The earliest systems stored records and linked them with sets, with no built-in integrity rules.","Data held as collections of records related mathematically, with referential and type constraints.","Complex data types connected by references, with static, dynamic and transitional constraints."];
+$$("#mod tr[data-r]").forEach(tr=>{tr.style.cursor="pointer";tr.onclick=()=>{$$("#mod tr[data-r]").forEach(x=>x.classList.remove("hl"));tr.classList.add("hl");$$("td",tr).forEach(td=>td.style.background="#4c1d95");$$("#mod tr[data-r]").forEach(x=>{if(x!==tr)$$("td",x).forEach(td=>td.style.background="")});$("#modt").textContent=T[+tr.dataset.r]}})})();
+/* hierarchical pointers */
+(()=>{const P=[["P10","J13","Jones","SB312","P203"],["P11","M7","Morgen","BA218","P200"],["P12","D23","Davis","SB 106","P201"]],St={P200:["1234","Smith","Fr","P202"],P201:["4678","Davis","So","P204"],P202:["2943","Evans","Fr","P206"],P203:["1874","Allen","Jr","P205"],P204:["4017","Lloyd","Fr","*"],P205:["2318","Marx","Sr","P207"],P206:["6021","Keen","So","*"],P207:["5503","Watts","Jr","*"]};let tok=0;
+$("#pf").innerHTML="<tr><th>Location</th><th>Prof#</th><th>Name</th><th>Office#</th><th>1st Student</th><th></th></tr>"+P.map(p=>`<tr id="f${p[0]}"><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td><button class="b" data-p="${p[0]}">Follow</button></td></tr>`).join("");
+$("#st").innerHTML="<tr><th>Location</th><th>Stud#</th><th>S_name</th><th>Class</th><th>Next Prof_Stud</th></tr>"+Object.keys(St).map(k=>`<tr id="s${k}"><td>${k}</td>${St[k].map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+const cl=()=>$$("#pf tr,#st tr").forEach(r=>$$("td",r).forEach(td=>td.style.background=""));const hi=id=>$$("td",$("#"+id)).forEach(td=>td.style.background="#4c1d95");
+$$("[data-p]").forEach(b=>b.onclick=()=>{const t=++tok;cl();const p=P.find(x=>x[0]===b.dataset.p);hi("f"+p[0]);let loc=p[4],path=[p[2]];$("#pt").textContent=p[2]+" → "+loc;
+const step=()=>{if(t!==tok)return;if(loc==="*"){$("#pt").innerHTML+=' <span class="cm">→ * (end of chain)</span>';return}hi("s"+loc);path.push(St[loc][1]);const nx=St[loc][3];$("#pt").textContent=p[2]+": "+path.slice(1).join(" → ")+" (next pointer: "+nx+")";loc=nx;setTimeout(step,800)};setTimeout(step,700)})})();
+/* network toggle */
+(()=>{const T={h:"Hierarchical: each lower entity has one parent. Noor cannot share Invoice 004 or Sept ’03 with Ali, so a second linked database would be needed.",n:"Network: Invoice 004 and Sept ’03 now link to both Ali and Noor, and Invoice 001 links to June ’03. One child, several parents."};
+const d=m=>{$("#nx").style.opacity=m==="n"?1:0;$("#nwt").textContent=T[m];$$("[data-nw]").forEach(b=>b.classList.toggle("on",b.dataset.nw===m))};$$("[data-nw]").forEach(b=>b.onclick=()=>d(b.dataset.nw));d("h")})();
+/* OODM */
+(()=>{const C={Product:[null,["description","image"],["display()"]],CatalogItem:["Product",["itemNumber","price"],["applyDiscount()"]],MensItem:["CatalogItem",["sizes: M, L"],[]],WomensItem:["CatalogItem",["sizes: S, M, L, XL"],[]]};
+const chain=n=>{const a=[];while(n){a.unshift(n);n=C[n][0]}return a};
+$("#cls").innerHTML=Object.keys(C).map(k=>`<button class="b" data-cl="${k}">${k}</button>`).join("");
+const sh=k=>{const ch=chain(k),inh=ch.slice(0,-1).flatMap(n=>C[n][1].concat(C[n][2])),own=C[k][1].concat(C[k][2]);
+$("#clo").innerHTML=`<b class="fn">${ch.join(" → ")}</b><br><b>Own:</b> ${own.length?own.join(", "):"<span class='cm'>nothing new</span>"}<br><b>Inherited from above:</b> ${inh.length?inh.join(", "):"<span class='cm'>nothing (top class)</span>"}`;$$("[data-cl]").forEach(b=>b.classList.toggle("on",b.dataset.cl===k))};
+$$("[data-cl]").forEach(b=>b.onclick=()=>sh(b.dataset.cl));sh("MensItem")})();
+
+/* typed hero */
+const qs=["SELECT * FROM student_info\nWHERE Major = 'SE';","-- file-based: every program\n-- keeps its own copy of data","UPDATE customer\nSET address = 'Zarqa'\nWHERE CUS_ID = 7; -- one place only","-- network model:\n-- order -> customer + salesperson","SELECT description FROM class_product\n-- OODM: objects + methods"];
+const hl=t=>t.replace(/\b(SELECT|FROM|WHERE|AND|INSERT INTO|VALUES)\b/g,'<span class="kw">$1</span>').replace(/\b(\d+)\b/g,'<span class="num">$1</span>').replace(/'[^']*'/g,m=>`<span class="str">${m}</span>`).replace(/(--.*)/g,'<span class="cm">$1</span>');
+let qi=0,ci=0;const ty=$("#typed");
+(function tick(){const q=qs[qi];ci++;ty.innerHTML=hl(q.slice(0,ci))+'<span class="cur"></span>';if(ci>=q.length){ci=0;qi=(qi+1)%qs.length;setTimeout(tick,2200)}else setTimeout(tick,45)})();
+/* scroll */
+addEventListener("scroll",()=>{const h=document.documentElement;$("#bar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";let cur="";$$("section").forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))});
+
+/* ---------- ANIMATED SQL BACKGROUND ---------- */
+(function(){
+const cv=$("#bg"),cx=cv.getContext("2d");let W,H,mx=-999,my=-999;
+const T=["SELECT","FROM","WHERE","INSERT","UPDATE","DELETE","JOIN","TABLE","PRIMARY KEY","DBMS","COUNT(*)","GROUP BY","ORDER BY","CREATE","INDEX","VARCHAR","INT","NULL","LIKE","DISTINCT"];
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener("resize",rs);
+addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY});
+const words=Array.from({length:34},()=>({t:T[Math.random()*T.length|0],x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.4,s:11+Math.random()*10,a:.06+Math.random()*.14}));
+const pts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));
+function cyl(x,y,s,a){cx.save();cx.globalAlpha=a;cx.strokeStyle="#c084fc";cx.lineWidth=1.2;for(let k=0;k<3;k++){const yy=y+k*s*.5;cx.beginPath();cx.ellipse(x,yy,s,s*.3,0,0,7);cx.stroke();if(k<2){cx.beginPath();cx.moveTo(x-s,yy);cx.lineTo(x-s,yy+s*.5);cx.moveTo(x+s,yy);cx.lineTo(x+s,yy+s*.5);cx.stroke()}}cx.restore()}
+const cyls=Array.from({length:5},()=>({x:Math.random()*W,y:Math.random()*H,s:22+Math.random()*26,v:.1+Math.random()*.2,a:.12}));
+function draw(){cx.clearRect(0,0,W,H);
+ pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<120){p.x+=dx/d*1.2;p.y+=dy/d*1.2}});
+ for(let i=0;i<pts.length;i++){const a=pts[i];cx.fillStyle="rgba(216,180,254,.5)";cx.beginPath();cx.arc(a.x,a.y,1.8,0,7);cx.fill();
+  for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){cx.strokeStyle=`rgba(168,85,247,${.28*(1-d/130)})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  const d=Math.hypot(a.x-mx,a.y-my);if(d<170){cx.strokeStyle=`rgba(34,211,238,${.5*(1-d/170)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}}
+ cyls.forEach(c=>{c.y-=c.v;if(c.y<-100){c.y=H+60;c.x=Math.random()*W}cyl(c.x,c.y,c.s,c.a)});
+ words.forEach(w=>{w.y+=w.v;if(w.y>H+20){w.y=-20;w.x=Math.random()*W}cx.font=w.s+"px Consolas,monospace";cx.fillStyle=`rgba(192,132,252,${w.a})`;cx.fillText(w.t,w.x,w.y)});
+ requestAnimationFrame(draw)}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)draw();else draw();
+})();
+
+</script>
+</body>
+</html>

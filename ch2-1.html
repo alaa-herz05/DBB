@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals of Database · Chapter 2 Part 1 · Database Design · Study Guide</title>
+<style>
+:root{--bg:#06030d;--card:rgba(15,7,30,.86);--line:#3a2468;--p:#8b5cf6;--p2:#6d28d9;--p3:#c4b5fd;--pk:#f472b6;--cy:#22d3ee;--tx:#ece6fa;--mut:#9d90bd;--str:#86efac;--num:#fbbf24;--ok:#34d399;--bad:#f87171;--grid:rgba(139,92,246,.09);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{background:radial-gradient(900px 520px at 12% -8%,#3b0a6b66,transparent 62%),#05020a;color:var(--tx);font-family:Segoe UI,system-ui,-apple-system,sans-serif;line-height:1.75;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.glow{position:fixed;z-index:0;border-radius:50%;filter:blur(120px);pointer-events:none}
+.g1{width:480px;height:480px;background:#7c3aed;bottom:-140px;right:-120px;opacity:.32}.g2{width:420px;height:420px;background:#db2777;top:-140px;left:-100px;opacity:.15}
+nav,header,main,footer{position:relative;z-index:2}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kw{color:var(--pk);font-weight:700}.ky{color:var(--cy);font-weight:700}.nn{color:var(--num);font-weight:700}.nf{color:var(--str);font-weight:700}.fn{color:var(--p3)}.str{color:var(--str)}.num{color:var(--num)}.cm{color:var(--mut)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#8b5cf6,#f472b6,#22d3ee);z-index:99}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#07030fe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:8px 14px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--p3);margin-right:8px}nav .pg{margin-left:auto;font-size:12px;color:var(--cy);padding-left:10px}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:4px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--p);background:#2a1052}
+nav a:focus-visible,button:focus-visible,.chip:focus-visible,.node:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+/* ERD symbols as UI badges */
+.ent{display:inline-block;border:1.5px solid var(--p);background:#150b28;padding:0 9px;color:#fff;font-family:Consolas,monospace;font-size:.85em;line-height:1.55}
+.rel{display:inline-block;position:relative;padding:0 24px;color:#fff;font-family:Consolas,monospace;font-size:.85em;line-height:1.7;z-index:0}
+.rel::before,.rel::after{content:"";position:absolute;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:-1}
+.rel::before{inset:0;background:var(--pk)}.rel::after{inset:2px 3px;background:#2a0b25}
+.atr{display:inline-block;border:1.5px solid var(--cy);border-radius:50%/60%;padding:0 10px;color:#fff;font-family:Consolas,monospace;font-size:.85em;line-height:1.5;background:#06222b}
+.atr.pk{text-decoration:underline}
+/* hero */
+header{max-width:1100px;margin:70px auto 10px;padding:0 18px;display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;align-items:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:1.5px;color:var(--pk);border:1px solid #831843;background:#500724aa;padding:3px 12px}
+h1{font-size:clamp(30px,5.5vw,52px);line-height:1.12;margin:14px 0;background:linear-gradient(90deg,#fff,#d8b4fe 45%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:520px}
+.term{margin-top:18px;background:#080412ee;border:1px solid var(--line);box-shadow:0 0 40px #7c3aed33;overflow:hidden;position:relative}
+.term .tb{display:flex;gap:6px;padding:8px 12px;background:#10091f;border-bottom:1px solid var(--line);align-items:center}.tb i{width:10px;height:10px;border-radius:50%}
+.tb i:nth-child(1){background:#f472b6}.tb i:nth-child(2){background:#a78bfa}.tb i:nth-child(3){background:#22d3ee}
+.tb span{margin-left:8px;font-size:12px;color:var(--mut)}
+.term pre{padding:14px 16px;min-height:132px;font-size:13.5px;white-space:pre-wrap;line-height:1.55}
+.cur{display:inline-block;width:8px;height:15px;background:var(--p3);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.scene{perspective:1100px;height:380px;display:flex;align-items:center;justify-content:center;order:-1;position:relative}
+.scene::before{content:"";position:absolute;width:470px;height:130px;border-radius:50%;border:1px solid #f472b655;box-shadow:inset 0 0 40px #8b5cf655,0 0 30px #f472b633;transform:translateY(135px)}
+.orbit{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-14deg);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(360deg)}}@keyframes spinr{to{transform:rotateY(-360deg)}}
+.tbl{position:absolute;left:-58px;top:-46px;width:116px;background:linear-gradient(160deg,#2a1052,#10061d);border:1px solid var(--p);font-size:9.5px;font-family:Consolas,monospace;box-shadow:0 0 18px #a855f755;transform:rotateY(calc(var(--i)*60deg)) translateZ(205px)}
+.tbl b{display:block;background:linear-gradient(90deg,#6d28d9,#be185d);color:#fff;padding:3px 7px;font-size:10.5px}.tbl span{display:block;padding:1px 7px;color:var(--p3);white-space:nowrap}
+.link{position:absolute;left:-52px;top:0;width:104px;height:0;border-top:2px dashed var(--cy);transform:rotateY(calc(var(--i)*60deg + 30deg)) translateZ(178px);animation:ld 1s linear infinite;filter:drop-shadow(0 0 4px var(--cy))}
+@keyframes ld{to{border-top-color:#f472b6}}
+.link::before,.link::after{position:absolute;top:-17px;font-size:11px;font-family:Consolas,monospace;font-weight:700;color:#fff;background:#0c0618;border:1px solid var(--cy);padding:0 3px;line-height:14px}
+.link::before{content:"1";left:-4px}.link::after{content:"M";right:-4px}
+.dbw{position:absolute;left:-60px;top:-82px;width:120px;transform-style:preserve-3d;animation:spinr 26s linear infinite}
+.disc{position:relative;width:120px;height:46px;margin-top:2px;background:linear-gradient(90deg,#3b0764,#a855f7 48%,#581c87);filter:drop-shadow(0 0 14px #a855f799)}
+.disc::before{content:"";position:absolute;top:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0abfc,#8b5cf6)}
+.disc::after{content:"";position:absolute;bottom:-15px;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#3b0764,#6d28d9 50%,#4a044e);z-index:-1}
+.disc:not(:first-child)::before{background:linear-gradient(135deg,#c084fc,#7e22ce)}
+.disc i{position:absolute;right:16px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pl 2s infinite}@keyframes pl{50%{opacity:.2}}
+.disc:nth-child(2) i{animation-delay:.6s}.disc:nth-child(3) i{animation-delay:1.2s}
+/* layout */
+main{max-width:1000px;margin:auto;padding:0 18px 60px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:30px 0}
+.stat{background:var(--card);border:1.5px solid var(--p2);padding:14px 16px;position:relative}
+.stat b{display:block;font-size:26px;color:var(--pk);font-family:Consolas,monospace}.stat span{font-size:13px;color:var(--mut)}
+.divd{display:flex;justify-content:center;margin:-8px 0}.divd svg{width:300px;max-width:90%;height:34px}
+section{background:linear-gradient(180deg,rgba(22,9,42,.9),rgba(8,3,17,.93));backdrop-filter:blur(10px);border:1px solid var(--line);border-left:4px solid var(--p);margin:34px 0;position:relative;transition:.3s}
+section::before,section::after{content:"";position:absolute;width:18px;height:18px;pointer-events:none;border:0 solid var(--pk)}
+section::before{top:-7px;left:-9px;border-top-width:2px;border-left-width:2px;box-shadow:calc(100% + 0px) 0 0 0 transparent}
+section::after{bottom:-7px;right:-7px;border-bottom-width:2px;border-right-width:2px}
+.cmk{position:absolute;width:18px;height:18px;pointer-events:none;border:0 solid var(--pk)}.cmk.a{top:-7px;right:-7px;border-top-width:2px;border-right-width:2px}.cmk.b{bottom:-7px;left:-9px;border-bottom-width:2px;border-left-width:2px}
+section:hover{border-left-color:var(--pk);box-shadow:0 0 40px #db277722}section.done{border-color:#065f46;border-left-color:var(--ok)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px;background:linear-gradient(90deg,#1e0a3a,#0a0514);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%}.dots i:nth-child(1){background:#f472b6}.dots i:nth-child(2){background:#a78bfa}.dots i:nth-child(3){background:#22d3ee}
+.top .t{flex:1;font-size:13px;color:var(--mut);min-width:120px}
+.tag{font-size:11px;color:var(--p3);background:#2a1052;padding:2px 9px;border:1px solid var(--p2)}
+.ruler{height:11px;background:repeating-linear-gradient(90deg,#8b5cf655 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#8b5cf6aa 0 1px,transparent 1px 50px);background-size:100% 5px,100% 11px;background-repeat:repeat-x;background-position:0 0,0 0;border-bottom:1px solid var(--line);opacity:.8}
+.tr,.dn{cursor:pointer;border:0;border-radius:6px;padding:6px 13px;font-weight:600;font-size:13px;color:#fff}
+.tr{background:linear-gradient(90deg,#db2777,#7c3aed)}.dn{background:#1b1030;border:1px solid var(--line);color:var(--mut)}
+.dn.on{background:#064e3b;border-color:var(--ok);color:var(--ok)}.tr:hover{filter:brightness(1.2)}
+.body{padding:22px 26px}
+h2{font-size:26px;color:#fff;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .n{background:linear-gradient(135deg,#f472b6,#8b5cf6);color:#fff;padding:0 9px;font-size:17px;font-family:Consolas,monospace}
+h2 svg.cf{width:46px;height:22px;flex:none}
+.lead{color:var(--p3);margin:8px 0 12px;font-size:15px}
+h3{color:var(--p3);margin:20px 0 6px;font-size:17px}
+p,li{color:#d6cdea}p{margin:6px 0}ul{margin:6px 0 6px 22px}li::marker{color:var(--p)}b,strong{color:#fff}
+code{font-family:Consolas,monospace;color:var(--p3);background:#150b28;padding:0 5px}
+.box{background:#0a0514cc;border-left:3px solid var(--p);padding:12px 16px;margin:12px 0}
+.box.tip{border-color:var(--num)}.box.tip::before{content:"💡 EXAM TIP";display:block;font-size:11px;letter-spacing:1px;color:var(--num);margin-bottom:2px}
+.box.rem{border-color:var(--cy)}.box.rem::before{content:"📌 REMEMBER";display:block;font-size:11px;letter-spacing:1px;color:var(--cy);margin-bottom:2px}
+.box.ana{border-color:var(--pk)}.box.ana::before{content:"🏗️ ANALOGY";display:block;font-size:11px;letter-spacing:1px;color:var(--pk);margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.chip{background:#150b28;border:1px solid var(--line);padding:12px 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--pk);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed33}
+.chip small{display:none;color:var(--p3);margin-top:4px}.chip.o small{display:block}.chip.o{border-color:var(--cy)}
+.ar{display:none;direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",sans-serif;border-top:1px dashed var(--p2);margin-top:16px;padding-top:12px}
+.ar.show{display:block}.ar h3{color:var(--pk)}.ar ul{margin:6px 22px 6px 0}.ar .box{border-left:0;border-right:3px solid var(--p)}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;max-width:100%}
+.tw{overflow-x:auto}td,th{border:1px solid var(--line);padding:7px 14px;text-align:left;white-space:nowrap}th{background:linear-gradient(90deg,#3b0764,#4c1d95);color:#fff}td{background:#0a0514aa}
+td.wr,th.wr{white-space:normal;min-width:180px}
+pre.sql{background:#07030f;border:1px solid var(--line);padding:12px 16px;font-size:13.5px;overflow-x:auto;margin:10px 0;font-family:Consolas,monospace;color:#e9e3f5;line-height:1.55}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.node{padding:9px 16px;border:1px solid var(--line);background:#150b28;cursor:pointer;transition:.3s;font-weight:600}
+.node.on{background:linear-gradient(90deg,var(--p2),var(--pk));border-color:var(--p3);box-shadow:0 0 18px var(--p);color:#fff}
+.node.bad{border-color:var(--bad);color:var(--bad);background:#2a0b12}.node.good{border-color:var(--ok);color:var(--ok);background:#06281f}
+.arrow{color:var(--p)}.arrow.go{animation:mv 1s infinite}@keyframes mv{50%{transform:translateX(5px);color:var(--cy)}}
+button.b{cursor:pointer;background:#150b28;color:var(--p3);border:1px solid var(--p2);padding:7px 14px;font-size:13px;margin:2px}
+button.b:hover,button.b.on{background:var(--p2);color:#fff}
+.layer{padding:11px 16px;margin:6px 0;cursor:pointer;border:1px solid var(--line);background:#150b28;transition:.25s}
+.layer:hover,.layer.on{border-color:var(--cy)}.layer small{display:none;color:var(--p3)}.layer.on small{display:block}
+svg text{font-family:Segoe UI,sans-serif;font-size:12px;fill:#e9e3f5}svg .bx{fill:#1b0f33;stroke:var(--p);stroke-width:1.4}svg .ov{fill:#06222b;stroke:var(--cy);stroke-width:1.4}svg .dm{fill:#2a0b25;stroke:var(--pk);stroke-width:1.4}
+svg .ln{stroke:var(--cy);stroke-width:1.5;fill:none;stroke-dasharray:5 4;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-18}}
+svg .cfl{stroke:var(--pk);stroke-width:1.8;fill:none}svg .pku{text-decoration:underline}
+svg .hit{cursor:pointer}svg .hit:hover .bx,svg .hit:hover .ov,svg .hit:hover .dm{stroke:#fff}svg .hit.sel .bx,svg .hit.sel .ov,svg .hit.sel .dm{stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 6px var(--cy))}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{perspective:700px;height:140px;cursor:pointer}.card>div{position:relative;width:100%;height:100%;transition:.55s;transform-style:preserve-3d}.card.f>div{transform:rotateY(180deg)}
+.card .a,.card .z{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border:1px solid var(--line);font-size:13px}
+.card .a{background:linear-gradient(135deg,#2a1052,#12091f);color:#fff;font-weight:700;font-size:16px;font-family:Consolas,monospace}
+.card .z{background:#07030f;transform:rotateY(180deg);border-color:var(--p);color:#d6cdea;flex-direction:column;gap:3px}
+.q{background:#07030fcc;border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.qt{font-weight:600;color:#fff;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#150b28;color:var(--tx);border:1px solid var(--line);padding:8px 12px;margin:6px 0;cursor:pointer;font-size:14px;transition:.2s}
+.opt:hover{border-color:var(--p);padding-left:16px}.opt.ok{background:#064e3b;border-color:var(--ok)}.opt.no{background:#4c1218;border-color:var(--bad)}
+.ex{display:none;margin-top:8px;font-size:13px;color:var(--p3)}.ex.show{display:block}
+.sc{position:sticky;top:60px;float:right;z-index:5;background:linear-gradient(90deg,var(--p2),var(--pk));padding:6px 16px;font-weight:700;box-shadow:0 0 20px var(--p)}
+.hl{background:#4c1d95!important;color:#fff}
+tr.bad td{background:#4c1218}tr.good td{background:#064e3b66}td.badc{background:#4c1218!important}td.goodc{background:#064e3b88!important}.dup{box-shadow:0 0 14px var(--bad);border-color:var(--bad)}
+th.pick{cursor:pointer}th.pick:hover{background:var(--p2)}th.pick.ok{background:#064e3b}th.pick.no{background:#7f1d1d}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.pro{border-left-color:var(--ok)}.con{border-left-color:var(--bad)}.msg{min-height:44px}
+.log{background:#07030f;border:1px solid var(--line);padding:10px 14px;font-family:Consolas,monospace;font-size:13px;min-height:54px}
+.log .okk{color:var(--ok)}.log .err{color:var(--bad)}
+.bdg{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border:1px solid var(--cy);color:var(--cy);font-family:Consolas,monospace}.bdg.f{border-color:var(--pk);color:var(--pk)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media(min-width:1100px){nav{top:0;bottom:0;right:auto;width:250px;flex-direction:column;align-items:stretch;gap:3px;padding:18px 12px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;white-space:normal}
+nav b{font-size:16px;margin:0 0 10px 6px}nav a{font-size:13px;line-height:1.3}nav .pg{margin:12px 6px 0;padding:0}body{padding-left:250px}html{scroll-padding-top:20px}header{margin-top:40px}.sc{top:20px}#bar{left:250px}}
+@media(max-width:820px){header{grid-template-columns:1fr}.scene{order:0;height:310px;transform:scale(.78)}}
+@media(max-width:600px){.body{padding:16px}h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas><div class="glow g1"></div><div class="glow g2"></div><div id="bar"></div>
+<nav id="nav"><b class="mono">&gt;_ ch2-1</b><a href="index.html">⌂ Home</a><a href="ch1-3.html">← Previous part</a><a href="ch2-2.html">Next part →</a></nav>
+
+<header>
+  <div class="scene" aria-hidden="true"><div class="orbit">
+    <div class="dbw"><div class="disc"><i></i></div><div class="disc"><i></i></div><div class="disc"><i></i></div></div>
+    <div class="tbl" style="--i:0"><b>professor</b><span>🔑 PROF_NUM</span><span>PROF_NAME</span></div><div class="tbl" style="--i:1"><b>student</b><span>🔑 STU_NUM</span><span>🔗 PROF_NUM</span></div><div class="tbl" style="--i:2"><b>agent</b><span>🔑 AGENT_CODE</span><span>AGENT_LNAME</span></div><div class="tbl" style="--i:3"><b>customer</b><span>🔑 CUS_CODE</span><span>🔗 AGENT_CODE</span></div><div class="tbl" style="--i:4"><b>vendor</b><span>🔑 VEND_CODE</span><span>VEND_PHONE</span></div><div class="tbl" style="--i:5"><b>product</b><span>🔑 PROD_CODE</span><span>🔗 VEND_CODE</span></div><div class="link" style="--i:0"></div><div class="link" style="--i:2"></div><div class="link" style="--i:4"></div>
+  </div></div>
+  <div>
+    <span class="eyebrow mono">CHAPTER 2 · PART 1 · DATABASE DESIGN</span>
+    <h1>Database Design</h1>
+    <p class="sub">The E-R model, entities, attributes and relationships, three vocabularies for tables, keys, integrity rules and the data dictionary. Everything in the Part 1 slides, explained so you can study from this page alone.</p>
+    <div class="term"><div class="tb"><i></i><i></i><i></i><span class="mono">-- design_console.sql</span></div><pre class="mono" id="typed"></pre></div>
+  </div>
+</header>
+
+<main id="main"></main>
+<footer class="mono">-- end of chapter 2 · part 1 · <span class="kw">COMMIT</span>;</footer>
+
+<script>
+/* ---------- HELPERS ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hl=s=>esc(s).replace(/(--[^\n]*)|('[^']*')|\b(PRIMARY KEY|FOREIGN KEY|REFERENCES|NOT NULL|UNIQUE)\b|\b(CREATE TABLE|ALTER TABLE|ADD CONSTRAINT|ADD COLUMN|DROP COLUMN|SELECT|FROM|WHERE|INSERT INTO|VALUES|JOIN|ON|UPDATE|SET|DELETE)\b|\b(1NF|2NF|3NF)\b|\b(INT|CHAR|VARCHAR|DATE|NUMBER)\b/g,
+ (m,c,s2,k,w,n,t)=>c?`<span class="cm">${c}</span>`:s2?`<span class="str">${s2}</span>`:k?`<span class="ky">${k}</span>`:w?`<span class="kw">${w}</span>`:n?`<span class="nf">${n}</span>`:`<span class="fn">${t}</span>`);
+const CF='<svg class="cf" viewBox="0 0 46 22" aria-hidden="true"><path d="M4 3V19M4 11H42" stroke="#22d3ee" stroke-width="1.6" fill="none" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1.2s" repeatCount="indefinite"/></path><path d="M30 11L42 3M30 11L42 11M30 11L42 19" stroke="#f472b6" stroke-width="1.8" fill="none"/></svg>';
+const DIV='<div class="divd" aria-hidden="true"><svg viewBox="0 0 300 34"><rect x="2" y="7" width="52" height="20" fill="#150b28" stroke="#8b5cf6"/><path d="M54 17H116M184 17H246" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="5 4" fill="none"><animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.2s" repeatCount="indefinite"/></path><path d="M150 3L184 17L150 31L116 17Z" fill="#2a0b25" stroke="#f472b6"/><path d="M58 11V23" stroke="#f472b6" stroke-width="1.6"/><path d="M234 17L246 9M234 17L246 17M234 17L246 25" stroke="#f472b6" stroke-width="1.6"/><rect x="246" y="7" width="52" height="20" fill="#150b28" stroke="#8b5cf6"/><text x="30" y="21" text-anchor="middle" style="font-size:9px">1</text><text x="272" y="21" text-anchor="middle" style="font-size:9px">M</text></svg></div>';
+
+/* ---------- SECTION DATA ---------- */
+const S=[
+{id:"intro",nav:"Why Design Matters",tag:"Slides 1–2",t:"Why Database Design Matters",lead:"Slide 1 opens the chapter: Database Design. Slide 2 explains why it deserves a whole chapter.",
+en:`<p><b>Database design</b> is the step where you decide <b>which tables, columns and links</b> a database will contain <i>before</i> any data is stored. Get it right and the database becomes a reliable source of answers; get it wrong and the mistakes are copied into every row.</p>
+<div class="box ana"><b>Analogy:</b> a database design is the <b>architect's blueprint</b> of a building. Nobody pours concrete before the plan is checked, because moving a wall later means breaking the building. Changing a badly designed table after thousands of rows exist is the same pain.</div>
+<h3>Well-designed vs poorly designed (Slide 2)</h3>
+<div class="tw"><table><tr><th>Aspect</th><th>Well-designed database</th><th>Poorly designed database</th></tr>
+<tr><td><b>Data management</b></td><td class="wr">Facilitates (eases) data management</td><td class="wr">Hard to maintain and keep correct</td></tr>
+<tr><td><b>Information</b></td><td class="wr">Becomes a valuable <b>information generator</b></td><td class="wr">Produces unreliable information</td></tr>
+<tr><td><b>Redundancy</b></td><td class="wr">Repetition is controlled (only where needed to link tables)</td><td class="wr">A breeding ground for <b>uncontrolled data redundancy</b></td></tr>
+<tr><td><b>Errors</b></td><td class="wr">Few errors, trustworthy reports</td><td class="wr">Generates <b>errors that lead to bad decisions</b></td></tr></table></div>
+<h3>🎮 Interactive: the chain reaction of bad design (tap each step)</h3>
+<div class="flow" id="chain"></div><p class="msg" id="chainT">Tap a step to see what it means.</p>
+<h3>🎮 Interactive: same data, two designs</h3>
+<p>The flat table repeats each agent's details on every customer row. Press <b>Change agent 502's phone</b> in each design and watch what happens.</p>
+<div id="gb"><button class="b on" data-gb="bad">❌ Bad: one flat table</button><button class="b" data-gb="good">✅ Good: two linked tables</button> <button class="b" id="gbEdit">✏️ Change agent 502's phone</button><button class="b" id="gbRst">↺ Reset</button><div class="tw" id="gbT"></div><p class="msg" id="gbM"></p></div>
+<div class="box tip">Slide 2 gives exactly three claims. Learn them as a trio: well-designed = <b>facilitates data management</b>; poorly designed = <b>uncontrolled data redundancy</b>; poorly designed = <b>errors → bad decisions</b>.</div>
+<div class="box rem">Redundancy is not always bad. <b>Controlled</b> redundancy (a shared key repeated to link tables) is what makes a relational database work; <b>uncontrolled</b> redundancy (the same fact typed many times) is the problem.</div>`,
+ar:`<p>تصميم قاعدة البيانات هو قرار الجداول والأعمدة والروابط <b>قبل</b> تخزين أي بيانات. التصميم الجيد يجعل القاعدة مصدراً موثوقاً للمعلومات، والسيئ ينسخ الأخطاء في كل صف.</p>
+<div class="box ana">التشبيه: التصميم هو مخطط المهندس لبناء؛ تعديل الجدول بعد تعبئته بآلاف الصفوف مثل هدم جدار بعد البناء.</div>
+<ul><li>التصميم الجيد: يسهّل إدارة البيانات ويصبح مولّداً قيّماً للمعلومات.</li><li>التصميم السيئ: بيئة خصبة لتكرار البيانات غير المضبوط، ويولّد أخطاء تؤدي لقرارات خاطئة.</li><li>التجربة: في الجدول المسطح تغيير رقم الوكيل في صف واحد يترك صفوفاً قديمة فيتعارض الرقم، أما في الجدولين المرتبطين فيتغير مرة واحدة فقط.</li></ul>
+<div class="box tip">احفظ الجمل الثلاث في السلايد 2. والتكرار المضبوط (مفتاح مشترك للربط) مفيد، أما غير المضبوط فهو المشكلة.</div>`},
+
+{id:"ermodel",nav:"The E-R Model",tag:"Slides 3–5",t:"The Entity-Relationship (E-R) Model",lead:"The E-R model is the drawing language of database design: boxes, ovals and lines that everyone can read.",
+en:`<p>Different people see the same data differently: a manager thinks in reports, a user in forms, a programmer in files. The <b>E-R model</b> is the shared picture that all of them can agree on before anything is built.</p>
+<h3>What the E-R model is used for (Slide 3)</h3>
+<ul><li><b>Translate different views</b> of data among managers, users and programmers into one common framework.</li><li><b>Define data-processing and constraint requirements</b> so every view is satisfied.</li><li><b>Help implement the database</b>: the diagram becomes the tables.</li></ul>
+<div class="box ana"><b>Analogy:</b> an E-R diagram is the <b>floor plan</b> shown to the owner, the builder and the electrician. Each reads it differently, but it is one plan.</div>
+<h3>Components of the model (Slide 4)</h3>
+<div class="grid">
+<div class="chip" tabindex="0"><span class="ent">Entity</span><br>Drawn as a <b>rectangle</b> containing the entity's name. In E-R models "entity" refers to the <b>entity set</b>.<small>Example: STUDENT, CUSTOMER.</small></div>
+<div class="chip" tabindex="0"><span class="atr">Attribute</span><br>Drawn as an <b>oval</b> joined to its entity by a line, with the attribute's name inside.<small>Primary keys are <b>underlined</b>. Attributes may share a domain.</small></div>
+<div class="chip" tabindex="0"><span class="rel">Relationship</span><br>Drawn as a <b>diamond</b> connecting entities; it says how they are related.<small>Example: EMPLOYEE ReportsTo DEPARTMENT.</small></div>
+<div class="chip" tabindex="0"><b>Domain</b><br>The attribute's <b>set of possible values</b>.<small>Different attributes may share one domain (for example two date attributes both use the DATE domain).</small></div></div>
+<h3>🎮 Interactive: STUDENT in two notations (Slide 5, textbook page 125)</h3>
+<p>The same STUDENT entity can be drawn in <b>Chen</b> style (ovals around a rectangle) or <b>Crow's Foot</b> style (a table-like box with the attributes listed inside).</p>
+<div><button class="b on" data-nt="chen">Chen model</button><button class="b" data-nt="cf">Crow's Foot model</button></div>
+<svg id="ermSvg" viewBox="0 0 540 270" width="100%" style="max-width:580px"></svg><p class="msg" id="ermT"></p>
+<div class="tw"><table><tr><th>Feature</th><th>Chen model</th><th>Crow's Foot model</th></tr>
+<tr><td><b>Entity</b></td><td>Rectangle with the name</td><td>Box with the name as a header</td></tr>
+<tr><td><b>Attributes</b></td><td>Separate ovals joined by lines</td><td>Listed inside the entity box</td></tr>
+<tr><td><b>Relationship</b></td><td>Diamond between entities</td><td>A line with crow's-foot end symbols</td></tr>
+<tr><td><b>Best for</b></td><td>Concept-level teaching, few attributes</td><td>Compact diagrams close to real tables</td></tr></table></div>
+<div class="box tip">Know the symbols cold: <b>rectangle = entity, oval = attribute, diamond = relationship, underline = primary key</b>. Questions often show a small drawing and ask you to name a part.</div>
+<div class="box rem">Slide 4 ends with the heading "Relationships"; the details are on slide 8 (see the Relationships module).</div>`,
+ar:`<p>الناس يرون البيانات بطرق مختلفة (مدير، مستخدم، مبرمج). نموذج E-R هو الصورة المشتركة التي يتفق عليها الجميع قبل البناء.</p>
+<ul><li>الاستخدامات: ترجمة وجهات النظر المختلفة لإطار موحد، وتحديد متطلبات المعالجة والقيود، والمساعدة في تنفيذ القاعدة.</li><li>المكونات: الكيان (مستطيل باسمه)، الخاصية (بيضاوي متصل بالكيان، والمفتاح الأساسي يُرسم بخط تحته)، العلاقة (معيّن).</li><li>النطاق (Domain): مجموعة القيم الممكنة للخاصية، وقد تشترك خصائص في نفس النطاق.</li><li>التمثيل: Chen بيضاويات حول مستطيل، وCrow's Foot صندوق فيه قائمة الخصائص.</li></ul>
+<div class="box tip">احفظ الرموز: مستطيل=كيان، بيضاوي=خاصية، معيّن=علاقة، خط تحتي=مفتاح أساسي.</div>`},
+
+{id:"entities",nav:"Entities & Entity Sets",tag:"Slides 6, 9",t:"Entities & Entity Sets",lead:"An entity is a thing the database keeps track of; a group of them is an entity set, which becomes a table.",
+en:`<p>An <b>entity</b> is a construct that represents <b>what the database keeps track of</b>. It is the basic building block of an ER diagram and stands for a real-world notion: a <b>person, place, event or thing</b> you want to collect data about.</p>
+<div class="two"><div class="box"><b>University system</b><br>Students, Faculty Members, Courses</div><div class="box"><b>Airlines system</b><br>Pilots, Aircraft, Routes, Suppliers</div></div>
+<p>In the lecture's drawing, <span class="ent">CUSTOMER</span> and <span class="ent">STORE</span> are two entities, each a plain rectangle. Two rules to remember: <b>within one ERD every entity must have a different name</b>, and every entity has characteristics called <b>attributes</b>.</p>
+<h3>From entities to entity sets to tables (Slide 9)</h3>
+<p>A grouping of related entities becomes an <b>entity set</b>: the STUDENT entity set contains all student entities, and the AIRCRAFT entity set contains all aircraft entities. A <b>table</b> holds one entity set, so the two terms are often used interchangeably, and a table is also called a <b>relation</b>.</p>
+<div class="box ana"><b>Analogy:</b> the entity <i>set</i> is the <b>class roster</b> (the whole list); one <i>entity</i> is a single student on it; the <i>table</i> is the roster printed as rows and columns.</div>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Entity</b></td><td class="wr">One real-world thing we track (in E-R diagrams it names the whole set)</td><td>A student, Nari</td></tr>
+<tr><td><b>Entity set</b></td><td class="wr">A group of related entities</td><td>All STUDENT entities</td></tr>
+<tr><td><b>Table</b></td><td class="wr">Where an entity set is stored; used interchangeably with entity set</td><td>STUDENT table</td></tr>
+<tr><td><b>Relation</b></td><td class="wr">Another name for a table</td><td>STUDENT relation</td></tr></table></div>
+<h3>🎮 Interactive: entity or attribute?</h3>
+<p>Decide whether each item should be drawn as a rectangle (entity) or an oval (attribute).</p>
+<div id="ea"><p class="qt" id="eaQ"></p><div id="eaO"></div><p class="msg" id="eaF"></p><button class="b" id="eaN">Next ▶</button></div>
+<div class="box tip">Quick test: if you would store <b>several facts</b> about it, it is an entity (Pilot: name, licence, hours). If it is just <b>one fact</b> describing something else, it is an attribute (GPA of a student).</div>`,
+ar:`<p>الكيان هو ما تتتبعه القاعدة: شخص، مكان، حدث أو شيء. وهو لبنة الأساس في مخطط ER.</p>
+<ul><li>أمثلة: نظام جامعي (طلاب، أعضاء هيئة تدريس، مقررات)، ونظام طيران (طيارون، طائرات، مسارات، موردون).</li><li>داخل المخطط الواحد لكل كيان اسم مختلف، ولكل كيان خصائص.</li><li>مجموعة الكيانات المترابطة تسمى Entity Set وتُخزَّن في جدول؛ والمصطلحان يُستخدمان بالتبادل، والجدول يسمى أيضاً Relation.</li></ul>
+<div class="box ana">التشبيه: Entity Set = كشف أسماء الصف كله، والكيان = طالب واحد منه.</div>
+<div class="box tip">اختبار سريع: إن كنت ستخزّن عدة معلومات عن الشيء فهو كيان، وإن كان معلومة واحدة تصف شيئاً آخر فهو خاصية.</div>`},
+
+{id:"attributes",nav:"Attributes",tag:"Slide 7",t:"Attributes & Unique Attributes",lead:"Attributes describe an entity; at least one of them must tell the records apart.",
+en:`<p>An <b>attribute</b> is the depiction of one <b>characteristic of an entity</b>. Within one entity each attribute must have a <b>different name</b> (two attributes of STUDENT cannot both be called NAME).</p>
+<p>A <b>unique attribute</b> is one whose value is <b>different for every entity</b>, and <b>every entity must have at least one unique attribute</b>. Without it you could never point at exactly one record.</p>
+<div class="two"><div class="box"><b>Student:</b> Student Number, Name, GPA, Date of Enrollment, Date of Birth, Home Address, Phone Number, Major</div><div class="box"><b>Aircraft:</b> Aircraft Number, Date of Last Maintenance, Total Hours Flown, Hours Flown since Last Maintenance</div></div>
+<div class="box ana"><b>Analogy:</b> a passport has many details (name, photo, birth date) but only the <b>passport number</b> is unique to you. Student Number and Aircraft Number play that role in the examples above.</div>
+<h3>Reading the CUSTOMER diagram (Slide 7)</h3>
+<p>CUSTOMER has four ovals: <span class="atr pk">CustID</span> (underlined, so it is the primary key), <span class="atr">CustName</span>, <span class="atr">CustGender</span> and <span class="atr">CustBDate</span>.</p>
+<h3>🎮 Interactive: pick the unique attribute (tap an oval)</h3>
+<svg id="pkSvg" viewBox="0 0 560 250" width="100%" style="max-width:600px"></svg><p class="msg" id="pkT">Which oval should be underlined as the primary key?</p>
+<pre class="sql">CREATE TABLE customer (
+  CustID    INT PRIMARY KEY,      -- the unique attribute
+  CustName  VARCHAR(30) NOT NULL,
+  CustGender CHAR(1),
+  CustBDate DATE
+);</pre>
+<div class="tw"><table><tr><th>Concept</th><th>Rule</th></tr><tr><td><b>Attribute name</b></td><td>Different from the other attributes in the same entity</td></tr><tr><td><b>Unique attribute</b></td><td>Value differs for each entity; every entity needs at least one</td></tr><tr><td><b>Domain</b></td><td>The set of allowed values; attributes may share a domain</td></tr></table></div>
+<div class="box tip">If a question asks "what must every entity have?", the answer is <b>at least one unique attribute</b>.</div>`,
+ar:`<p>الخاصية تصف سمة واحدة للكيان، ويجب أن يكون لكل خاصية داخل الكيان الواحد اسم مختلف.</p><ul><li>الخاصية الفريدة (Unique Attribute): قيمتها تختلف لكل كيان، ويجب أن يملك كل كيان خاصية فريدة واحدة على الأقل.</li><li>أمثلة: الطالب (رقم الطالب، الاسم، المعدل، تاريخ الالتحاق...)، الطائرة (رقم الطائرة، تاريخ آخر صيانة، ساعات الطيران...).</li><li>في مخطط CUSTOMER الخاصية CustID مسطّرة فهي المفتاح الأساسي.</li></ul><div class="box ana">التشبيه: رقم الجواز هو الفريد بين تفاصيل الجواز.</div>`},
+
+{id:"relationships",nav:"Relationships",tag:"Slide 8",t:"Relationships in an ERD",lead:"A relationship shows how two entities are connected; no entity may stand alone.",
+en:`<p>A <b>relationship</b> is the ER-modelling construct that shows <b>how entities are related</b>. The rule from slide 8: within an ERD, <b>each entity must be related to at least one other entity</b> through a relationship.</p>
+<h3>The lecture example: EMPLOYEE ReportsTo DEPARTMENT</h3>
+<p><span class="ent">EMPLOYEE</span> (EmpID, EmpName) is joined through the diamond <span class="rel">ReportsTo</span> to <span class="ent">DEPARTMENT</span> (DeptID, DeptLocation). The end symbols (crow's foot notation) carry the meaning.</p>
+<svg id="rlSvg" viewBox="0 0 660 250" width="100%" style="max-width:700px"></svg>
+<div class="grid"><div class="chip" tabindex="0"><b>Near EMPLOYEE:</b> crow's foot + circle<small>"Zero or many": a department may have no employees, one, or many.</small></div><div class="chip" tabindex="0"><b>Near DEPARTMENT:</b> two bars<small>"One and only one": each employee reports to exactly one department.</small></div></div>
+<div class="box ana"><b>Analogy:</b> a relationship is the <b>road between two buildings</b> on the plan. A building with no road to anything cannot be reached, which is why every entity needs one.</div>
+<pre class="sql">CREATE TABLE department (
+  DeptID INT PRIMARY KEY,
+  DeptLocation VARCHAR(30)
+);
+CREATE TABLE employee (
+  EmpID INT PRIMARY KEY,
+  EmpName VARCHAR(40) NOT NULL,
+  DeptID INT NOT NULL,
+  FOREIGN KEY (DeptID) REFERENCES department(DeptID)
+);</pre>
+<h3>🎮 Interactive: choose the relationship type</h3>
+<p>Slide 8 shows a one-to-many link. Practise reading scenarios and draw the matching crow's foot ends (the three types are standard ER vocabulary from the previous chapter).</p>
+<div id="rb"><p class="qt" id="rbQ"></p><div><button class="b" data-rt="11">1 : 1</button><button class="b" data-rt="1M">1 : M</button><button class="b" data-rt="MN">M : N</button></div><svg id="rbSvg" viewBox="0 0 460 130" width="100%" style="max-width:520px"></svg><p class="msg" id="rbF"></p><button class="b" id="rbN">Next scenario ▶</button></div>
+<div class="box tip">Read crow's foot symbols <b>at the far end</b>: the symbol next to EMPLOYEE says how many employees a department can have; the symbol next to DEPARTMENT says how many departments an employee can have.</div>`,
+ar:`<p>العلاقة تبيّن كيف ترتبط الكيانات، والقاعدة: يجب أن يرتبط كل كيان في المخطط بكيان آخر على الأقل عبر علاقة.</p><ul><li>مثال المحاضرة: EMPLOYEE يرتبط بـ DEPARTMENT عبر العلاقة ReportsTo.</li><li>الرمز عند EMPLOYEE (قدم الغراب مع دائرة) = صفر أو أكثر: القسم قد لا يكون فيه موظفون أو يكون فيه كثير.</li><li>الرمز عند DEPARTMENT (خطان) = واحد فقط: كل موظف يتبع قسماً واحداً بالضبط.</li></ul><div class="box ana">التشبيه: العلاقة طريق بين مبنيين؛ مبنى بلا طريق لا يمكن الوصول إليه.</div>`},
+
+{id:"terminology",nav:"Three Vocabularies",tag:"Slides 9–13",t:"Common Data Elements: One Idea, Three Vocabularies",lead:"Slides 10 to 13 reveal the same Student Info table with three sets of names, one per notation.",
+en:`<p>The lecture takes one small table, <b>Student Info</b> (Id No., Name, Faculty, Major), and asks three question marks: what do we call a <b>column heading</b>, a <b>single line</b>, and the <b>whole table</b>? The answer depends on which "language" you are speaking. Slides 10, 11, 12 and 13 reveal the names step by step.</p>
+<div class="tw"><table><tr><th>What you point at</th><th>Conceptual data modeling</th><th>File processing</th><th>Relational table</th></tr>
+<tr><td><b>A column heading (Major)</b></td><td><b>Attribute</b></td><td><i>Field</i></td><td><u>Column</u></td></tr>
+<tr><td><b>One line (1400 Feras CS MM)</b></td><td><b>Entity occurrence</b></td><td><i>Record</i></td><td><u>Row</u></td></tr>
+<tr><td><b>The whole group of lines</b></td><td><b>Entity class</b></td><td><i>File</i></td><td><u>Table</u></td></tr></table></div>
+<div class="box ana"><b>Analogy:</b> the same building is called a <b>"home"</b> by the family, a <b>"unit"</b> by the landlord and a <b>"property"</b> by the tax office. Same thing, three vocabularies. Exams test whether you can translate between them.</div>
+<h3>🎮 Interactive: reveal the names like the slides do</h3>
+<p>Press a notation button (start with <b>?</b>), then tap a part of the table to see what it is called.</p>
+<div><button class="b on" data-tm="q">? Hidden</button><button class="b" data-tm="c">1 · Conceptual</button><button class="b" data-tm="f">2 · File processing</button><button class="b" data-tm="r">3 · Relational</button></div>
+<div class="tw"><table id="tmT"></table></div>
+<div><button class="b" data-tp="h">Column heading</button><button class="b" data-tp="r">One line</button><button class="b" data-tp="t">Whole table</button></div>
+<p class="msg" id="tmM"></p>
+<div class="box tip">Memorise the three rows as triplets: <b>Attribute-Field-Column</b>, <b>Entity occurrence-Record-Row</b>, <b>Entity class-File-Table</b>. Same position in every triplet means same idea.</div>
+<div class="box rem">A relational database is made of <b>tables</b>; talking about a "table" means relational notation, while "entity class" means you are still at the conceptual (drawing) stage.</div>`,
+ar:`<p>المحاضرة تأخذ جدول Student Info وتسأل عن اسم: عنوان العمود، والسطر الواحد، والجدول كله، والجواب يعتمد على "اللغة" المستخدمة.</p><div class="tw"><table><tr><th>الجزء</th><th>مفاهيمي</th><th>معالجة الملفات</th><th>علائقي</th></tr><tr><td>عنوان العمود</td><td>Attribute</td><td>Field</td><td>Column</td></tr><tr><td>سطر واحد</td><td>Entity occurrence</td><td>Record</td><td>Row</td></tr><tr><td>المجموعة كلها</td><td>Entity class</td><td>File</td><td>Table</td></tr></table></div><div class="box ana">التشبيه: نفس البناء يسمى بيتاً عند العائلة ووحدة عند المؤجر وعقاراً عند الضريبة.</div><div class="box tip">احفظها كثلاثيات: Attribute-Field-Column، وEntity occurrence-Record-Row، وEntity class-File-Table.</div>`},
+
+{id:"student",nav:"Reading the STUDENT Table",tag:"Slide 14",t:"Reading a Real Table: STUDENT",lead:"Figure 3.1 (Ch03_TinyCollege) shows a full table; learn to read it and spot which column can identify a row.",
+en:`<p>Slide 14 shows <b>Figure 3.1: STUDENT Table Attribute Values</b> from the database <code>Ch03_TinyCollege</code>. The table has <b>12 attributes</b> (the slide splits them over two blocks) and <b>8 rows</b>. Every row is one <b>entity occurrence</b>: one student.</p>
+<div class="grid">
+<div class="chip" tabindex="0"><b>STU_HRS</b><small>Credit hours earned</small></div><div class="chip" tabindex="0"><b>STU_CLASS</b><small>Student classification (Fr, So, Jr, Sr)</small></div><div class="chip" tabindex="0"><b>STU_DOB</b><small>Student date of birth</small></div><div class="chip" tabindex="0"><b>STU_GPA</b><small>Grade point average</small></div><div class="chip" tabindex="0"><b>STU_PHONE</b><small>4-digit campus phone extension</small></div><div class="chip" tabindex="0"><b>PROF_NUM</b><small>Number of the professor who is the student's advisor (a link to another table)</small></div></div>
+<h3>🎮 Interactive: can this column identify a student? (tap a column heading)</h3>
+<p>The page checks the real values for duplicates. A good key never repeats.</p>
+<div class="tw"><table id="stT"></table></div><p class="msg" id="stM">Tap a column heading to test it.</p>
+<h3>What the table teaches</h3>
+<ul><li><b>STU_NUM</b> is the unique attribute: no two students share it, so it is the primary key.</li><li>Two students are named <b>John Smith</b> (STU_NUM 324273 and 324299). A name alone would confuse them.</li><li>Brewer has <b>no middle initial</b>: an empty (NULL) value is allowed in an ordinary attribute.</li><li>Phone extensions 2256 and 2267 each appear <b>twice</b>, so STU_PHONE cannot identify a student.</li><li><b>PROF_NUM</b> and <b>DEPT_CODE</b> point to other tables (professors, departments): they are foreign-key candidates.</li></ul>
+<div class="box ana"><b>Analogy:</b> choosing a key is like choosing a <b>locker number</b> instead of a nickname: names collide, the numbers never do.</div>
+<div class="box tip">A column that happens to be unique in a small sample (GPA, birth date) is <b>not</b> a safe key. A key must stay unique for <b>all future rows</b>, which is why designers add an ID such as STU_NUM.</div>`,
+ar:`<p>السلايد 14 يعرض جدول STUDENT من قاعدة Ch03_TinyCollege: 12 خاصية و8 صفوف، وكل صف كيان واحد (طالب).</p><ul><li>STU_NUM فريد فهو المفتاح الأساسي.</li><li>يوجد طالبان باسم John Smith، فالاسم وحده لا يكفي للتمييز.</li><li>Brewer بلا حرف أوسط: القيمة الفارغة (NULL) مسموحة في الخاصية العادية.</li><li>أرقام الهاتف 2256 و2267 تتكرر فلا تصلح مفتاحاً.</li><li>PROF_NUM و DEPT_CODE تشير لجداول أخرى (مفاتيح أجنبية محتملة).</li></ul><div class="box tip">عمود فريد في عينة صغيرة (المعدل أو تاريخ الميلاد) ليس مفتاحاً آمناً؛ المفتاح يجب أن يبقى فريداً لكل الصفوف المستقبلية.</div>`},
+
+{id:"keys",nav:"Keys & Referential Integrity",tag:"Slides 15–17",t:"Keys, Controlled Redundancy & Referential Integrity",lead:"Tables are linked by repeating a primary key as a foreign key in another table.",
+en:`<p>Slide 15 makes a surprising point: <b>controlled redundancy</b> (shared, common attributes) is what makes a relational database <i>work</i>. The trick is that a <b>primary key</b> of one table appears again as a link, a <b>foreign key</b>, in another table.</p>
+<p>If the foreign key contains <b>either matching values or nulls</b>, the tables that use it are said to exhibit <b>referential integrity</b>: no link points to a row that does not exist.</p>
+<div class="box ana"><b>Analogy:</b> the primary key is a <b>house number</b>; the foreign key is the <b>address written on a parcel</b>. A parcel is valid only if that house exists (or the address is still blank).</div>
+<h3>A simple relational database (Slide 16, Figure 3.2: Ch03_SaleCo)</h3>
+<div class="two"><div class="box"><b>Table PRODUCT</b><br>Primary key: <span class="bdg">PK</span> PROD_CODE<br>Foreign key: <span class="bdg f">FK</span> VEND_CODE</div><div class="box"><b>Table VENDOR</b><br>Primary key: <span class="bdg">PK</span> VEND_CODE<br>Foreign key: none</div></div>
+<p>PRODUCT and VENDOR are joined by the shared attribute <b>VEND_CODE</b> (the "link" line on the slide). Tap a vendor to see its products:</p>
+<div class="tw"><table id="kV"></table></div><div class="tw"><table id="kP"></table></div>
+<pre class="sql" id="kQ"></pre>
+<h3>The relational schema (Slide 17, Figure 3.3)</h3>
+<p>The schema draws each table as a box with its attributes and joins them with a line whose ends read <b>1</b> (VENDOR) and <b>∞</b> (PRODUCT): <b>one vendor supplies many products</b>. Key attributes appear in bold.</p>
+<svg id="ksSvg" viewBox="0 0 640 230" width="100%" style="max-width:680px"></svg>
+<pre class="sql">CREATE TABLE vendor (
+  VEND_CODE INT PRIMARY KEY,
+  VEND_CONTACT VARCHAR(30),
+  VEND_AREACODE CHAR(3),
+  VEND_PHONE CHAR(8)
+);
+CREATE TABLE product (
+  PROD_CODE VARCHAR(12) PRIMARY KEY,
+  PROD_DESCRIPT VARCHAR(40),
+  PROD_PRICE NUMBER(8,2),
+  PROD_ON_HAND INT,
+  VEND_CODE INT,
+  FOREIGN KEY (VEND_CODE) REFERENCES vendor(VEND_CODE)
+);</pre>
+<div class="tw"><table><tr><th>Primary key</th><th>Foreign key</th></tr><tr><td class="wr">Identifies each row of <b>its own</b> table; unique</td><td class="wr">Sits in <b>another</b> table and must match a primary key there (or be null)</td></tr><tr><td class="wr">PRODUCT.PROD_CODE</td><td class="wr">PRODUCT.VEND_CODE</td></tr></table></div>
+<div class="box tip">Learn the sentence: <b>"A primary key of one table appears again as a foreign key in another table."</b> and the matching condition: <b>matching values or nulls = referential integrity</b>.</div>`,
+ar:`<p>التكرار المضبوط (خصائص مشتركة) هو ما يجعل القاعدة العلائقية تعمل: المفتاح الأساسي في جدول يظهر مجدداً كرابط (مفتاح أجنبي) في جدول آخر.</p><ul><li>إذا كان المفتاح الأجنبي يحمل قيماً مطابقة أو NULL فالجداول تحقق التكامل المرجعي (Referential Integrity).</li><li>مثال SaleCo: جدول PRODUCT مفتاحه PROD_CODE ومفتاحه الأجنبي VEND_CODE، وجدول VENDOR مفتاحه VEND_CODE بلا مفتاح أجنبي.</li><li>المخطط: VENDOR (1) يرتبط بـ PRODUCT (∞): مورّد واحد يورّد منتجات كثيرة.</li></ul><div class="box ana">التشبيه: المفتاح الأساسي رقم بيت، والأجنبي العنوان المكتوب على الطرد؛ لا يصح إلا إذا كان البيت موجوداً.</div>`},
+
+{id:"fdkeys",nav:"Dependence & Key Types",tag:"Slides 18–19",t:"Determination, Functional Dependence & Types of Keys",lead:"A key works because it determines the other attributes; keys come in several strengths.",
+en:`<p>A <b>key helps define entity relationships</b>. Its role rests on the idea of <b>determination</b>, which defines <b>functional dependence</b>: attribute <b>B is functionally dependent on A</b> if A determines B (knowing A, you always know exactly one B).</p>
+<div class="box ana"><b>Analogy:</b> a <b>car plate number</b> determines the car's owner, model and colour. The plate points to exactly one car; a colour never points to exactly one plate.</div>
+<h3>Vocabulary of slide 18</h3>
+<div class="grid"><div class="chip" tabindex="0"><b>Key attribute</b><small>An attribute that is part of a key.</small></div><div class="chip" tabindex="0"><b>Composite key</b><small>A multi-attribute key (two or more attributes together).</small></div><div class="chip" tabindex="0"><b>Fully functionally dependent</b><small>B depends on the whole composite key A, but on no subset of it.</small></div></div>
+<p>Illustration (not from the slides): in an enrollment table with composite key (STU_NUM, COURSE_ID), GRADE needs both parts, so it is <b>fully</b> dependent. COURSE_NAME depends only on COURSE_ID, so it is <b>not</b> fully dependent on the composite key.</p>
+<h3>🎮 Interactive: does A determine B? (uses the STUDENT data)</h3>
+<div class="flow" id="fdB"></div><div class="tw"><table id="fdT"></table></div><p class="msg" id="fdM"></p>
+<h3>Relational database keys (Slide 19)</h3>
+<div class="tw"><table><tr><th>Key</th><th>Definition</th><th>STUDENT example</th></tr>
+<tr><td><b>Super key</b></td><td class="wr">Uniquely identifies each entity (extra attributes allowed)</td><td class="wr">STU_NUM; STU_NUM + STU_LNAME; STU_NUM + STU_LNAME + STU_INIT</td></tr>
+<tr><td><b>Candidate key</b></td><td class="wr"><b>Minimal</b> super key: remove any attribute and it stops being unique</td><td class="wr">STU_NUM; STU_LNAME + STU_FNAME + STU_INIT + STU_PHONE</td></tr>
+<tr><td><b>Secondary key</b></td><td class="wr">Used <b>only for data retrieval</b> (searching), not to identify uniquely</td><td class="wr">e.g. STU_LNAME to look students up</td></tr>
+<tr><td><b>Foreign key</b></td><td class="wr">Values must <b>match a primary key in another table</b></td><td class="wr">PROF_NUM → PROFESSOR</td></tr></table></div>
+<p>Nesting: every candidate key is a super key, but not every super key is a candidate. The <b>primary key</b> is the candidate key the designer chooses to be the table's identifier.</p>
+<h3>🎮 Interactive: classify the key</h3>
+<div id="kc"><p class="qt" id="kcQ"></p><div><button class="b" data-kc="0">Not a key</button><button class="b" data-kc="1">Super key (not minimal)</button><button class="b" data-kc="2">Candidate key (minimal)</button></div><p class="msg" id="kcM"></p><button class="b" id="kcN">Next ▶</button></div>
+<div class="box tip">Super vs candidate: ask <b>"can I remove an attribute and still be unique?"</b> Yes → only a super key. No → candidate key.</div>`,
+ar:`<p>المفتاح يساعد في تعريف العلاقات، ودوره مبني على مفهوم "التحديد" (determination) الذي يعرّف الاعتماد الوظيفي: B معتمدة وظيفياً على A إذا كان A يحدد B.</p><ul><li>Key attribute: خاصية جزء من مفتاح. وComposite key: مفتاح من أكثر من خاصية.</li><li>اعتماد وظيفي كامل: B تعتمد على المفتاح المركب كله ولا تعتمد على أي جزء منه.</li><li>Super key: يحدد الكيان بشكل فريد (يُسمح بخصائص زائدة). Candidate key: أصغر super key. Secondary key: للاسترجاع فقط. Foreign key: قيمه تطابق مفتاحاً أساسياً في جدول آخر.</li></ul><div class="box tip">للتفريق: هل أستطيع حذف خاصية وتبقى النتيجة فريدة؟ نعم = Super key فقط، لا = Candidate key.</div>`},
+
+{id:"integrity",nav:"Integrity Rules",tag:"Slides 20–22",t:"Constraints (Integrity Rules): Entity & Referential",lead:"Constraints are the database's bouncers: they refuse data that breaks the rules, every time.",
+en:`<p><b>Constraints</b> specify some <b>restrictions on valid data</b>, and they must be <b>enforced at all times</b>, not just when someone remembers. Slide 20 names two examples.</p>
+<div class="two"><div class="box pro"><b>Entity integrity</b><br>Ensures all entities are <b>unique</b>: each entity (row) has a unique key. In practice this also means the primary key can never be NULL.</div><div class="box pro"><b>Referential integrity</b><br>A <b>foreign key</b> must be <b>NULL or match a primary key value</b> in the other table. It is also impossible to delete a row whose primary key has mandatory matching foreign-key values in another table.</div></div>
+<div class="box ana"><b>Analogy:</b> entity integrity is the rule <b>"no two people may hold the same ID card"</b>; referential integrity is <b>"you cannot list a doctor on a prescription unless the doctor exists, and the hospital cannot fire a doctor who still has patients assigned"</b>.</div>
+<h3>An illustration of the rules (Slide 21, Figure 3.4: Ch03_InsureCo)</h3>
+<p>CUSTOMER has primary key CUS_CODE and foreign key AGENT_CODE; AGENT has primary key AGENT_CODE and no foreign key. Every CUSTOMER.AGENT_CODE is 501, 502 or 503 (all exist in AGENT) <b>except customer 10013 (Olowski), whose AGENT_CODE is empty</b>. An empty (null) foreign key is allowed, so referential integrity still holds.</p>
+<h3>🎮 Interactive: try to break the rules</h3>
+<p>Press an operation and see whether the DBMS accepts or rejects it. Tables update live.</p>
+<div class="tw"><table id="itC"></table></div><div class="tw"><table id="itA"></table></div>
+<div id="itB"></div><div class="log" id="itL">Choose an operation above.</div>
+<h3>A relational schema (Slide 22)</h3>
+<p>The schema diagram joins <span class="ent">CUSTOMER</span> (8 attributes, many side ∞) to <span class="ent">AGENT</span> (16 attributes, one side 1): <b>one agent serves many customers</b>, and AGENT_CODE is the link.</p>
+<svg id="isSvg" viewBox="0 0 660 350" width="100%" style="max-width:700px"></svg>
+<pre class="sql">ALTER TABLE customer
+  ADD CONSTRAINT fk_agent
+  FOREIGN KEY (AGENT_CODE) REFERENCES agent(AGENT_CODE);
+-- INSERT INTO customer ... AGENT_CODE = 999;  -> rejected (no agent 999)
+-- DELETE FROM agent WHERE AGENT_CODE = 501;   -> rejected (customers still point to it)</pre>
+<div class="tw"><table><tr><th>Rule</th><th>Guards against</th><th>Violation example</th></tr><tr><td><b>Entity integrity</b></td><td class="wr">Duplicate or missing identifiers</td><td class="wr">Two customers with CUS_CODE 10010</td></tr><tr><td><b>Referential integrity</b></td><td class="wr">Links to rows that do not exist; deleting a row that is still referenced</td><td class="wr">Customer with AGENT_CODE 999; deleting agent 501</td></tr></table></div>
+<div class="box tip">Exam favourite: "Is a NULL foreign key allowed?" <b>Yes</b>: foreign keys may be null or matching. A <b>primary key</b> may never be null.</div>`,
+ar:`<p>القيود (Constraints) هي قيود على البيانات الصالحة ويجب فرضها في كل الأوقات.</p><ul><li>تكامل الكيان (Entity integrity): كل كيان فريد ولكل صف مفتاح فريد (والمفتاح الأساسي لا يكون NULL).</li><li>التكامل المرجعي (Referential integrity): المفتاح الأجنبي إما NULL أو يطابق قيمة مفتاح أساسي في الجدول الآخر؛ ولا يمكن حذف صف مفتاحه الأساسي مرتبط بقيم مفتاح أجنبي إلزامية في جدول آخر.</li><li>الشكل 3.4: كل AGENT_CODE في CUSTOMER هو 501 أو 502 أو 503 ما عدا الزبون 10013 فقيمته فارغة، وهذا مسموح.</li><li>المخطط: CUSTOMER (∞) إلى AGENT (1): وكيل واحد يخدم زبائن كثيرين.</li></ul><div class="box tip">المفتاح الأجنبي يقبل NULL، أما المفتاح الأساسي فلا.</div>`},
+
+{id:"dictionary",nav:"Data Dictionary & Catalog",tag:"Slides 23–24",t:"Data Dictionary & System Catalog",lead:"The database's own documentation: metadata describing every table and column.",
+en:`<p>A <b>data dictionary</b> contains <b>metadata</b> (data about data) that gives a detailed accounting of <b>all tables</b> in the database. The <b>system catalog</b> is a very detailed system data dictionary that <b>describes all objects</b> in the database.</p>
+<ul><li>The system catalog is a <b>system-created database</b> whose tables store the database's characteristics and contents.</li><li>Its tables can be <b>queried just like any other tables</b>.</li><li>The terms "system catalog" and "data dictionary" are <b>often used interchangeably</b>.</li></ul>
+<div class="box ana"><b>Analogy:</b> the dictionary is the <b>legend and table of contents of a map book</b>: it does not show the land (the data), it explains what every symbol and region means. The system catalog is the same book kept up to date automatically by the building's own computer.</div>
+<h3>A sample data dictionary (Slide 24, Table 3.6)</h3>
+<p>Each column of the dictionary documents one attribute: its <b>contents</b>, data <b>type</b>, display <b>format</b>, allowed <b>range</b>, whether it is <b>required</b>, and whether it is a <b>PK</b> or <b>FK</b> (and which table the FK references).</p>
+<div class="tw"><table id="ddT"></table></div>
+<div class="tw"><table><tr><th>Code</th><th>Meaning</th></tr><tr><td><b>PK / FK</b></td><td class="wr">Primary key / foreign key</td></tr><tr><td><b>CHAR</b></td><td class="wr">Fixed-length character data (1 to 255 characters)</td></tr><tr><td><b>VARCHAR</b></td><td class="wr">Variable-length character data (1 to 2,000 characters)</td></tr><tr><td><b>NUMBER(9,2)</b></td><td class="wr">Numeric data with two decimal places and up to nine digits including the decimals. Some systems also offer MONEY or CURRENCY types.</td></tr></table></div>
+<h3>🎮 Interactive: turn the dictionary into a CREATE TABLE command</h3>
+<div><button class="b on" data-dd="CUSTOMER">CUSTOMER</button><button class="b" data-dd="AGENT">AGENT</button> <button class="b on" id="ddC">Constraints: ON</button></div>
+<pre class="sql" id="ddS"></pre>
+<p class="msg" id="ddM"></p>
+<div class="tw"><table><tr><th>Data dictionary</th><th>System catalog</th></tr><tr><td class="wr">Metadata about all tables</td><td class="wr">Metadata about <b>all objects</b>, in greater detail</td></tr><tr><td class="wr">Often written by designers as documentation</td><td class="wr"><b>System-created</b> database, queryable like tables</td></tr><tr><td colspan="2" class="wr">In everyday use the two names are treated as the same thing.</td></tr></table></div>
+<div class="box tip">Definition to memorise: data dictionary = <b>metadata</b> accounting for <b>all tables</b>; system catalog = detailed dictionary for <b>all objects</b>, created by the system, <b>queryable</b>.</div>
+<div class="box rem">Slide 24's printed dictionary contains small typos (for example "CU_LNAME" and "VCCHAR"); the intended names are CUS_LNAME and VARCHAR.</div>`,
+ar:`<p>قاموس البيانات يحوي بيانات وصفية (Metadata) تعطي حصراً مفصلاً لكل الجداول. وكتالوج النظام (System Catalog) قاموس بيانات مفصل جداً يصف كل الكائنات في القاعدة.</p><ul><li>كتالوج النظام قاعدة بيانات ينشئها النظام وتخزن جداولها خصائص القاعدة ومحتوياتها، ويمكن الاستعلام عنها كأي جدول.</li><li>المصطلحان يُستخدمان غالباً بالتبادل.</li><li>جدول 3.6: لكل خاصية: المحتوى والنوع والتنسيق والمدى وهل هي مطلوبة وهل هي PK أو FK والجدول المشار إليه.</li><li>CHAR طول ثابت (1–255)، VARCHAR طول متغير (1–2000)، NUMBER(9,2) رقم بخانتين عشريتين وحتى تسع خانات.</li></ul><div class="box ana">التشبيه: القاموس هو مفتاح الخريطة وفهرسها: لا يعرض الأرض بل يشرح معنى كل رمز.</div>`},
+
+{id:"lookalike",nav:"Look-Alike Terms",tag:"Slides 5–24 · review",t:"Look-Alike Terms Students Mix Up",lead:"Most lost marks come from confusing neighbouring terms. Learn the contrast, not just the definitions.",
+en:`<div class="tw"><table><tr><th>Pair</th><th>How they differ</th><th>Slide</th></tr>
+<tr><td><b>Entity vs entity set</b></td><td class="wr">Entity = one thing (a student). Entity set = the group of all such things. In E-R diagrams "entity" is used for the set.</td><td>4, 9</td></tr>
+<tr><td><b>Entity set vs table vs relation</b></td><td class="wr">Entity set is the concept, the table stores it, "relation" is just another name for the table.</td><td>9</td></tr>
+<tr><td><b>Attribute vs field vs column</b></td><td class="wr">Same idea in conceptual, file-processing and relational vocabulary.</td><td>10–13</td></tr>
+<tr><td><b>Entity occurrence vs record vs row</b></td><td class="wr">One line of data, in the three vocabularies.</td><td>10–13</td></tr>
+<tr><td><b>Attribute vs unique attribute</b></td><td class="wr">Any characteristic vs one whose value differs for every entity.</td><td>7</td></tr>
+<tr><td><b>Super key vs candidate key</b></td><td class="wr">Super: unique, extras allowed. Candidate: unique and minimal.</td><td>19</td></tr>
+<tr><td><b>Candidate vs primary key</b></td><td class="wr">Candidates are all the possible identifiers; the primary key is the one chosen.</td><td>15, 19</td></tr>
+<tr><td><b>Secondary vs foreign key</b></td><td class="wr">Secondary: only for retrieval. Foreign: links to a primary key elsewhere.</td><td>19</td></tr>
+<tr><td><b>Key attribute vs composite key</b></td><td class="wr">A single attribute that is part of a key vs a key made of several attributes.</td><td>18</td></tr>
+<tr><td><b>Functional dependence vs full functional dependence</b></td><td class="wr">Full = depends on the whole composite key and on no subset of it.</td><td>18</td></tr>
+<tr><td><b>Entity integrity vs referential integrity</b></td><td class="wr">Unique key per row vs foreign keys must be null or match.</td><td>20</td></tr>
+<tr><td><b>Controlled vs uncontrolled redundancy</b></td><td class="wr">Shared keys that link tables (good) vs the same facts typed repeatedly (bad).</td><td>2, 15</td></tr>
+<tr><td><b>Data dictionary vs system catalog</b></td><td class="wr">Tables only vs all objects, system-created; often used interchangeably.</td><td>23</td></tr>
+<tr><td><b>Chen vs Crow's Foot</b></td><td class="wr">Ovals around a rectangle vs attributes listed inside the box.</td><td>5</td></tr></table></div>
+<h3>🎮 Interactive: which term is it?</h3>
+<div id="lk"><p class="qt" id="lkQ"></p><div id="lkO"></div><p class="msg" id="lkF"></p><button class="b" id="lkN">Next ▶</button></div>
+<div class="box tip">When two terms look alike, write one extra word beside each in the exam: super key = <b>"unique"</b>, candidate key = <b>"minimal"</b>, secondary key = <b>"search"</b>, foreign key = <b>"link"</b>.</div>`,
+ar:`<p>أكثر الأخطاء من الخلط بين مصطلحات متقاربة:</p><ul><li>Entity = شيء واحد، وEntity set = مجموعتهم، والجدول = Relation.</li><li>Attribute = Field = Column، وEntity occurrence = Record = Row.</li><li>Super key: فريد وتُسمح الزيادة. Candidate key: فريد وأصغري. Primary key: المرشح الذي اختاره المصمم. Secondary key: للبحث فقط. Foreign key: رابط لمفتاح أساسي في جدول آخر.</li><li>Entity integrity: صف فريد المفتاح. Referential integrity: المفتاح الأجنبي NULL أو مطابق.</li><li>التكرار المضبوط (روابط) جيد، وغير المضبوط سيئ.</li><li>Data dictionary للجداول، وSystem catalog لكل الكائنات وينشئه النظام، ويُستخدمان بالتبادل غالباً.</li></ul>`},
+
+{id:"summary",nav:"Summary & Exam Tips",tag:"Slides 1–25 · The End",t:"One-Page Summary & Exam Tips",lead:"The whole chapter in one table. Slide 25 is just \"The End\", so everything else is above.",
+en:`<div class="tw"><table><tr><th>Concept</th><th class="wr">One-line answer</th></tr>
+<tr><td><b>Why design?</b></td><td class="wr">Good design eases data management and generates valuable information; bad design breeds redundancy and errors.</td></tr>
+<tr><td><b>E-R model</b></td><td class="wr">Common framework for different views, defines processing and constraints, helps implement the database.</td></tr>
+<tr><td><b>Entity / Attribute / Relationship</b></td><td class="wr">Rectangle / oval (PK underlined) / diamond.</td></tr>
+<tr><td><b>Domain</b></td><td class="wr">An attribute's set of possible values.</td></tr>
+<tr><td><b>Unique attribute</b></td><td class="wr">Value differs for each entity; every entity needs at least one.</td></tr>
+<tr><td><b>Relationship rule</b></td><td class="wr">Every entity must relate to at least one other entity.</td></tr>
+<tr><td><b>Entity set = table = relation</b></td><td class="wr">Group of related entities; terms used interchangeably.</td></tr>
+<tr><td><b>Three vocabularies</b></td><td class="wr">Attribute-Field-Column; Occurrence-Record-Row; Class-File-Table.</td></tr>
+<tr><td><b>Primary key → foreign key</b></td><td class="wr">A PK of one table reappears as an FK in another to link them.</td></tr>
+<tr><td><b>Referential integrity</b></td><td class="wr">FK holds matching values or nulls; cannot delete a row still referenced.</td></tr>
+<tr><td><b>Entity integrity</b></td><td class="wr">Each entity (row) has a unique key.</td></tr>
+<tr><td><b>Functional dependence</b></td><td class="wr">B depends on A if A determines B; full if on the whole composite key only.</td></tr>
+<tr><td><b>Super / candidate / secondary</b></td><td class="wr">Unique / unique and minimal / retrieval only.</td></tr>
+<tr><td><b>Data dictionary / system catalog</b></td><td class="wr">Metadata of all tables / system-created, detailed, queryable, all objects.</td></tr></table></div>
+<h3>Slide map: tap a slide to jump to its module (all 25 are covered)</h3>
+<div class="grid" id="smap" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+<div class="box tip">Most likely exam items: <b>E-R symbols</b>, <b>the three vocabularies</b>, <b>PK vs FK</b>, <b>super vs candidate key</b>, <b>entity vs referential integrity</b> (with the null-FK case) and <b>what a data dictionary holds</b>.</div>
+<div class="box tip">Study order: draw one ERD from memory (rectangle, ovals, diamond), then explain it in all three vocabularies, then test it against both integrity rules.</div>
+<div class="box rem">The slides contain no objectives, learning outcomes, ice-breaker or "Thank You" slide: slide 1 is the title and slide 25 is "The End".</div>`,
+ar:`<ul><li>التصميم الجيد يسهّل الإدارة ويولّد معلومات قيمة، والسيئ يسبب تكراراً وأخطاء.</li><li>نموذج E-R: إطار مشترك لوجهات النظر، يحدد المعالجة والقيود، ويساعد في التنفيذ. الرموز: مستطيل، بيضاوي، معيّن.</li><li>الخاصية الفريدة مطلوبة لكل كيان، وكل كيان يجب أن يرتبط بكيان آخر.</li><li>Entity set = جدول = Relation. والثلاثيات: Attribute-Field-Column، Occurrence-Record-Row، Class-File-Table.</li><li>المفتاح الأساسي يظهر كمفتاح أجنبي في جدول آخر؛ والتكامل المرجعي: مطابقة أو NULL. وتكامل الكيان: مفتاح فريد لكل صف.</li><li>Super / Candidate / Secondary / Foreign. وقاموس البيانات = بيانات وصفية للجداول، والكتالوج = كل الكائنات.</li><li>السلايد 25 مجرد "The End".</li></ul><div class="box tip">أكثر المواضيع تكراراً: رموز E-R، والمصطلحات الثلاثة، وPK مقابل FK، وSuper مقابل Candidate، والتكاملان.</div>`}
+];
+
+const K=[
+["Entity","A thing the database keeps track of (person, place, event or thing); drawn as a rectangle.","الكيان: شيء تتتبعه القاعدة (شخص، مكان، حدث، شيء) ويُرسم مستطيلاً."],
+["Entity Set","A group of related entities; stored as a table (the terms are used interchangeably).","مجموعة كيانات مترابطة، تُخزَّن في جدول."],
+["Attribute","A characteristic of an entity; an oval in the diagram, a column in the table.","خاصية تصف الكيان: بيضاوي في المخطط وعمود في الجدول."],
+["Domain","The set of possible values of an attribute; attributes may share one.","نطاق الخاصية: مجموعة القيم الممكنة لها."],
+["Relationship","Shows how entities are related; a diamond. Every entity must have at least one.","علاقة تربط الكيانات (معيّن)، ولكل كيان علاقة واحدة على الأقل."],
+["Primary Key","The unique attribute chosen to identify each row; underlined in the ERD.","المفتاح الأساسي: الخاصية الفريدة المختارة لتمييز كل صف."],
+["Foreign Key","A primary key from another table, used as a link; null or matching values.","مفتاح أجنبي: مفتاح أساسي من جدول آخر يُستخدم للربط."],
+["Referential Integrity","FK must be null or match a PK; a referenced row cannot be deleted.","التكامل المرجعي: المفتاح الأجنبي NULL أو مطابق، ولا يُحذف صف مرجعي."],
+["Entity Integrity","Every entity (row) has a unique key.","تكامل الكيان: لكل صف مفتاح فريد."],
+["Functional Dependence","B depends on A if A determines B.","الاعتماد الوظيفي: B تعتمد على A إذا كان A يحدد B."],
+["Composite Key","A key made of more than one attribute.","مفتاح مركب: مكوّن من أكثر من خاصية."],
+["Super / Candidate Key","Super: uniquely identifies. Candidate: a minimal super key.","Super: يحدد بشكل فريد. Candidate: أصغر super key."],
+["Secondary Key","A key used only for data retrieval (searching).","مفتاح ثانوي: يُستخدم للاسترجاع والبحث فقط."],
+["Data Dictionary","Metadata describing all tables; the system catalog is the detailed, system-created version for all objects.","قاموس البيانات: بيانات وصفية عن الجداول، والكتالوج النسخة المفصلة التي ينشئها النظام."]
+];
+const Q=[
+["Slide 2 says a poorly designed database is mainly:",["A faster way to store data","A database with too few tables","A breeding ground for uncontrolled data redundancies","A database that never needs updating"],2,"A poorly designed database breeds uncontrolled redundancy and generates errors that lead to bad decisions.","السلايد 2: التصميم السيئ يُنتج تكراراً غير مضبوط للبيانات وأخطاء تقود لقرارات خاطئة."],
+["Which of these is NOT a stated use of the E-R model?",["Translate the different views of managers, users and programmers","Define data-processing and constraint requirements","Help implement the database","Replace the DBMS's physical storage engine"],3,"The E-R model gives a common framework, defines requirements and helps implementation; it does not replace storage.","ليس من استخدامات نموذج E-R استبدال محرك التخزين الفعلي."],
+["How are attributes and the primary key drawn in the E-R model?",["Ovals joined to the entity; the primary key is underlined","Rectangles inside a diamond; the key is bold","Diamonds on the entity; the key is dotted","Circles around the relationship; the key is shaded"],0,"Attributes are ovals linked to the entity by a line, and primary keys are underlined.","الخصائص بيضاويات متصلة بالكيان، والمفتاح الأساسي مسطّر."],
+["In which notation are the STUDENT attributes listed inside the entity box (slide 5)?",["Chen model","Crow's Foot model","Both draw them as ovals","Neither shows attributes"],1,"Crow's Foot lists attributes in the box; Chen draws ovals around the rectangle.","في Crow's Foot تُكتب الخصائص داخل الصندوق، وفي Chen تكون بيضاويات."],
+["A designer puts two entities called CUSTOMER in one ERD. What is wrong?",["Nothing; names can repeat","Entities need three attributes each","Within one ERD each entity must have a different name","Entities must be drawn as ovals"],2,"Slide 6: within one ERD each entity must have a different name.","داخل المخطط الواحد يجب أن يكون لكل كيان اسم مختلف."],
+["A table has Name, GPA, Major and Phone, but no attribute is different for every row. What rule is broken?",["Every entity needs a relationship","Every entity must have at least one unique attribute","Every attribute must share a domain","Every table needs exactly four columns"],1,"Slide 7: every entity must have at least one unique attribute.","يجب أن يملك كل كيان خاصية فريدة واحدة على الأقل."],
+["In the EMPLOYEE ReportsTo DEPARTMENT diagram, the two bars next to DEPARTMENT mean:",["A department has many employees","A department is optional for employees","An employee may report to many departments","Each employee reports to exactly one department"],3,"Two bars mean one and only one; the crow's foot with a circle near EMPLOYEE means zero or many.","الخطان = واحد فقط: كل موظف يتبع قسماً واحداً."],
+["Which statement about entity sets and tables is correct (slide 9)?",["They are used interchangeably, and a table is also called a relation","A table holds only one entity","An entity set is always larger than a table","A relation is the same as an attribute"],0,"A table holds an entity set, the terms are often interchangeable, and a table is also called a relation.","الجدول يخزن Entity Set والمصطلحان متبادلان، والجدول يسمى Relation."],
+["A colleague talks about 'the student file' in file-processing language. In relational language that is a:",["Row","Column","Table","Key"],2,"Entity class = File = Table.","File في معالجة الملفات تعادل Table في العلائقي."],
+["Which triplet is matched correctly (conceptual, file processing, relational)?",["Entity class, Record, Column","Entity occurrence, Record, Row","Attribute, File, Table","Entity class, Field, Row"],1,"Entity occurrence = Record = Row; Attribute = Field = Column; Entity class = File = Table.","الصحيح: Entity occurrence = Record = Row."],
+["In the STUDENT table (Figure 3.1) which attribute is the best primary key?",["STU_NUM","STU_LNAME","STU_PHONE","STU_CLASS"],0,"STU_NUM is unique. Two students are named John Smith and phone numbers repeat.","STU_NUM فريد، بينما الأسماء والهواتف تتكرر."],
+["Slide 15 says controlled redundancy makes a relational database work. Which element creates it?",["Repeating all columns in every table","Storing two copies of each table","Using nulls in every key","A primary key reappearing as a foreign key in another table"],3,"The PK of one table reappears as an FK to link tables.","المفتاح الأساسي يظهر كمفتاح أجنبي في جدول آخر للربط."],
+["In the SaleCo database (slide 16) which statement is true?",["PRODUCT has no primary key","VENDOR's foreign key is PROD_CODE","VENDOR has foreign key none and primary key VEND_CODE","VEND_CODE is a foreign key in VENDOR"],2,"VENDOR: PK VEND_CODE, FK none. PRODUCT: PK PROD_CODE, FK VEND_CODE.","VENDOR: مفتاحه VEND_CODE وبلا مفتاح أجنبي."],
+["In the schema, the line from AGENT (1) to CUSTOMER (∞) means:",["Each customer has many agents","One agent can serve many customers","Agents and customers share one table","One customer may be deleted only once"],1,"The 1 end is the 'one' side, the ∞ end the 'many' side: one agent, many customers.","وكيل واحد يخدم زبائن كثيرين."],
+["Attribute B is fully functionally dependent on composite key A when:",["B depends on A but on none of its subsets","B depends on only one part of A","A is not a key","B is null"],0,"Full dependence: depends on the whole composite key and on no subset of it.","اعتماد كامل: على المفتاح المركب كله ولا يعتمد على جزء منه."],
+["{STU_NUM, STU_LNAME} identifies each student uniquely. It is a:",["Candidate key","Secondary key","Foreign key","Super key that is not a candidate key"],3,"STU_NUM alone is already unique, so the pair is not minimal.","STU_NUM وحده كافٍ فالزوج super key وليس candidate."],
+["A dictionary row shows CHAR(3), format 999, FK, referenced table AGENT. It describes:",["CUS_CODE","AGENT_LNAME","AGENT_CODE in CUSTOMER","AGENT_YTD_SALES"],2,"AGENT_CODE in CUSTOMER is a CHAR(3) foreign key to AGENT.","الصف يصف AGENT_CODE في جدول CUSTOMER."],
+["Inserting a customer with AGENT_CODE 999 (no such agent) violates:",["Entity integrity","Referential integrity","The domain of CUS_LNAME","Nothing; it is allowed"],1,"A foreign key must be null or match an existing primary key.","المفتاح الأجنبي يجب أن يطابق مفتاحاً موجوداً أو يكون NULL."],
+["Customer 10013 has an empty AGENT_CODE. What is true?",["Referential integrity still holds, because null foreign keys are allowed","It violates entity integrity","The AGENT table must be deleted","The customer must be removed"],0,"A foreign key may be null; entity integrity concerns the primary key.","المفتاح الأجنبي قد يكون NULL فالتكامل المرجعي سليم."],
+["Which statement about the system catalog is correct?",["It stores only the user's data","It cannot be queried","It is created by the user and describes one table","It is a system-created database queried like other tables"],3,"The system catalog is system-created and its tables can be queried; it is often used interchangeably with data dictionary.","الكتالوج ينشئه النظام ويمكن الاستعلام عنه كأي جدول."]
+];
+
+
+
+/* ---------- BUILD PAGE ---------- */
+const main=$("#main"),nav=$("#nav");
+let doneSet=new Set();try{doneSet=new Set(JSON.parse(localStorage.getItem("ch21done")||"[]"))}catch(e){}
+const frame=(id,tag,inner,studied)=>`${DIV}<section id="${id}"><span class="cmk a"></span><span class="cmk b"></span><div class="top"><div class="dots"><i></i><i></i><i></i></div><span class="t mono">-- ${id}.erd</span><span class="tag">${tag}</span>${studied?`<button class="dn" data-id="${id}">☐ Studied</button>`:""}<button class="tr">🌐 عربي</button></div><div class="ruler"></div><div class="body">${inner}</div></section>`;
+S.forEach((s,i)=>{
+  nav.insertAdjacentHTML("beforeend",`<a href="#${s.id}">${i+1}. ${s.nav}</a>`);
+  main.insertAdjacentHTML("beforeend",frame(s.id,s.tag,`<h2><span class="n">${String(i+1).padStart(2,"0")}</span>${CF}${s.t}</h2><p class="lead">${s.lead}</p><div class="en">${s.en}</div><div class="ar">${s.ar}</div>`,true));
+});
+nav.insertAdjacentHTML("beforeend",`<a href="#keywords">Keywords</a><a href="#quiz">Quiz</a><span class="pg mono" id="pg"></span>`);
+main.insertAdjacentHTML("beforeend",frame("keywords","Flip cards",`<h2><span class="n">★</span>${CF}Key Terms</h2><p class="lead">Tap a card to flip it. Try to answer before you flip.</p><div class="kwg">${K.map(k=>`<div class="card" tabindex="0"><div><span class="a">${k[0]}</span><span class="z"><span class="en2">${k[1]}</span><span class="ar2" style="display:none;direction:rtl">${k[2]}</span></span></div></div>`).join("")}</div>`,false));
+main.insertAdjacentHTML("beforeend",frame("quiz","20 questions",`<h2><span class="n">?</span>${CF}Practice Quiz</h2><p class="lead">Pick an answer for instant feedback. Green is correct, red is wrong.</p><div class="sc mono" id="score">0 / 20</div>${Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q[0]}</p><p class="ar qa">${q[4]}</p>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<p class="ex"><b>✔</b> ${q[3]}</p></div>`).join("")}<button class="b" id="reset">↻ Try again</button>`,false));
+$$("pre.sql").forEach(p=>{if(!p.id)p.innerHTML=hl(p.textContent)});
+
+/* translate */
+$$(".tr").forEach(b=>b.onclick=()=>{const sec=b.closest("section"),ar=sec.classList.toggle("arOn");
+  $$(".body > .ar",sec).forEach(a=>a.classList.toggle("show",ar));
+  $$(".ar2",sec).forEach(a=>a.style.display=ar?"block":"none");$$(".en2",sec).forEach(a=>a.style.display=ar?"none":"block");
+  $$(".qa",sec).forEach(a=>a.classList.toggle("show",ar));b.textContent=ar?"🌐 English":"🌐 عربي"});
+/* studied */
+const upd=()=>{$$(".dn").forEach(b=>{const on=doneSet.has(b.dataset.id);b.classList.toggle("on",on);b.textContent=on?"☑ Studied":"☐ Studied";b.closest("section").classList.toggle("done",on)});$("#pg").textContent=doneSet.size+"/"+S.length+" studied";try{localStorage.setItem("ch21done",JSON.stringify([...doneSet]))}catch(e){}};
+$$(".dn").forEach(b=>b.onclick=()=>{doneSet.has(b.dataset.id)?doneSet.delete(b.dataset.id):doneSet.add(b.dataset.id);upd()});upd();
+$$(".card").forEach(c=>{c.onclick=()=>c.classList.toggle("f");c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.toggle("f")}}});
+$$(".chip").forEach(c=>{if(c.querySelector("small"))c.onclick=()=>c.classList.toggle("o")});
+/* progress + scroll spy */
+const links=$$("nav a"),secs=links.map(a=>$(a.getAttribute("href")));
+const onScroll=()=>{const h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$("#bar").style.width=(p*100)+"%";let cur=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)cur=i});links.forEach((a,i)=>a.classList.toggle("on",i===cur))};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+/* quiz */
+let sc=0;
+$$(".q").forEach(qe=>{const i=+qe.dataset.i;$$(".opt",qe).forEach(o=>o.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;const j=+o.dataset.j,c=Q[i][2];o.classList.add(j===c?"ok":"no");if(j!==c)$$(".opt",qe)[c].classList.add("ok");else sc++;$(".ex",qe).classList.add("show");$("#score").textContent=sc+" / 20"})});
+$("#reset").onclick=()=>{sc=0;$("#score").textContent="0 / 20";$$(".q").forEach(q=>{delete q.dataset.done;$$(".opt",q).forEach(o=>o.className="opt");$(".ex",q).classList.remove("show")});$("#quiz").scrollIntoView({behavior:"smooth"})};
+
+/* ---------- WIDGETS ---------- */
+const NS="http://www.w3.org/2000/svg";
+const foot=(x,y,dir)=>`<path class="cfl" d="M${x+dir*28} ${y}L${x} ${y-13}M${x+dir*28} ${y}L${x} ${y}M${x+dir*28} ${y}L${x} ${y+13}"/>`;
+const bar=(x,y)=>`<path class="cfl" d="M${x} ${y-10}V${y+10}"/>`;
+
+/* chain of bad design */
+(()=>{const N=["Poor design","Uncontrolled redundancy","Inconsistent data","Errors in reports","Bad decisions"],D=["The tables were drawn badly before building.","The same fact is stored in many places.","Copies disagree after an update (two phone numbers for one agent).","Queries and reports return wrong answers.","People act on wrong information: wrong orders, wrong payments."];
+$("#chain").innerHTML=N.map((n,i)=>`<span class="node" tabindex="0" data-i="${i}">${n}</span>${i<N.length-1?'<span class="arrow">➜</span>':""}`).join("");
+const go=i=>{$$("#chain .node").forEach((x,k)=>x.classList.toggle("bad",k<=i));$$("#chain .arrow").forEach((x,k)=>x.classList.toggle("go",k<i));$("#chainT").textContent=N[i]+": "+D[i]};
+$$("#chain .node").forEach(n=>{n.onclick=()=>go(+n.dataset.i);n.onkeydown=e=>{if(e.key==="Enter")go(+n.dataset.i)}})})();
+/* good vs bad design */
+(()=>{let mode="bad",ed=false;const R=[[10010,"Ramas",502],[10011,"Dunne",501],[10012,"Smith",502],[10014,"Orlando",501],[10016,"Brown",502]],AG={501:["Alby","228-1249"],502:["Hahn","882-1244"],503:["Okon","123-5589"]},NEW="882-9999";
+const th=a=>"<tr>"+a.map(x=>`<th>${x}</th>`).join("")+"</tr>";
+const d=()=>{let h="",m="";
+ if(mode==="bad"){let first=true;h=th(["CUS_CODE","CUS_LNAME","AGENT_CODE","AGENT_LNAME","AGENT_PHONE"])+R.map(r=>{let ph=AG[r[2]][1],cl="";if(ed&&r[2]===502){if(first){ph=NEW;cl="goodc";first=false}else cl="badc"}return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${AG[r[2]][0]}</td><td class="${cl}">${ph}</td></tr>`}).join("");
+  m=ed?"✖ Only one of the three rows for agent 502 was edited. The database now says agent 502 has two phone numbers. This is uncontrolled redundancy producing an error.":"The agent's name and phone are repeated on every customer row (agent 502 appears three times).";
+  $("#gbT").innerHTML="<table>"+h+"</table>"}
+ else{const ph=ed?NEW:AG[502][1];
+  $("#gbT").innerHTML="<table>"+th(["AGENT_CODE","AGENT_LNAME","AGENT_PHONE"])+Object.keys(AG).map(k=>`<tr><td>${k}</td><td>${AG[k][0]}</td><td class="${ed&&k==502?"goodc":""}">${k==502?ph:AG[k][1]}</td></tr>`).join("")+"</table><table>"+th(["CUS_CODE","CUS_LNAME","AGENT_CODE"])+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")+"</table><table>"+th(["CUS_LNAME","AGENT_LNAME","AGENT_PHONE (via JOIN)"])+R.map(r=>`<tr><td>${r[1]}</td><td>${AG[r[2]][0]}</td><td class="${ed&&r[2]===502?"goodc":""}">${r[2]===502?ph:AG[r[2]][1]}</td></tr>`).join("")+"</table>";
+  m=ed?"✔ One edit in AGENT. Every customer of agent 502 now sees the new phone: the redundancy is controlled (only AGENT_CODE is repeated).":"Agent details live once in AGENT; customers only keep the link AGENT_CODE."}
+ $("#gbM").textContent=m;$$("[data-gb]").forEach(b=>b.classList.toggle("on",b.dataset.gb===mode))};
+$$("[data-gb]").forEach(b=>b.onclick=()=>{mode=b.dataset.gb;ed=false;d()});$("#gbEdit").onclick=()=>{ed=true;d()};$("#gbRst").onclick=()=>{ed=false;d()};d()})();
+
+/* Chen vs Crow's foot */
+(()=>{let m="chen";const A=["STU_LNAME","STU_FNAME","STU_INITIAL","STU_E_MAIL","STU_PHONE"],P=[[75,200],[110,95],[270,45],[430,95],[465,200]];
+const d=()=>{let s="";
+ if(m==="chen"){P.forEach((p,i)=>{const t=i===2?[270,80]:[270,215];s+=`<path class="ln" d="M${p[0]} ${p[1]+(p[1]<150?16:0)}L${i===2?270:i<2?215:325} ${i===2?200:215}"/>`});
+  s+=`<g class="hit"><rect class="bx" x="215" y="200" width="110" height="36" rx="0"/><text x="270" y="223" text-anchor="middle">STUDENT</text></g>`;
+  A.forEach((a,i)=>s+=`<ellipse class="ov" cx="${P[i][0]}" cy="${P[i][1]}" rx="60" ry="18"/><text x="${P[i][0]}" y="${P[i][1]+4}" text-anchor="middle">${a}</text>`);
+  $("#ermT").textContent="Chen model: the entity is a rectangle and every attribute is its own oval joined by a line."}
+ else{s+=`<rect class="bx" x="180" y="30" width="180" height="200"/><rect x="180" y="30" width="180" height="36" fill="#4c1d95" stroke="#8b5cf6"/><text x="270" y="54" text-anchor="middle" style="font-weight:700">STUDENT</text>`;
+  A.forEach((a,i)=>s+=`<text x="200" y="${96+i*26}">${a}</text>`);s+=`<path class="ln" d="M180 130H100M360 130H440"/>`;
+  s+=`<text x="40" y="126" style="fill:#22d3ee;font-size:11px">relationship lines</text><text x="445" y="126" style="fill:#22d3ee;font-size:11px">join here</text>`;
+  $("#ermT").textContent="Crow's Foot model: the entity is one box with its name as the header and the attributes listed inside, much like a real table."}
+ $("#ermSvg").innerHTML=s;$$("[data-nt]").forEach(b=>b.classList.toggle("on",b.dataset.nt===m))};
+$$("[data-nt]").forEach(b=>b.onclick=()=>{m=b.dataset.nt;d()});d()})();
+
+/* entity or attribute */
+(()=>{const I=[["STUDENT","e"],["GPA","a"],["AIRCRAFT","e"],["Phone Number","a"],["Pilot","e"],["Hours Flown","a"],["Course","e"],["Date of Birth","a"],["Route","e"],["Major","a"]];let i=0,done=false,right=0;
+const d=()=>{done=false;$("#eaQ").innerHTML=`Item ${i+1}/${I.length}: <b>${I[i][0]}</b>`;$("#eaO").innerHTML='<button class="b" data-k="e"><span class="ent">▭ Entity</span></button><button class="b" data-k="a"><span class="atr">Attribute</span></button>';$("#eaF").textContent=i===0?"Choose one.":"";
+ $$("#eaO .b").forEach(b=>b.onclick=()=>{if(done)return;const ok=b.dataset.k===I[i][1];if(ok){done=true;right++;$("#eaF").innerHTML=`✔ Correct. ${I[i][0]} is ${I[i][1]==="e"?"a thing we track (rectangle)":"a characteristic of an entity (oval)"}. Score ${right}/${I.length}`}else $("#eaF").textContent="✖ Try the other one."})};
+$("#eaN").onclick=()=>{i=(i+1)%I.length;if(i===0)right=0;d()};d()})();
+
+/* pick the unique attribute */
+(()=>{const O=[["CustID",110,120,"pk"],["CustName",235,50],["CustGender",385,50],["CustBDate",470,125]],W={CustName:"Two customers can share a name, so it cannot tell rows apart.",CustGender:"Only a few values exist, so it repeats constantly.",CustBDate:"Many customers can share a birth date."};let ok=false;
+const d=()=>{let s="";O.forEach(o=>s+=`<path class="ln" d="M${o[1]} ${o[2]+(o[2]<150?18:0)}L280 190"/>`);
+ s+=`<rect class="bx" x="225" y="190" width="110" height="38"/><text x="280" y="214" text-anchor="middle">CUSTOMER</text>`;
+ O.forEach(o=>s+=`<g class="hit" data-a="${o[0]}"><ellipse class="ov" cx="${o[1]}" cy="${o[2]}" rx="58" ry="19"/><text x="${o[1]}" y="${o[2]+4}" text-anchor="middle" ${ok&&o[0]==="CustID"?'style="text-decoration:underline;font-weight:700"':""}>${o[0]}</text></g>`);
+ $("#pkSvg").innerHTML=s;$$("#pkSvg .hit").forEach(g=>g.onclick=()=>{const a=g.dataset.a;if(a==="CustID"){ok=true;d();$("#pkT").textContent="✔ CustID is unique for each customer, so it is underlined as the primary key."}else $("#pkT").textContent="✖ "+W[a]})};d()})();
+
+/* ReportsTo diagram */
+(()=>{let s="";const L=(x,y,w,t,u)=>`<ellipse class="ov" cx="${x}" cy="${y}" rx="${w}" ry="18"/><text x="${x}" y="${y+4}" text-anchor="middle" ${u?'style="text-decoration:underline"':""}>${t}</text>`;
+s+=`<path class="ln" d="M70 118L88 150M140 80L120 150M525 118L545 150M603 78L590 150M150 168H270M390 168H510"/>`;
+s+=L(70,100,42,"EmpID",1)+L(140,62,48,"EmpName")+L(525,100,42,"DeptID",1)+L(603,60,52,"DeptLocation");
+s+=`<rect class="bx" x="40" y="150" width="110" height="36"/><text x="95" y="173" text-anchor="middle">EMPLOYEE</text><rect class="bx" x="510" y="150" width="110" height="36"/><text x="565" y="173" text-anchor="middle">DEPARTMENT</text>`;
+s+=`<path class="dm" d="M330 132L396 168L330 204L264 168Z"/><text x="330" y="172" text-anchor="middle">ReportsTo</text>`;
+s+=foot(150,168,1).replace("M178","M178")+`<circle cx="190" cy="168" r="5" fill="#06030d" stroke="#f472b6" stroke-width="1.6"/>`+bar(496,168)+bar(504,168);
+s+=`<text x="150" y="215" style="fill:#f9a8d4;font-size:11px">zero or many</text><text x="436" y="215" style="fill:#f9a8d4;font-size:11px">one and only one</text>`;
+$("#rlSvg").innerHTML=s})();
+/* relationship type builder */
+(()=>{const I=[["A professor advises many students; each student has exactly one advisor.","1M","PROFESSOR","STUDENT"],["Each employee has one parking space, and each space belongs to one employee.","11","EMPLOYEE","SPACE"],["Students enrol in many courses, and each course has many students.","MN","STUDENT","COURSE"],["A vendor supplies many products; each product has one vendor.","1M","VENDOR","PRODUCT"],["Many authors write many books together.","MN","AUTHOR","BOOK"],["A country has exactly one capital city and each capital belongs to one country.","11","COUNTRY","CAPITAL"]];let i=0,done=false;
+const draw=t=>{const [a,b]=I[i].slice(2),l=t[0]==="1"?bar(150,65):foot(130,65,1),r=t[t.length-1]==="1"?bar(310,65):foot(330,65,-1);
+ $("#rbSvg").innerHTML=`<rect class="bx" x="40" y="47" width="90" height="36"/><text x="85" y="70" text-anchor="middle">${a}</text><rect class="bx" x="330" y="47" width="90" height="36"/><text x="375" y="70" text-anchor="middle">${b}</text><path class="ln" d="M130 65H330"/>${l}${r}`};
+const d=()=>{done=false;$("#rbQ").textContent=`Scenario ${i+1}/${I.length}: ${I[i][0]}`;$("#rbF").textContent="";$("#rbSvg").innerHTML="";$$("[data-rt]").forEach(b=>b.classList.remove("on"))};
+$$("[data-rt]").forEach(b=>b.onclick=()=>{if(done)return;const t=b.dataset.rt;draw(t);b.classList.add("on");if(t===I[i][1]){done=true;$("#rbF").textContent="✔ Correct: the drawn end symbols match the scenario."}else $("#rbF").textContent="✖ Not quite. Check how many of each side can take part."});
+$("#rbN").onclick=()=>{i=(i+1)%I.length;d()};d()})();
+
+/* three vocabularies */
+(()=>{const R=[[1100,"Nari","IT","SE"],[1200,"Soso","IT","MIS"],[1300,"Join","EN","MM"],[1400,"Feras","CS","MM"],[1500,"Devdev","EN","CE"]],T={h:["Column heading","Attribute","Field","Column"],r:["One line (row 1400)","Entity occurrence","Record","Row"],t:["Whole table","Entity class","File","Table"]};let mode="q",part="h";
+const d=()=>{$("#tmT").innerHTML=`<tr>${["Id No.","Name","Faculty","Major"].map(h=>`<th class="${part==="h"?"hl":""}">${h}</th>`).join("")}</tr>`+R.map(r=>`<tr>${r.map(v=>`<td class="${part==="r"&&r[0]===1400?"hl":""}">${v}</td>`).join("")}</tr>`).join("");$("#tmT").className=part==="t"?"dup":"";
+ const n={q:0,c:1,f:2,r:3}[mode],t=T[part];$("#tmM").innerHTML=`<b>${t[0]}</b> → `+(n?t.slice(1,1+n).map((x,k)=>`<span class="${["kw","fn","str"][k]}">${x}</span>`).join(" · "):'<span class="kw">?</span> (press a notation button to reveal)');
+ $$("[data-tm]").forEach(b=>b.classList.toggle("on",b.dataset.tm===mode));$$("[data-tp]").forEach(b=>b.classList.toggle("on",b.dataset.tp===part))};
+$$("[data-tm]").forEach(b=>b.onclick=()=>{mode=b.dataset.tm;d()});$$("[data-tp]").forEach(b=>b.onclick=()=>{part=b.dataset.tp;d()});d()})();
+
+/* STUDENT table tester */
+const SC=["STU_NUM","STU_LNAME","STU_FNAME","STU_INIT","STU_DOB","STU_HRS","STU_CLASS","STU_GPA","STU_TRANSFER","DEPT_CODE","STU_PHONE","PROF_NUM"];
+const SR=[[321452,"Bowser","William","C","12-Feb-1972",42,"So",2.84,"No","BIOL",2134,205],[324257,"Smithson","Anne","K","15-Nov-1977",81,"Jr",3.27,"Yes","CIS",2256,222],[324258,"Brewer","Juliette","","23-Aug-1966",36,"So",2.26,"Yes","ACCT",2256,228],[324269,"Oblonski","Walter","H","16-Sep-1973",66,"Jr",3.09,"No","CIS",2114,222],[324273,"Smith","John","D","30-Dec-1955",102,"Sr",2.11,"Yes","ENGL",2231,199],[324274,"Katinga","Raphael","P","21-Oct-1976",114,"Sr",3.15,"No","ACCT",2267,228],[324291,"Robertson","Gerald","T","08-Apr-1970",120,"Sr",3.87,"No","EDU",2267,311],[324299,"Smith","John","B","30-Nov-1983",15,"Fr",2.92,"No","ACCT",2315,230]];
+(()=>{let sel=-1;const dupsOf=c=>{const m={};SR.forEach(r=>m[r[c]]=(m[r[c]]||0)+1);return Object.keys(m).filter(k=>m[k]>1)};
+const d=()=>{const dp=sel>=0?dupsOf(sel):[];$("#stT").innerHTML="<tr>"+SC.map((c,i)=>`<th class="pick ${i===sel?(dp.length||SR.some(r=>r[i]==="")?"no":"ok"):""}" data-c="${i}">${c}</th>`).join("")+"</tr>"+SR.map(r=>"<tr>"+r.map((v,i)=>`<td class="${i===sel&&dp.includes(String(v))?"badc":i===sel&&v===""?"badc":i===sel?"goodc":""}">${v===""?"<i class=cm>NULL</i>":v}</td>`).join("")+"</tr>").join("");
+ $$("#stT th").forEach(h=>h.onclick=()=>{sel=+h.dataset.c;d()});
+ if(sel<0)return;const nm=SC[sel],hasN=SR.some(r=>r[sel]==="");
+ $("#stM").innerHTML=dp.length?`✖ <b>${nm}</b> repeats (${dp.join(", ")}). It cannot identify a student.`:hasN?`✖ <b>${nm}</b> contains an empty (NULL) value, so it cannot be a key.`:sel===0?`✔ <b>${nm}</b> is unique for every row: the best primary key.`:`⚠ <b>${nm}</b> happens to be unique in these 8 rows, but nothing guarantees future students will not repeat it. Do not use it as a key.`};d()})();
+
+/* PRODUCT / VENDOR linking */
+(()=>{const V=[[230,"Shelly K. Smithson",608,"555-1234"],[231,"James Johnson",615,"123-4536"],[232,"Annelise Crystall",608,"224-2134"],[233,"Candice Wallace",904,"342-6567"],[234,"Arthur Jones",615,"123-3324"],[235,"Henry Ortozo",615,"899-3425"]],P=[["001278-AB","Claw hammer","$12.95",23,232],["123-21UUY","Houselite chain saw, 16-in. bar","$189.99",4,235],["QER-34256","Sledge hammer, 16-lb. head","$18.63",6,231],["SRE-657UG","Rat-tail file","$2.99",15,232],["ZZX/3245Q","Steel tape, 12-ft. length","$6.79",8,235]];let sel=null;
+const d=()=>{$("#kV").innerHTML="<tr><th>VEND_CODE 🔑</th><th>VEND_CONTACT</th><th>VEND_AREACODE</th><th>VEND_PHONE</th></tr>"+V.map(v=>`<tr data-v="${v[0]}" class="${v[0]===sel?"hl":""}" style="cursor:pointer">${v.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("");
+ $("#kP").innerHTML="<tr><th>PROD_CODE 🔑</th><th>PROD_DESCRIPT</th><th>PROD_PRICE</th><th>PROD_ON_HAND</th><th>VEND_CODE 🔗</th></tr>"+P.map(p=>`<tr class="${p[4]===sel?"hl":""}">${p.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("");
+ $("#kQ").innerHTML=sel?hl(`SELECT * FROM product WHERE VEND_CODE = ${sel};`)+`<span class="cm">   -- ${P.filter(p=>p[4]===sel).length} matching row(s)</span>`:'<span class="cm">-- tap a vendor row to follow its link</span>';
+ $$("#kV tr[data-v]").forEach(r=>r.onclick=()=>{sel=+r.dataset.v;d()})};d();
+ const box=(x,t,a)=>`<rect class="bx" x="${x}" y="20" width="190" height="${34+a.length*20}"/><rect x="${x}" y="20" width="190" height="26" fill="#4c1d95" stroke="#8b5cf6"/><text x="${x+95}" y="38" text-anchor="middle" style="font-weight:700">${t}</text>`+a.map((r,i)=>`<text x="${x+12}" y="${68+i*20}" ${r[1]?'style="font-weight:700"':""}>${r[0]}</text>`).join("");
+ $("#ksSvg").innerHTML=box(40,"VENDOR",[["🔑 VEND_CODE",1],["VEND_CONTACT"],["VEND_AREACODE"],["VEND_PHONE"]])+box(410,"PRODUCT",[["🔑 PROD_CODE",1],["PROD_DESCRIPT"],["PROD_PRICE"],["PROD_ON_HAND"],["🔗 VEND_CODE"]])+`<path class="ln" d="M230 68L410 148"/>`+`<path class="cfl" d="M238 56V80"/><text x="244" y="52" style="fill:#f9a8d4">1</text><path class="cfl" d="M384 136L410 148M384 136L400 160"/><text x="372" y="132" style="fill:#f9a8d4;font-size:16px">∞</text><text x="260" y="196" style="fill:#c4b5fd;font-size:11px">one vendor supplies many products</text>`})();
+
+/* functional dependence tester */
+(()=>{const P=[[0,1],[0,7],[1,0],[6,0],[10,0]];let k=0;$("#fdB").innerHTML=P.map((p,i)=>`<span class="node" tabindex="0" data-i="${i}">${SC[p[0]]} → ${SC[p[1]]}</span>`).join("");
+const d=i=>{k=i;const [a,b]=P[i],m={};SR.forEach(r=>{(m[r[a]]=m[r[a]]||new Set()).add(r[b])});const bad=Object.keys(m).filter(x=>m[x].size>1);
+ $$("#fdB .node").forEach((n,j)=>{n.classList.toggle("on",j===i)});
+ $("#fdT").innerHTML=`<tr><th>${SC[a]} (A)</th><th>${SC[b]} (B)</th></tr>`+Object.keys(m).map(x=>`<tr class="${bad.includes(x)?"bad":"good"}"><td>${x}</td><td>${[...m[x]].join(", ")}</td></tr>`).join("");
+ $("#fdM").innerHTML=bad.length?`✖ <b>${SC[a]}</b> does NOT determine <b>${SC[b]}</b>: the value ${bad[0]} points to more than one ${SC[b]}.`:`✔ <b>${SC[a]}</b> determines <b>${SC[b]}</b>: each A value points to exactly one B value (B is functionally dependent on A).`};
+$$("#fdB .node").forEach(n=>{n.onclick=()=>d(+n.dataset.i);n.onkeydown=e=>{if(e.key==="Enter")d(+n.dataset.i)}});d(0)})();
+/* key classifier */
+(()=>{const I=[["{ STU_NUM }",2,"Unique and minimal: a candidate key (and also a super key)."],["{ STU_NUM, STU_LNAME }",1,"Unique, but STU_LNAME is unnecessary. A super key, not minimal."],["{ STU_LNAME, STU_FNAME, STU_INIT, STU_PHONE }",2,"The lecture's second candidate key: unique and minimal as a group."],["{ STU_NUM, STU_LNAME, STU_INIT }",1,"The lecture's third super-key example: extras make it non-minimal."],["{ STU_LNAME }",0,"Two students are named Smith, so it is not unique."],["{ STU_CLASS, DEPT_CODE }",0,"Jr + CIS appears twice in the data: not unique."]];let i=0,done=false;
+const d=()=>{done=false;$("#kcQ").innerHTML=`Attribute set ${i+1}/${I.length}: <span class="mono kw">${I[i][0]}</span>`;$("#kcM").textContent="";};
+$$("[data-kc]").forEach(b=>b.onclick=()=>{if(done)return;if(+b.dataset.kc===I[i][1]){done=true;$("#kcM").textContent="✔ "+I[i][2]}else $("#kcM").textContent="✖ Think: is it unique? Can any attribute be removed and still be unique?"});
+$("#kcN").onclick=()=>{i=(i+1)%I.length;d()};d()})();
+
+/* integrity tester */
+(()=>{const C0=[[10010,"Ramas","Alfred",502],[10011,"Dunne","Leona",501],[10012,"Smith","Kathy",502],[10013,"Olowski","Paul",null],[10014,"Orlando","Myron",501],[10015,"O'Brian","Amy",503],[10016,"Brown","James",502],[10017,"Williams","George",503],[10018,"Farriss","Anne",501],[10019,"Smith","Olette",503]],A0=[[501,"Alby","$1,735,453.75"],[502,"Hahn","$4,967,003.28"],[503,"Okon","$3,093,980.41"]];let C,A,last=null;
+const log=(ok,m)=>{$("#itL").innerHTML=`<span class="${ok?"okk":"err"}">${ok?"✔ ACCEPTED":"✖ REJECTED"}</span> ${m}`};
+const d=()=>{$("#itC").innerHTML="<tr><th>CUS_CODE 🔑</th><th>CUS_LNAME</th><th>CUS_FNAME</th><th>AGENT_CODE 🔗</th></tr>"+C.map(r=>`<tr class="${r[0]===last?"good":""}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]===null?"<i class=cm>NULL</i>":r[3]}</td></tr>`).join("");
+ $("#itA").innerHTML="<tr><th>AGENT_CODE 🔑</th><th>AGENT_LNAME</th><th>AGENT_YTD_SLS</th></tr>"+A.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")};
+const ins=(code,agent)=>{if(code===null)return log(0,"Entity integrity: a primary key cannot be NULL.");if(C.some(r=>r[0]===code))return log(0,`Entity integrity: CUS_CODE ${code} already exists (keys must be unique).`);if(agent!==null&&!A.some(r=>r[0]===agent))return log(0,`Referential integrity: there is no AGENT_CODE ${agent} to point to.`);C.push([code,"Haddad","Sara",agent]);last=code;d();log(1,agent===null?`Customer ${code} added with a NULL foreign key: allowed.`:`Customer ${code} added; AGENT_CODE ${agent} exists.`)};
+const O=[["INSERT customer 10010 again",()=>ins(10010,502)],["INSERT customer with CUS_CODE NULL",()=>ins(null,502)],["INSERT customer 10020, AGENT_CODE 999",()=>ins(10020,999)],["INSERT customer 10020, AGENT_CODE NULL",()=>ins(10020,null)],["INSERT customer 10021, AGENT_CODE 502",()=>ins(10021,502)],["DELETE agent 501",()=>{const u=C.filter(r=>r[3]===501).map(r=>r[0]);u.length?log(0,`Referential integrity: customers ${u.join(", ")} still reference agent 501.`):(A=A.filter(r=>r[0]!==501),d(),log(1,"Agent 501 deleted: no customer pointed to it."))}],["DELETE customer 10013",()=>{if(!C.some(r=>r[0]===10013))return log(0,"Customer 10013 no longer exists.");C=C.filter(r=>r[0]!==10013);last=null;d();log(1,"Customer 10013 deleted. Deleting the 'many' side is always safe.")}],["↺ Reset tables",()=>{C=C0.map(r=>r.slice());A=A0.map(r=>r.slice());last=null;d();$("#itL").textContent="Tables reset."}]];
+$("#itB").innerHTML=O.map((o,i)=>`<button class="b" data-o="${i}">${o[0]}</button>`).join("");$$("#itB .b").forEach(b=>b.onclick=()=>O[+b.dataset.o][1]());O[7][1]();$("#itL").textContent="Choose an operation above."})();
+/* slide 22 schema */
+(()=>{const CU=["🔑 CUS_CODE","CUS_LNAME","CUS_FNAME","CUS_INITIAL","CUS_AREACODE","CUS_PHONE","CUS_RENEW_DATE","🔗 AGENT_CODE"],AG=["🔑 AGENT_CODE","AGENT_LNAME","AGENT_FNAME","AGENT_INITIAL","AGENT_AREACODE","AGENT_PHONE","AGENT_ADDRESS","AGENT_CITY","AGENT_STATE","AGENT_ZIP","AGENT_DATE_HIRED","AGENT_YTD_PAY","AGENT_YTD_FIT","AGENT_YTD_FICA","AGENT_YTD_SLS","AGENT_DEP"];
+const box=(x,t,a)=>`<rect class="bx" x="${x}" y="14" width="190" height="${34+a.length*19}"/><rect x="${x}" y="14" width="190" height="26" fill="#4c1d95" stroke="#8b5cf6"/><text x="${x+95}" y="32" text-anchor="middle" style="font-weight:700">${t}</text>`+a.map((r,i)=>`<text x="${x+12}" y="${62+i*19}" style="font-size:11px;${i===0?"font-weight:700":""}">${r}</text>`).join("");
+$("#isSvg").innerHTML=box(40,"CUSTOMER",CU)+box(430,"AGENT",AG)+`<path class="ln" d="M230 195L430 62"/><path class="cfl" d="M240 183L230 195M240 183L226 172" /><text x="204" y="232" style="fill:#f9a8d4;font-size:16px">∞</text><path class="cfl" d="M414 50V74"/><text x="396" y="50" style="fill:#f9a8d4">1</text>`})();
+
+/* data dictionary */
+(()=>{const DD={CUSTOMER:[["CUS_CODE","Customer acct. code","CHAR(5)","99999","10000-99999","Y","PK",""],["CUS_LNAME","Customer last name","VARCHAR(20)","Xxxxxxxx","","Y","",""],["CUS_FNAME","Customer first name","VARCHAR(20)","Xxxxxxxx","","Y","",""],["CUS_INITIAL","Customer initial","CHAR(1)","X","","","",""],["CUS_RENEW_DATE","Customer insurance renewal date","DATE","dd-mmm-yyyy","","","",""],["AGENT_CODE","Agent code","CHAR(3)","999","100-999","","FK","AGENT"]],AGENT:[["AGENT_CODE","Agent code","CHAR(3)","999","","Y","PK",""],["AGENT_AREACODE","Agent area code","CHAR(3)","999","","Y","",""],["AGENT_PHONE","Agent telephone number","CHAR(8)","999-9999","","Y","",""],["AGENT_LNAME","Agent last name","VARCHAR(20)","Xxxxxxxx","","Y","",""],["AGENT_YTD_SALES","Agent year-to-date sales","NUMBER(9,2)","9,999,999.99","0.00-9,999,999.99","Y","",""]]};let t="CUSTOMER",cs=true;
+const d=()=>{$("#ddT").innerHTML="<tr><th>TABLE</th><th>ATTRIBUTE</th><th>CONTENTS</th><th>TYPE</th><th>FORMAT</th><th>RANGE</th><th>REQUIRED</th><th>PK/FK</th><th>FK REF.</th></tr>"+Object.keys(DD).map(k=>DD[k].map((r,i)=>`<tr class="${k===t?"hl":""}"><td>${i?"":"<b>"+k+"</b>"}</td>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")).join("");
+ const R=DD[t],pk=R.filter(r=>r[6]==="PK").map(r=>r[0]),fk=R.filter(r=>r[6]==="FK");
+ let s=`CREATE TABLE ${t.toLowerCase()} (\n`+R.map(r=>`  ${r[0]} ${r[2]}${cs&&r[5]==="Y"?" NOT NULL":""}`).join(",\n")+(cs?`,\n  PRIMARY KEY (${pk.join(", ")})`+fk.map(r=>`,\n  FOREIGN KEY (${r[0]}) REFERENCES ${r[7].toLowerCase()}(${r[0]})`).join(""):"")+"\n);";
+ $("#ddS").innerHTML=hl(s);$("#ddM").textContent=cs?"Type → data type, Required = Y → NOT NULL, PK → PRIMARY KEY, FK + referenced table → FOREIGN KEY ... REFERENCES.":"Without constraints the table stores data but enforces nothing: no required fields, no key, no link.";
+ $$("[data-dd]").forEach(b=>b.classList.toggle("on",b.dataset.dd===t));$("#ddC").textContent="Constraints: "+(cs?"ON":"OFF");$("#ddC").classList.toggle("on",cs)};
+$$("[data-dd]").forEach(b=>b.onclick=()=>{t=b.dataset.dd;d()});$("#ddC").onclick=()=>{cs=!cs;d()};d()})();
+
+/* which term */
+(()=>{const T=["Candidate key","Secondary key","Referential integrity","Entity integrity","Entity occurrence","Data dictionary"],I=[["A minimal super key.",0],["A key used only for data retrieval.",1],["A foreign key must be null or match a primary key.",2],["Every entity (row) must have a unique key.",3],["What conceptual modeling calls one row of data.",4],["Metadata giving a detailed accounting of all tables.",5]];let i=0,done=false;
+const d=()=>{done=false;$("#lkQ").textContent=`Description ${i+1}/${I.length}: ${I[i][0]}`;$("#lkO").innerHTML=T.map((t,k)=>`<button class="b" data-k="${k}">${t}</button>`).join("");$("#lkF").textContent="";$$("#lkO .b").forEach(b=>b.onclick=()=>{if(done)return;if(+b.dataset.k===I[i][1]){done=true;b.classList.add("on");$("#lkF").textContent="✔ Correct."}else $("#lkF").textContent="✖ Not "+T[+b.dataset.k]+". Compare the contrast table above."})};
+$("#lkN").onclick=()=>{i=(i+1)%I.length;d()};d()})();
+/* slide map */
+(()=>{const M=[["intro","Database Design (title)"],["intro","Introduction"],["ermodel","E-R model uses"],["ermodel","E-R components"],["ermodel","STUDENT attributes"],["entities","Entities"],["attributes","Attributes"],["relationships","Relationships"],["entities","Entities & attributes"],["terminology","Common data elements ?"],["terminology","+ Conceptual names"],["terminology","+ File names"],["terminology","+ Table names"],["student","Student table"],["keys","Keys"],["keys","Simple relational DB"],["keys","Relational schema"],["fdkeys","Keys & determination"],["fdkeys","Relational DB keys"],["integrity","Constraints"],["integrity","Integrity rules"],["integrity","A relational schema"],["dictionary","Dictionary & catalog"],["dictionary","Sample dictionary"],["summary","The End"]];
+$("#smap").innerHTML=M.map((m,i)=>`<div class="chip" tabindex="0" data-go="${m[0]}"><b>Slide ${i+1}</b><br><span style="color:var(--p3);font-size:13px">${m[1]}</span></div>`).join("");
+$$("#smap .chip").forEach(c=>{const g=()=>$("#"+c.dataset.go).scrollIntoView({behavior:"smooth"});c.onclick=g;c.onkeydown=e=>{if(e.key==="Enter")g()}})})();
+/* stats */
+$("#main").insertAdjacentHTML("afterbegin",`<div class="intro"><div class="stat"><b>${S.length}</b><span>study modules</span></div><div class="stat"><b>${K.length}</b><span>flip-card key terms</span></div><div class="stat"><b>${Q.length}</b><span>practice questions</span></div><div class="stat"><b>25</b><span>slides covered, in order</span></div></div>`);
+
+/* ---------- HERO TERMINAL ---------- */
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(()=>{const C=["-- step 1: the AGENT entity\nCREATE TABLE agent (\n  AGENT_CODE  CHAR(3) PRIMARY KEY,\n  AGENT_LNAME VARCHAR(20) NOT NULL\n);","-- step 2: CUSTOMER links to AGENT\nCREATE TABLE customer (\n  CUS_CODE   CHAR(5) PRIMARY KEY,\n  AGENT_CODE CHAR(3),\n  FOREIGN KEY (AGENT_CODE)\n    REFERENCES agent(AGENT_CODE)\n);","ALTER TABLE customer\n  ADD COLUMN CUS_RENEW_DATE DATE;\n-- structure changes without\n-- touching existing rows","-- good design: JOIN, don't repeat\nSELECT c.CUS_CODE, a.AGENT_LNAME\nFROM customer c JOIN agent a\n  ON c.AGENT_CODE = a.AGENT_CODE\nWHERE a.AGENT_CODE = '502';","-- 3NF idea: agent phone lives in AGENT only\nALTER TABLE customer\n  DROP COLUMN AGENT_PHONE;","INSERT INTO customer (CUS_CODE, AGENT_CODE)\nVALUES ('10020', '999');\n-- ERROR: no agent 999 (referential integrity)"],el=$("#typed");
+if(reduced){el.innerHTML=hl(C[1]);return}
+let ci=0,pos=0;const cur='<span class="cur"></span>';
+const tick=()=>{const c=C[ci];if(pos<=c.length){el.innerHTML=hl(c.slice(0,pos))+cur;pos++;setTimeout(tick,pos%7===0?55:24)}else{setTimeout(()=>{ci=(ci+1)%C.length;pos=0;tick()},1900)}};tick()})();
+
+/* ---------- BACKGROUND CANVAS ---------- */
+(()=>{const cv=$("#bg"),cx=cv.getContext("2d");let W,H,dpr,mx=-999,my=-999,mouse=false,T=0;const G=40;
+const WORDS=["PRIMARY KEY","FOREIGN KEY","ENTITY","ATTRIBUTE","1NF","2NF","3NF","NOT NULL","UNIQUE","JOIN","CREATE TABLE","ERD","SELECT","WHERE","REFERENCES","CHECK","INDEX","SCHEMA"],LAB=[["STUDENT","AGENT","PRODUCT","CUSTOMER","VENDOR","EMPLOYEE"],["ReportsTo","supplies","advises","places"],["STU_NUM","CUS_CODE","PROD_PRICE","AGENT_CODE","VEND_CODE","DeptID"]];
+let syms=[],words=[],cyls=[];
+const mk=()=>{const n=W<700?13:26;syms=[];for(let i=0;i<n;i++){const t=i%3,l=LAB[t];syms.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,t,l:l[(Math.random()*l.length)|0],g:0,mode:0,tm:300+Math.random()*500,tx:0,ty:0,pk:t===2&&Math.random()<.4})}
+ words=[];for(let i=0;i<(W<700?9:18);i++)words.push({x:Math.random()*W,y:Math.random()*H,v:.25+Math.random()*.45,w:WORDS[(Math.random()*WORDS.length)|0],s:11+Math.random()*4});
+ cyls=[];for(let i=0;i<(W<700?3:6);i++)cyls.push({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.25,s:.6+Math.random()*.7})};
+const size=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);mk()};
+addEventListener("resize",size);addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;mouse=true},{passive:true});addEventListener("pointerleave",()=>mouse=false);document.addEventListener("mouseleave",()=>mouse=false);
+const sz=s=>s.t===0?[34,16]:s.t===1?[40,20]:[36,15];
+const shape=(s,a,col)=>{const [w,h]=sz(s);cx.beginPath();if(s.t===0)cx.rect(s.x-w,s.y-h,w*2,h*2);else if(s.t===1){cx.moveTo(s.x,s.y-h);cx.lineTo(s.x+w,s.y);cx.lineTo(s.x,s.y+h);cx.lineTo(s.x-w,s.y);cx.closePath()}else cx.ellipse(s.x,s.y,w,h,0,0,7);
+ cx.globalAlpha=a;cx.strokeStyle=col;cx.lineWidth=1.3;if(s.g>.15){cx.shadowColor=s.t===1?"#f472b6":"#22d3ee";cx.shadowBlur=14*s.g}cx.stroke();cx.shadowBlur=0;
+ cx.globalAlpha=a*.9;cx.fillStyle="#d8c7ff";cx.font="10px Consolas,monospace";cx.textAlign="center";cx.fillText(s.l,s.x,s.y+3);if(s.pk){cx.beginPath();cx.moveTo(s.x-s.l.length*3,s.y+6);cx.lineTo(s.x+s.l.length*3,s.y+6);cx.strokeStyle="#d8c7ff";cx.stroke()}};
+const cyl=(c)=>{const x=c.x,y=c.y,w=34*c.s,h=62*c.s,e=9*c.s;const g=cx.createRadialGradient(x,y,2,x,y,90*c.s);g.addColorStop(0,"rgba(139,92,246,.20)");g.addColorStop(1,"rgba(139,92,246,0)");cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(x-100,y-100,200,200);
+ cx.globalAlpha=.3;cx.strokeStyle="#a78bfa";cx.lineWidth=1.2;cx.fillStyle="rgba(124,58,237,.08)";cx.beginPath();cx.ellipse(x,y-h/2,w,e,0,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x-w,y-h/2);cx.lineTo(x-w,y+h/2);cx.ellipse(x,y+h/2,w,e,0,Math.PI,0,true);cx.lineTo(x+w,y-h/2);cx.stroke();cx.beginPath();cx.ellipse(x,y,w,e,0,0,Math.PI);cx.stroke()};
+const draw=()=>{T++;cx.clearRect(0,0,W,H);
+ cyls.forEach(c=>{if(!reduced){c.y-=c.v;if(c.y<-90){c.y=H+90;c.x=Math.random()*W}}cyl(c)});
+ syms.forEach(s=>{const dx=mx-s.x,dy=my-s.y,d=Math.hypot(dx,dy);
+  if(mouse&&d<240&&!reduced){s.g+=(1-s.g)*.12;if(d>80){s.x+=dx/d*(1-d/240)*1.6;s.y+=dy/d*(1-d/240)*1.6}s.mode=0;s.tm=200}
+  else{s.g*=.93;if(!reduced){if(s.mode===0){s.x+=s.vx;s.y+=s.vy;s.tm--;if(s.tm<=0){s.mode=1;s.tm=110;s.tx=Math.round(s.x/G)*G;s.ty=Math.round(s.y/G)*G}}else{s.x+=(s.tx-s.x)*.07;s.y+=(s.ty-s.y)*.07;s.tm--;if(s.tm<=0){s.mode=0;s.tm=350+Math.random()*450}}}}
+  if(s.x<-60)s.x=W+60;if(s.x>W+60)s.x=-60;if(s.y<-40)s.y=H+40;if(s.y>H+40)s.y=-40});
+ cx.setLineDash([5,5]);cx.lineDashOffset=-T*.3;
+ for(let i=0;i<syms.length;i++){const a=syms[i];let best=-1,bd=230;for(let j=0;j<syms.length;j++){if(j===i)continue;const b=syms[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;best=j}}
+  if(best<0)continue;const b=syms[best],d=bd,ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,al=.22*(1-d/230)+.05+.3*Math.max(a.g,b.g);cx.globalAlpha=al;cx.strokeStyle="#8b5cf6";cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();
+  cx.setLineDash([]);const ex=b.x-ux*34,ey=b.y-uy*34,px=-uy,py=ux;cx.strokeStyle="#f472b6";cx.beginPath();cx.moveTo(ex-ux*12,ey-uy*12);cx.lineTo(ex+px*7,ey+py*7);cx.moveTo(ex-ux*12,ey-uy*12);cx.lineTo(ex,ey);cx.moveTo(ex-ux*12,ey-uy*12);cx.lineTo(ex-px*7,ey-py*7);cx.stroke();
+  const sx=a.x+ux*34,sy=a.y+uy*34;cx.beginPath();cx.moveTo(sx+px*6,sy+py*6);cx.lineTo(sx-px*6,sy-py*6);cx.stroke();cx.setLineDash([5,5])}
+ cx.setLineDash([]);
+ syms.forEach(s=>shape(s,.4+.5*s.g,s.g>.2?"#67e8f9":"#8b5cf6"));
+ if(mouse){const near=syms.map(s=>[s,Math.hypot(mx-s.x,my-s.y)]).filter(x=>x[1]<280).sort((a,b)=>a[1]-b[1]).slice(0,3);near.forEach(([s,d])=>{cx.globalAlpha=.6*(1-d/280);cx.strokeStyle="#22d3ee";cx.lineWidth=1.2;cx.shadowColor="#22d3ee";cx.shadowBlur=8;cx.beginPath();cx.moveTo(mx,my);cx.lineTo(s.x,s.y);cx.stroke();cx.shadowBlur=0});if(near.length){cx.globalAlpha=.8;cx.fillStyle="#22d3ee";cx.beginPath();cx.arc(mx,my,3,0,7);cx.fill()}}
+ cx.globalAlpha=.2;cx.fillStyle="#c4b5fd";cx.textAlign="left";words.forEach(w=>{if(!reduced){w.y+=w.v;if(w.y>H+20){w.y=-20;w.x=Math.random()*W}}cx.font=w.s+"px Consolas,monospace";cx.fillText(w.w,w.x,w.y)});
+ cx.globalAlpha=1;if(!reduced)requestAnimationFrame(draw)};
+size();draw();if(reduced)addEventListener("resize",()=>draw());})();
+
+</script>
+</body>
+</html>
