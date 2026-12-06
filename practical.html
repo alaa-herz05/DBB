@@ -3901,7 +3901,16 @@ quiz(4);
     document.body.classList.toggle("empty",!AV[n]);
     document.body.dataset.lab=n;
     $("#en").textContent=n;scrollTo(0,0);
+    try{history.replaceState(null,"","#lab"+n)}catch(e){}
   });
+  const fromHash=()=>{
+    const m=/^#lab(\d+)$/.exec(location.hash);
+    if(!m)return;
+    const b=nav.querySelector('.lp[data-n="'+m[1]+'"]');
+    if(b&&!b.classList.contains("on"))b.click();
+  };
+  fromHash();
+  addEventListener("hashchange",fromHash);
 })();
 (function(){
   const _d=drawOut;
