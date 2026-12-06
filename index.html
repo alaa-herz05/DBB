@@ -74,12 +74,54 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
 .panel{border:1.5px solid transparent;border-radius:26px;background:linear-gradient(180deg,rgba(24,10,46,.95),rgba(10,4,20,.97)) padding-box,conic-gradient(from var(--ang),#8b5cf6,#f472b6,#22d3ee,#8b5cf6) border-box;animation:rb 7s linear infinite}
 @keyframes rb{to{--ang:360deg}}
 .panel:hover{border-color:transparent}
+
+/* ===== Practical showcase (theme taken from practical.html) ===== */
+.pr{--pp:#a855f7;--pp2:#7c3aed;--pp3:#d8b4fe;--pk:#e879f9;--ok:#34d399;position:relative;border:1px solid #2e1c52;border-radius:22px;background:linear-gradient(160deg,rgba(24,12,46,.9),rgba(8,4,16,.95));overflow:hidden;box-shadow:0 24px 70px #00000066,0 0 60px #7c3aed1f;transition:border-color .3s,box-shadow .3s}
+.pr::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--pp2),var(--pk),var(--cy))}
+.pr::after{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-160px;border-radius:50%;background:#6d28d9;filter:blur(120px);opacity:.28;pointer-events:none}
+.pr:hover{border-color:#6b34c4;box-shadow:0 30px 80px #7c3aed33,0 0 50px #a855f733}
+.pr .bar{display:flex;align-items:center;gap:8px;padding:11px 18px;background:#0a0514;border-bottom:1px solid #2e1c52;font-size:12px;color:var(--mut);position:relative;z-index:1}
+.pr .bar i{width:10px;height:10px;border-radius:50%}.pr .bar i:nth-child(1){background:#f87171}.pr .bar i:nth-child(2){background:#fbbf24}.pr .bar i:nth-child(3){background:var(--ok)}
+.pr .bar span{margin-left:8px;flex:1}
+.pr .tag{font-size:11px;color:var(--pp3);background:#2a1052;border-radius:10px;padding:2px 10px}
+.pr-main{display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;padding:30px 30px 22px;position:relative;z-index:1}
+.pr .eyebrow2{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--cy);border:1px solid #164e63;background:#083344aa;padding:3px 12px;border-radius:20px}
+.pr h3{font-size:clamp(34px,4.4vw,54px);line-height:1.1;margin:14px 0 6px;font-weight:800;background:linear-gradient(90deg,#fff,var(--pp3) 45%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pr .lt{color:var(--pp3);font-size:15px;margin-bottom:10px}
+.pr .ds{color:var(--mut);font-size:14px;max-width:440px}
+.pr .pterm{margin-top:18px;background:#0a0615ee;border:1px solid #2e1c52;border-radius:12px;box-shadow:0 0 36px #7c3aed2e;overflow:hidden}
+.pr .pterm .tb2{display:flex;gap:6px;padding:7px 12px;background:#10091f;border-bottom:1px solid #2e1c52}
+.pr .pterm .tb2 i{width:9px;height:9px;border-radius:50%}.pr .pterm .tb2 i:nth-child(1){background:#f87171}.pr .pterm .tb2 i:nth-child(2){background:#fbbf24}.pr .pterm .tb2 i:nth-child(3){background:var(--ok)}
+.pr .pterm pre{padding:12px 16px;font-size:13px;min-height:84px;white-space:pre-wrap}
+.pr .kw{color:var(--pk);font-weight:700}.pr .fn{color:var(--pp3)}.pr .st{color:#86efac}.pr .nm{color:#fbbf24}.pr .cm{color:var(--mut)}
+.pr .pbtn{display:inline-block;margin-top:20px;padding:11px 24px;border-radius:8px;font-weight:700;font-size:14px;background:linear-gradient(90deg,var(--pp2),var(--pp));box-shadow:0 0 24px #a855f755;transition:.25s}
+.pr .pbtn:hover{transform:translateY(-3px);box-shadow:0 8px 30px #a855f7aa;filter:brightness(1.15)}
+.pr .glab{font-size:11px;letter-spacing:2px;color:var(--mut);margin:0 0 8px}
+.pr .glab:not(:first-child){margin-top:16px}
+.labs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lc{display:grid;grid-template-columns:38px 1fr;gap:11px;align-items:center;padding:10px 12px;background:#150b28;border:1px solid #2e1c52;border-radius:12px;transition:.25s}
+.lc:hover{border-color:var(--pp);transform:translateY(-3px);box-shadow:0 6px 20px #7c3aed44;background:#2a1052}
+.lc i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--pp2),#be185d);font-weight:800;font-size:12px}
+.lc.th i{background:linear-gradient(135deg,#0e7490,var(--pp2))}
+.lc b{display:block;font-size:13px;line-height:1.3}.lc small{display:block;color:var(--mut);font-size:11px;line-height:1.35;margin-top:1px}
+.pr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 30px 26px;position:relative;z-index:1}
+.pst{background:rgba(20,12,38,.8);border:1px solid #2e1c52;border-radius:14px;padding:12px 16px}
+.pst b{display:block;font-size:24px;color:var(--pp3);font-family:Consolas,monospace;line-height:1.3}.pst span{font-size:12px;color:var(--mut)}
+.pr-foot{display:flex;justify-content:space-between;align-items:center;padding:13px 30px;border-top:1px solid #2e1c52;font-weight:700;font-size:13px;color:var(--pp3);transition:.2s;position:relative;z-index:1}
+.pr:hover .pr-foot{background:linear-gradient(90deg,var(--pp2),#be185d);color:#fff}
+.sec.first{padding-top:20px}
+.divider{display:flex;align-items:center;gap:14px;margin:56px 0 0;color:var(--mut);font-size:12px;letter-spacing:3px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.cstats{display:flex;gap:10px;flex-wrap:wrap;margin:-14px 0 28px}
+.cstats span{font-size:12px;color:var(--a3);border:1px solid var(--line);background:#12051f;border-radius:20px;padding:3px 14px}
+.cstats b{color:var(--cy)}
+@media(max-width:900px){.pr-main{grid-template-columns:1fr;padding:22px 18px 16px}.pr-stats{grid-template-columns:repeat(2,1fr);padding:0 18px 20px}.labs{grid-template-columns:1fr}.pr-foot{padding:13px 18px}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.scene{height:380px;transform:scale(.8)}.dual{grid-template-columns:1fr}.join{height:60px}.join::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<nav><b class="mono">&gt;_ <span>database</span>_basic</b><a href="#top">Home</a><a href="#chapters">Chapters</a></nav>
+<nav><b class="mono">&gt;_ <span>database</span>_basic</b><a href="#top">Home</a><a href="#practical">Practical</a><a href="#chapters">Chapters</a></nav>
 <div class="wrap" id="top">
 <header class="hero">
   <div>
@@ -87,7 +129,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
     <h1>Database<br>Basic</h1>
     <p class="sub">From files and DBMS fundamentals to E-R design. Two chapters, six parts, one connected path to master relational databases.</p>
     <div class="term"><div class="top"><i></i><i></i><i></i></div><pre class="mono" id="t"></pre></div>
-    <div class="btns"><a class="btn pri" href="ch1-1.html">Start Learning →</a><a class="btn" href="#chapters">Browse Chapters</a></div>
+    <div class="btns"><a class="btn pri" href="ch1-1.html">Start Learning →</a><a class="btn" href="#practical">Practical Labs</a><a class="btn" href="#chapters">Browse Chapters</a></div>
   </div>
   <div class="scene">
     <div class="floor"></div>
@@ -101,14 +143,46 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
     </div>
   </div>
 </header>
+<section class="sec first" id="practical">
+  <div class="lab mono">SELECT * FROM practical;</div>
+  <h2>Practical <em>Labs</em></h2>
+  <div class="pr">
+    <div class="bar mono"><i></i><i></i><i></i><span>practical.sql</span><em class="tag" style="font-style:normal">10 LABS</em></div>
+    <div class="pr-main">
+      <div>
+        <span class="eyebrow2 mono">PRACTICAL · ORACLE SQL</span>
+        <h3>Practical</h3>
+        <p class="lt">Fundamentals of Databases · 503341</p>
+        <p class="ds">Ten hands-on labs that take you from database concepts to writing real Oracle SQL: lessons, exercises, quizzes, cheat sheets and a built-in SQL compiler to run your own queries.</p>
+        <div class="pterm"><div class="tb2"><i></i><i></i><i></i></div><pre class="mono" id="pt"></pre></div>
+        <a class="pbtn" href="practical.html">Open Practical →</a>
+      </div>
+      <div>
+        <div class="glab mono">-- LABS 1–4 · CONCEPTS &amp; TOOLS</div>
+        <div class="labs" id="labsA"></div>
+        <div class="glab mono">-- LABS 5–10 · ORACLE SQL</div>
+        <div class="labs" id="labsB"></div>
+      </div>
+    </div>
+    <div class="pr-stats">
+      <div class="pst"><b>10</b><span>practical labs</span></div>
+      <div class="pst"><b>4</b><span>concept &amp; tools labs</span></div>
+      <div class="pst"><b>6</b><span>Oracle SQL labs</span></div>
+      <div class="pst"><b>SQL</b><span>live Oracle-style compiler</span></div>
+    </div>
+    <a class="pr-foot mono" href="practical.html"><span>START PRACTICAL</span><span>→</span></a>
+  </div>
+</section>
+<div class="divider mono">THEORY</div>
 <section class="sec" id="chapters">
   <div class="lab mono">SELECT * FROM chapters;</div>
   <h2>Course <em>Chapters</em></h2>
+  <div class="cstats mono"><span><b>2</b> chapters</span><span><b>6</b> parts</span><span><b>64</b> topics</span></div>
   <div class="dual" id="dual"></div>
   <div class="fk mono"><b>FOREIGN KEY</b> (chapter 2) REFERENCES (chapter 1): the relational model and relationships from Chapter 1 are exactly what Chapter 2 teaches you to design.</div>
 </section>
 </div>
-<footer class="mono">Database Basic · 2 chapters · 6 parts · 64 topics · <span style="color:var(--t)">COMMIT;</span></footer>
+<footer class="mono">Database Basic · 10 practical labs · 2 chapters · 6 parts · 64 topics · <span style="color:var(--t)">COMMIT;</span></footer>
 <script>
 const C=[
 {n:1,t:"Fundamentals of Database",d:"What a database is, how it evolved from file systems through the classic models, and how a complete database system is built.",p:[
@@ -138,6 +212,15 @@ const t=document.getElementById("t"),txt=raw.replace(/<[^>]+>/g,"");
 let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){const ch=raw[j];o+=ch;if(ch=="<")inT=true;else if(ch==">")inT=false;else if(!inT)n++}
  const open=(o.match(/<span/g)||[]).length-(o.match(/<\/span>/g)||[]).length;t.innerHTML=o+"</span>".repeat(Math.max(0,open))+"<span class='cur'></span>";
  if(i<txt.length){i++;setTimeout(s,38)}})();
+
+const LB=[["Database Fundamentals","Data, information, database"],["Data, Metadata & DBMS","Metadata and the DBMS role"],["Using the SQL Editors","iSQL*Plus and online editors"],["Creating Your Own Tables","Data types and primary key"],["Creating Tables & Inserting","CREATE TABLE, INSERT, COMMIT"],["Querying Data with SELECT","WHERE, AND, OR"],["Expressions & Pattern Search","Aliases, BETWEEN, IN, LIKE"],["INSERT, UPDATE, DELETE, ALTER","Change data and structure"],["Keys, Sorting & Aggregates","ORDER BY, COUNT, SUM, AVG"],["GROUP BY, HAVING & Joins","Groups and two-table queries"]];
+LB.forEach((l,i)=>{document.getElementById(i<4?"labsA":"labsB").insertAdjacentHTML("beforeend",`<a class="lc${i<4?" th":""}" href="practical.html"><i class="mono">${z(i+1)}</i><div><b>${l[0]}</b><small>${l[1]}</small></div></a>`)});
+(function(){
+ const el=document.getElementById("pt"),raw="<span class='kw'>CREATE TABLE</span> <span class='fn'>student</span> (\n  id <span class='kw'>NUMBER</span> <span class='kw'>PRIMARY KEY</span>,\n  name <span class='kw'>VARCHAR2</span>(<span class='nm'>30</span>)\n);\n<span class='cm'>-- Table created.</span>",txt=raw.replace(/<[^>]+>/g,"");
+ let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){const ch=raw[j];o+=ch;if(ch=="<")inT=true;else if(ch==">")inT=false;else if(!inT)n++}
+  const open=(o.match(/<span/g)||[]).length-(o.match(/<\/span>/g)||[]).length;el.innerHTML=o+"</span>".repeat(Math.max(0,open))+"<span class='cur'></span>";
+  if(i<txt.length){i++;setTimeout(s,34)}})();
+})();
 </script>
 </body>
 </html>
