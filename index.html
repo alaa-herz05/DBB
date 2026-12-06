@@ -115,6 +115,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
 .cstats{display:flex;gap:10px;flex-wrap:wrap;margin:-14px 0 28px}
 .cstats span{font-size:12px;color:var(--a3);border:1px solid var(--line);background:#12051f;border-radius:20px;padding:3px 14px}
 .cstats b{color:var(--cy)}
+.panel.wide{grid-column:1/-1}
+.panel.wide .parts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vjoin{grid-column:1/-1;height:58px;position:relative;display:flex;align-items:center;justify-content:center}
+.vjoin::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:linear-gradient(var(--a),var(--t));box-shadow:0 0 14px var(--a)}
+.vjoin span{position:relative;font-size:11px;font-weight:700;color:var(--am);background:#12051f;border:1px solid #78531a;border-radius:6px;padding:4px 8px}
+@media(max-width:900px){.panel.wide .parts{grid-template-columns:1fr}}
 @media(max-width:900px){.pr-main{grid-template-columns:1fr;padding:22px 18px 16px}.pr-stats{grid-template-columns:repeat(2,1fr);padding:0 18px 20px}.labs{grid-template-columns:1fr}.pr-foot{padding:13px 18px}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.scene{height:380px;transform:scale(.8)}.dual{grid-template-columns:1fr}.join{height:60px}.join::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -127,7 +133,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
   <div>
     <span class="eyebrow mono">SQL · RELATIONAL · STUDY GUIDE</span>
     <h1>Database<br>Basic</h1>
-    <p class="sub">From files and DBMS fundamentals to E-R design. Two chapters, six parts, one connected path to master relational databases.</p>
+    <p class="sub">From files and DBMS fundamentals to E-R design. Three chapters, eight parts, one connected path to master relational databases.</p>
     <div class="term"><div class="top"><i></i><i></i><i></i></div><pre class="mono" id="t"></pre></div>
     <div class="btns"><a class="btn pri" href="ch1-1.html">Start Learning →</a><a class="btn" href="#practical">Practical Labs</a><a class="btn" href="#chapters">Browse Chapters</a></div>
   </div>
@@ -155,7 +161,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
         <p class="lt">Fundamentals of Databases · 503341</p>
         <p class="ds">Ten hands-on labs that take you from database concepts to writing real Oracle SQL: lessons, exercises, quizzes, cheat sheets and a built-in SQL compiler to run your own queries.</p>
         <div class="pterm"><div class="tb2"><i></i><i></i><i></i></div><pre class="mono" id="pt"></pre></div>
-        <a class="pbtn" href="practical.html">Open Practical →</a>
+        <a class="pbtn" href="practical.html?v=2">Open Practical →</a>
       </div>
       <div>
         <div class="glab mono">-- LABS 1–4 · CONCEPTS &amp; TOOLS</div>
@@ -170,19 +176,19 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
       <div class="pst"><b>6</b><span>Oracle SQL labs</span></div>
       <div class="pst"><b>SQL</b><span>live Oracle-style compiler</span></div>
     </div>
-    <a class="pr-foot mono" href="practical.html"><span>START PRACTICAL</span><span>→</span></a>
+    <a class="pr-foot mono" href="practical.html?v=2"><span>START PRACTICAL</span><span>→</span></a>
   </div>
 </section>
 <div class="divider mono">THEORY</div>
 <section class="sec" id="chapters">
   <div class="lab mono">SELECT * FROM chapters;</div>
   <h2>Course <em>Chapters</em></h2>
-  <div class="cstats mono"><span><b>2</b> chapters</span><span><b>6</b> parts</span><span><b>64</b> topics</span></div>
+  <div class="cstats mono"><span><b>3</b> chapters</span><span><b>8</b> parts</span><span><b>87</b> topics</span></div>
   <div class="dual" id="dual"></div>
-  <div class="fk mono"><b>FOREIGN KEY</b> (chapter 2) REFERENCES (chapter 1): the relational model and relationships from Chapter 1 are exactly what Chapter 2 teaches you to design.</div>
+  <div class="fk mono"><b>FOREIGN KEY</b> (chapter 2) REFERENCES (chapter 1): the relational model and relationships from Chapter 1 are exactly what Chapter 2 teaches you to design.<br><b>FOREIGN KEY</b> (chapter 3) REFERENCES (chapter 2): Chapter 3 turns those designs into business rules, a Tiny College ERD and normalized tables.</div>
 </section>
 </div>
-<footer class="mono">Database Basic · 10 practical labs · 2 chapters · 6 parts · 64 topics · <span style="color:var(--t)">COMMIT;</span></footer>
+<footer class="mono">Database Basic · 10 practical labs · 3 chapters · 8 parts · 87 topics · <span style="color:var(--t)">COMMIT;</span></footer>
 <script>
 const C=[
 {n:1,t:"Fundamentals of Database",d:"What a database is, how it evolved from file systems through the classic models, and how a complete database system is built.",p:[
@@ -192,29 +198,33 @@ const C=[
 {n:2,t:"Database Design",d:"How to turn real-world requirements into a clean design using entities, attributes, keys and relationships.",p:[
  {f:"ch2-1.html",t:"Design Basics & Keys",n:13,d:"Entities, attributes, keys, integrity rules, data dictionary"},
  {f:"ch2-2.html",t:"The E-R Model",n:9,d:"Notations, drawing rules, 1:M, M:N, relational schema"},
- {f:"ch2-3.html",t:"Advanced E-R Concepts",n:10,d:"Cardinality, weak and recursive entities, supertypes"}]}];
+ {f:"ch2-3.html",t:"Advanced E-R Concepts",n:10,d:"Cardinality, weak and recursive entities, supertypes"}]},
+{n:3,t:"Business Rules & Normalization",d:"How business rules shape the ERD, and how normalization (1NF to 3NF) turns a messy report into clean tables, the final ERD and the relational schema.",p:[
+ {f:"ch3-1.html",t:"Business Rules & E-R Modeling",n:12,d:"Business rules, naming, cardinality, supertypes, Tiny College ERD"},
+ {f:"ch3-2.html",t:"Normalization",n:11,d:"1NF, 2NF, 3NF, dependency diagram, final ERD, relational schema"}]}];
 const z=n=>String(n).padStart(2,"0");
 let h="";
 C.forEach((c,ci)=>{
-  h+=`<div class="panel"><div class="ph mono"><i></i><i></i><i></i><span>chapter_${z(c.n)}.sql</span></div>
+  h+=`<div class="panel${ci==2?" wide":""}"><div class="ph mono"><i></i><i></i><i></i><span>chapter_${z(c.n)}.sql</span></div>
   <div class="pb"><div class="num mono">${z(c.n)}</div><div class="lab mono">CHAPTER ${c.n}</div><h3>${c.t}</h3><p>${c.d}</p></div>
   <div class="parts">${c.p.map((p,i)=>`<a class="part" href="${p.f}"><i class="mono">${c.n}.${i+1}</i><div><b>${p.t}</b><small>${p.d}</small></div><em class="mono">${p.n} topics</em></a>`).join("")}</div>
   <a class="pf mono" href="${c.p[0].f}"><span>START CHAPTER ${c.n}</span><span>→</span></a></div>`;
   if(!ci)h+=`<div class="join"><span class="mono">JOIN</span></div>`;
+  if(ci==1)h+=`<div class="vjoin"><span class="mono">JOIN</span></div>`;
 });
 document.getElementById("dual").innerHTML=h;
 document.querySelectorAll(".panel").forEach(e=>{
   e.addEventListener("mousemove",v=>{const r=e.getBoundingClientRect();e.style.setProperty("--ry",((v.clientX-r.left)/r.width-.5)*5+"deg");e.style.setProperty("--rx",-((v.clientY-r.top)/r.height-.5)*5+"deg")});
   e.addEventListener("mouseleave",()=>{e.style.setProperty("--rx","0deg");e.style.setProperty("--ry","0deg")});
 });
-const raw="<span class='k'>SELECT</span> topic <span class='k'>FROM</span> database_basic\n<span class='k'>WHERE</span> chapter <span class='k'>IN</span> (<span class='s'>1</span>, <span class='s'>2</span>)\n<span class='k'>ORDER BY</span> part;\n<span class='c'>→ 6 parts · 64 topics</span>";
+const raw="<span class='k'>SELECT</span> topic <span class='k'>FROM</span> database_basic\n<span class='k'>WHERE</span> chapter <span class='k'>IN</span> (<span class='s'>1</span>, <span class='s'>2</span>, <span class='s'>3</span>)\n<span class='k'>ORDER BY</span> part;\n<span class='c'>→ 8 parts · 87 topics</span>";
 const t=document.getElementById("t"),txt=raw.replace(/<[^>]+>/g,"");
 let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){const ch=raw[j];o+=ch;if(ch=="<")inT=true;else if(ch==">")inT=false;else if(!inT)n++}
  const open=(o.match(/<span/g)||[]).length-(o.match(/<\/span>/g)||[]).length;t.innerHTML=o+"</span>".repeat(Math.max(0,open))+"<span class='cur'></span>";
  if(i<txt.length){i++;setTimeout(s,38)}})();
 
 const LB=[["Database Fundamentals","Data, information, database"],["Data, Metadata & DBMS","Metadata and the DBMS role"],["Using the SQL Editors","iSQL*Plus and online editors"],["Creating Your Own Tables","Data types and primary key"],["Creating Tables & Inserting","CREATE TABLE, INSERT, COMMIT"],["Querying Data with SELECT","WHERE, AND, OR"],["Expressions & Pattern Search","Aliases, BETWEEN, IN, LIKE"],["INSERT, UPDATE, DELETE, ALTER","Change data and structure"],["Keys, Sorting & Aggregates","ORDER BY, COUNT, SUM, AVG"],["GROUP BY, HAVING & Joins","Groups and two-table queries"]];
-LB.forEach((l,i)=>{document.getElementById(i<4?"labsA":"labsB").insertAdjacentHTML("beforeend",`<a class="lc${i<4?" th":""}" href="practical.html#lab${i+1}"><i class="mono">${z(i+1)}</i><div><b>${l[0]}</b><small>${l[1]}</small></div></a>`)});
+LB.forEach((l,i)=>{document.getElementById(i<4?"labsA":"labsB").insertAdjacentHTML("beforeend",`<a class="lc${i<4?" th":""}" href="practical.html?v=2#lab${i+1}"><i class="mono">${z(i+1)}</i><div><b>${l[0]}</b><small>${l[1]}</small></div></a>`)});
 (function(){
  const el=document.getElementById("pt"),raw="<span class='kw'>CREATE TABLE</span> <span class='fn'>student</span> (\n  id <span class='kw'>NUMBER</span> <span class='kw'>PRIMARY KEY</span>,\n  name <span class='kw'>VARCHAR2</span>(<span class='nm'>30</span>)\n);\n<span class='cm'>-- Table created.</span>",txt=raw.replace(/<[^>]+>/g,"");
  let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){const ch=raw[j];o+=ch;if(ch=="<")inT=true;else if(ch==">")inT=false;else if(!inT)n++}
