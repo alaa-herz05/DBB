@@ -214,7 +214,7 @@ let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){
  if(i<txt.length){i++;setTimeout(s,38)}})();
 
 const LB=[["Database Fundamentals","Data, information, database"],["Data, Metadata & DBMS","Metadata and the DBMS role"],["Using the SQL Editors","iSQL*Plus and online editors"],["Creating Your Own Tables","Data types and primary key"],["Creating Tables & Inserting","CREATE TABLE, INSERT, COMMIT"],["Querying Data with SELECT","WHERE, AND, OR"],["Expressions & Pattern Search","Aliases, BETWEEN, IN, LIKE"],["INSERT, UPDATE, DELETE, ALTER","Change data and structure"],["Keys, Sorting & Aggregates","ORDER BY, COUNT, SUM, AVG"],["GROUP BY, HAVING & Joins","Groups and two-table queries"]];
-LB.forEach((l,i)=>{document.getElementById(i<4?"labsA":"labsB").insertAdjacentHTML("beforeend",`<a class="lc${i<4?" th":""}" href="practical.html"><i class="mono">${z(i+1)}</i><div><b>${l[0]}</b><small>${l[1]}</small></div></a>`)});
+LB.forEach((l,i)=>{document.getElementById(i<4?"labsA":"labsB").insertAdjacentHTML("beforeend",`<a class="lc${i<4?" th":""}" href="practical.html#lab${i+1}"><i class="mono">${z(i+1)}</i><div><b>${l[0]}</b><small>${l[1]}</small></div></a>`)});
 (function(){
  const el=document.getElementById("pt"),raw="<span class='kw'>CREATE TABLE</span> <span class='fn'>student</span> (\n  id <span class='kw'>NUMBER</span> <span class='kw'>PRIMARY KEY</span>,\n  name <span class='kw'>VARCHAR2</span>(<span class='nm'>30</span>)\n);\n<span class='cm'>-- Table created.</span>",txt=raw.replace(/<[^>]+>/g,"");
  let i=0;(function s(){let o="",n=0,inT=false;for(let j=0;j<raw.length&&n<i;j++){const ch=raw[j];o+=ch;if(ch=="<")inT=true;else if(ch==">")inT=false;else if(!inT)n++}
