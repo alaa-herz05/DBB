@@ -48,7 +48,7 @@ h1{font-size:clamp(46px,7vw,86px);line-height:1;font-weight:800;background:linea
 .lab{font-size:12px;letter-spacing:3px;color:var(--t);margin-bottom:6px}
 h2{font-size:34px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:34px}
 h2 em{color:var(--cy);font-style:normal}
-.dual{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch;perspective:1400px}
+.dual{display:grid;grid-template-columns:1fr 132px 1fr;align-items:stretch;perspective:1400px}
 .panel{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(24,10,46,.92),rgba(10,4,20,.96));overflow:hidden;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .2s,border-color .3s,box-shadow .3s;box-shadow:0 20px 60px #00000066}
 .panel:hover{border-color:var(--a);box-shadow:0 30px 70px #8b5cf633,0 0 40px #8b5cf644}
 .ph{display:flex;align-items:center;gap:7px;padding:10px 16px;background:#12041f;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
@@ -115,6 +115,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
 .cstats{display:flex;gap:10px;flex-wrap:wrap;margin:-14px 0 28px}
 .cstats span{font-size:12px;color:var(--a3);border:1px solid var(--line);background:#12051f;border-radius:20px;padding:3px 14px}
 .cstats b{color:var(--cy)}
+.dbtn{position:absolute;left:50%;bottom:calc(50% + 22px);translate:-50% 0;z-index:2;font-size:11px;font-weight:700;color:var(--cy);background:#06222e;border:1px solid #155e75;border-radius:20px;padding:4px 12px;white-space:nowrap;box-shadow:0 0 16px #22d3ee22;transition:.25s}
+.dbtn:hover{color:#fff;background:linear-gradient(90deg,#0e7490,var(--a2));border-color:var(--cy);box-shadow:0 0 22px #22d3ee88;translate:-50% -3px}
 .panel.wide{grid-column:1/-1}
 .panel.wide .parts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vjoin{grid-column:1/-1;height:58px;position:relative;display:flex;align-items:center;justify-content:center}
@@ -122,7 +124,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:60px 20px 40px;
 .vjoin span{position:relative;font-size:11px;font-weight:700;color:var(--am);background:#12051f;border:1px solid #78531a;border-radius:6px;padding:4px 8px}
 @media(max-width:900px){.panel.wide .parts{grid-template-columns:1fr}}
 @media(max-width:900px){.pr-main{grid-template-columns:1fr;padding:22px 18px 16px}.pr-stats{grid-template-columns:repeat(2,1fr);padding:0 18px 20px}.labs{grid-template-columns:1fr}.pr-foot{padding:13px 18px}}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.scene{height:380px;transform:scale(.8)}.dual{grid-template-columns:1fr}.join{height:60px}.join::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.scene{height:380px;transform:scale(.8)}.dual{grid-template-columns:1fr}.join{height:auto;min-height:100px;flex-direction:column;gap:12px;padding:6px 0}.dbtn{position:relative;left:auto;bottom:auto;translate:none}.dbtn:hover{translate:0 -3px}.join::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -209,7 +211,7 @@ C.forEach((c,ci)=>{
   <div class="pb"><div class="num mono">${z(c.n)}</div><div class="lab mono">CHAPTER ${c.n}</div><h3>${c.t}</h3><p>${c.d}</p></div>
   <div class="parts">${c.p.map((p,i)=>`<a class="part" href="${p.f}"><i class="mono">${c.n}.${i+1}</i><div><b>${p.t}</b><small>${p.d}</small></div><em class="mono">${p.n} topics</em></a>`).join("")}</div>
   <a class="pf mono" href="${c.p[0].f}"><span>START CHAPTER ${c.n}</span><span>→</span></a></div>`;
-  if(!ci)h+=`<div class="join"><span class="mono">JOIN</span></div>`;
+  if(!ci)h+=`<div class="join"><a class="dbtn mono" href="definitions.html">definitions</a><span class="mono">JOIN</span></div>`;
   if(ci==1)h+=`<div class="vjoin"><span class="mono">JOIN</span></div>`;
 });
 document.getElementById("dual").innerHTML=h;
