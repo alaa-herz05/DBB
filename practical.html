@@ -4078,7 +4078,10 @@ function run(s) {
 X = function (src) {
   const s = src.replace(/--.*$/gm, "").trim();
   if (!s) return null;
+  if (/^PRAGMA\b/i.test(s)) return { m: "PRAGMA ignored (SQLite only)." };
+  if (/^BEGIN$/i.test(s)) { core("COMMIT"); return { m: "Transaction started." }; }
   const r = run(s);
+  if (/^(CREATE|ALTER|DROP)\b/i.test(s)) core("COMMIT");
   Object.values(db).forEach((T) => { if (T.view) { try { T.r = run(T.view).rows; } catch (e) { T.r = []; } } });
   return r;
 };
