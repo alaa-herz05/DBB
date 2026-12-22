@@ -3981,4 +3981,222 @@ Object.keys(byLab).forEach(l=>{
 });
 })();
 </script>
+<script id="midterm-code">
+
+(function () {
+
+const core = X;
+const copy = () => JSON.stringify(db);
+const lit = (v) => (v == null ? "NULL" : typeof v == "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'");
+const atomic = (f) => { const b = copy(); try { return f(); } catch (e) { db = JSON.parse(b); throw e; } };
+const close = (s, i) => { let d = 0, q = 0; for (; i < s.length; i++) { const c = s[i]; if (c == "'") q = !q; else if (!q) { if (c == "(") d++; else if (c == ")" && !--d) return i; } } throw new E("00907", "missing right parenthesis"); };
+const parts = (s) => { const o = []; let d = 0, q = 0, a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c == "'") q = !q; else if (!q) { if (c == "(") d++; else if (c == ")") d--; else if (c == "," && !d) { o.push(s.slice(a, i)); a = i + 1; } } } o.push(s.slice(a)); return o; };
+const col = (T, n) => T.c.find((c) => c.n == n.toUpperCase());
+function validate(n) {
+  const T = db[n];
+  T.c.forEach((c, k) => {
+    const vals = T.r.map((r) => r[k]).filter((v) => v != null);
+    if (c.uq && new Set(vals).size != vals.length) throw new E("00001", "unique constraint violated on " + c.n);
+    if (c.ck) {
+      db.CHK__ = { c: T.c, r: T.r.filter((r) => r[k] != null) };
+      const bad = core("SELECT * FROM CHK__ WHERE NOT (" + c.ck + ")").rows.length;
+      delete db.CHK__;
+      if (bad) throw new E("02290", "check constraint violated on " + c.n);
+    }
+  });
+}
+function create(s) {
+  const a = s.indexOf("("), b = close(s, a), N = s.slice(0, a).trim().split(/\s+/).pop().toUpperCase(), extra = [];
+  const body = parts(s.slice(a + 1, b)).map((p) => {
+    if (/^\s*(PRIMARY|FOREIGN)\b/i.test(p)) return p;
+    const x = { n: p.trim().split(/\s+/)[0] };
+    const k = p.search(/\bCHECK\s*\(/i);
+    if (k >= 0) { const o = p.indexOf("(", k), c = close(p, o); x.ck = p.slice(o + 1, c).trim(); p = p.slice(0, k) + p.slice(c + 1); }
+    p = p.replace(/\bDEFAULT\s+('(?:[^']|'')*'|-?[\d.]+)/i, (m, v) => ((x.def = v), ""));
+    p = p.replace(/\bUNIQUE\b/i, () => ((x.uq = 1), ""));
+    extra.push(x);
+    return p;
+  });
+  const r = core(s.slice(0, a + 1) + body.join(",") + s.slice(b));
+  extra.forEach((x) => { const c = col(db[N], x.n); if (x.ck) c.ck = x.ck; if (x.def) c.def = x.def; if (x.uq) c.uq = 1; });
+  return r;
+}
+function run(s) {
+  let m;
+  s = s.replace(/EXISTS\s*\(\s*SELECT/i, "EXISTS (SELECT");
+  let k;
+  while ((k = s.search(/\bEXISTS \(SELECT/i)) >= 0) {
+    const o = s.indexOf("(", k), c = close(s, o);
+    s = s.slice(0, k) + (run(s.slice(o + 1, c)).rows.length ? "1=1" : "1=0") + s.slice(c + 1);
+  }
+  if (/^CREATE\s+DATABASE\s+\w+$/i.test(s)) return { m: "Database created. (simulated)" };
+  if (/^DROP\s+DATABASE\s+\w+$/i.test(s)) return { m: "Database dropped. (simulated)" };
+  if ((m = s.match(/^(GRANT|REVOKE)\s+[\w\s,]+?\s+ON\s+(\w+)\s+(TO|FROM)\s+\w+$/i))) { tb(m[2]); return { m: m[1].toUpperCase() == "GRANT" ? "Grant succeeded." : "Revoke succeeded." }; }
+  if ((m = s.match(/^CREATE\s+(UNIQUE\s+)?INDEX\s+(\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)$/i))) {
+    const T = tb(m[3]), cs = m[4].split(",").map((x) => x.trim().toUpperCase());
+    cs.forEach((n) => { if (!col(T, n)) throw new E("00904", '"' + n + '": invalid identifier'); });
+    (T.ix = T.ix || []).push([m[2].toUpperCase(), cs.join(",")]);
+    return { m: "Index created." };
+  }
+  if ((m = s.match(/^DROP\s+INDEX\s+(\w+)$/i))) {
+    const n = m[1].toUpperCase(), T = Object.values(db).find((t) => (t.ix || []).some((i) => i[0] == n));
+    if (!T) throw new E("01418", "specified index does not exist");
+    T.ix = T.ix.filter((i) => i[0] != n);
+    return { m: "Index dropped." };
+  }
+  if ((m = s.match(/^CREATE\s+VIEW\s+(\w+)\s+AS\s+(SELECT[\s\S]+)$/i))) {
+    const N = m[1].toUpperCase();
+    if (db[N]) throw new E("00955", "name is already used by an existing object");
+    const q = run(m[2]);
+    db[N] = { c: q.cols.map((n) => ({ n, t: "VIEW" })), r: q.rows, view: m[2] };
+    return { m: "View created." };
+  }
+  if ((m = s.match(/^DROP\s+(TABLE|VIEW)\s+(IF\s+EXISTS\s+)?(\w+)(\s+CASCADE\s+CONSTRAINTS)?$/i))) {
+    const N = m[3].toUpperCase();
+    if (!db[N]) { if (m[2]) return { m: "Nothing to drop." }; throw new E("00942", "table or view does not exist"); }
+    if (m[4]) Object.values(db).forEach((T) => T.c.forEach((c) => { if (c.fk && c.fk[0] == N) delete c.fk; }));
+    if (m[1].toUpperCase() == "VIEW") { delete db[N]; return { m: "View dropped." }; }
+    return core("DROP TABLE " + N);
+  }
+  if ((m = s.match(/^ALTER\s+TABLE\s+(\w+)\s+ADD\s+PRIMARY\s+KEY\s*\((\w+)\)$/i))) { col(tb(m[1]), m[2]).pk = 1; return { m: "Table altered." }; }
+  if ((m = s.match(/^ALTER\s+TABLE\s+(\w+)\s+ADD\s+FOREIGN\s+KEY\s*\((\w+)\)\s*REFERENCES\s+(\w+)\s*\((\w+)\)$/i))) { tb(m[3]); col(tb(m[1]), m[2]).fk = [m[3].toUpperCase(), m[4].toUpperCase()]; return { m: "Table altered." }; }
+  if (/^CREATE\s+TABLE\b/i.test(s)) return create(s);
+  if ((m = s.match(/^INSERT\s+INTO\s+(\w+)\s*(\([^)]*\))?\s*(SELECT[\s\S]+)$/i))) {
+    const rows = run(m[3]).rows;
+    atomic(() => rows.forEach((r) => run("INSERT INTO " + m[1] + " " + (m[2] || "") + " VALUES (" + r.map(lit).join(",") + ")")));
+    return { m: rows.length + " row(s) inserted." };
+  }
+  if ((m = s.match(/^INSERT\s+INTO\s+(\w+)\s*\(([^)]*)\)\s*VALUES\s*\(([\s\S]*)\)$/i))) {
+    let cs = m[2], vs = m[3];
+    const has = cs.toUpperCase().split(",").map((x) => x.trim());
+    tb(m[1]).c.forEach((c) => { if (c.def && !has.includes(c.n)) { cs += "," + c.n; vs += "," + c.def; } });
+    s = "INSERT INTO " + m[1] + " (" + cs + ") VALUES (" + vs + ")";
+  }
+  if ((m = s.match(/^(?:INSERT\s+INTO|UPDATE)\s+(\w+)/i))) return atomic(() => { const r = core(s); validate(m[1].toUpperCase()); return r; });
+  return core(s);
+}
+X = function (src) {
+  const s = src.replace(/--.*$/gm, "").trim();
+  if (!s) return null;
+  const r = run(s);
+  Object.values(db).forEach((T) => { if (T.view) { try { T.r = run(T.view).rows; } catch (e) { T.r = []; } } });
+  return r;
+};
+
+
+const DROPS = "DROP VIEW IF EXISTS GoodStudents;\nDROP TABLE IF EXISTS Course;\nDROP TABLE IF EXISTS HonorStudent;\nDROP TABLE IF EXISTS Student CASCADE CONSTRAINTS;\n";
+const CREATE = "CREATE TABLE Student (\n  id   NUMBER PRIMARY KEY,\n  name VARCHAR(30) NOT NULL,\n  age  NUMBER,\n  gpa  NUMBER(3,2)\n);";
+const ROWS = [[1, "Mohammad Ali", 20, 3.5], [2, "Sara Ahmad", 19, 3.9], [3, "Omar Khaled", 22, 2.7], [4, "Lina Yousef", 21, 3.1], [5, "Yazan Nabil", 23, 1.9], [6, "Mariam Hasan", 18, 3.75]]
+  .map((r) => "INSERT INTO Student VALUES (" + r.map(lit).join(", ") + ");").join("\n") + "\nINSERT INTO Student (id, name) VALUES (7, 'Kareem Fadi');";
+const BASE11 = DROPS + CREATE + "\n" + ROWS + "\nCOMMIT;";
+const COURSE = "CREATE TABLE Course (\n  course_id  NUMBER PRIMARY KEY,\n  code       CHAR(6) UNIQUE,\n  title      VARCHAR(30) NOT NULL,\n  hours      NUMBER DEFAULT 3 CHECK (hours > 0),\n  student_id NUMBER,\n  FOREIGN KEY (student_id) REFERENCES Student(id) ON DELETE CASCADE\n);";
+const HONOR = "CREATE TABLE HonorStudent (\n  id NUMBER PRIMARY KEY,\n  name VARCHAR(30) NOT NULL,\n  gpa NUMBER(3,2)\n);";
+const TEN = BASE11 + "\nSELECT name, gpa FROM Student;\nDELETE FROM Student WHERE id = 5;\nUPDATE Student SET gpa = 3.00 WHERE id = 3;\nSELECT * FROM Student WHERE gpa > 3;\nSELECT * FROM Student WHERE age < 21;\nSELECT name FROM Student WHERE UPPER(name) LIKE '%M%';\nSELECT * FROM Student WHERE gpa BETWEEN 3 AND 4;\nALTER TABLE Student ADD Email VARCHAR(100);\nSELECT * FROM Student;";
+
+
+const Q = [
+  ["Q1. Create the table Student: id (NUMBER, primary key), name (VARCHAR(30), not null), age (NUMBER), gpa (NUMBER(3,2)).", CREATE, "Use PRIMARY KEY and NOT NULL", "DROP TABLE Student;"],
+  ["Q2. Insert a student: id 8, name Huda Samir, age 20, gpa 3.4.", "INSERT INTO Student VALUES (8, 'Huda Samir', 20, 3.4);", "INSERT INTO ... VALUES"],
+  ["Q3. Display only two columns: name then gpa.", "SELECT name, gpa FROM Student;", "SELECT a, b FROM table"],
+  ["Q4. Delete student number 5.", "DELETE FROM Student WHERE id = 5;", "DELETE FROM ... WHERE"],
+  ["Q5. Update the gpa of student number 3 to 3.", "UPDATE Student SET gpa = 3 WHERE id = 3;", "UPDATE ... SET ... WHERE"],
+  ["Q6. Display all data of the students whose gpa is higher than 3.", "SELECT * FROM Student WHERE gpa > 3;", "Use >"],
+  ["Q7. Display only the names that contain the letter M (capital or small).", "SELECT name FROM Student WHERE UPPER(name) LIKE '%M%';", "Oracle is case-sensitive: use UPPER"],
+  ["Q8. Display the students whose gpa is between 3 and 4.", "SELECT * FROM Student WHERE gpa BETWEEN 3 AND 4;", "BETWEEN ... AND"],
+  ["Q9. Add a column Email of type VARCHAR(100).", "ALTER TABLE Student ADD Email VARCHAR(100);", "ALTER TABLE ... ADD"],
+  ["Q10. Display the whole table.", "SELECT * FROM Student;", "Use *"],
+  ["Q11. Display the students whose age is lower than 21.", "SELECT * FROM Student WHERE age < 21;", "Use <"],
+  ["Q12. Display the students whose age is not equal to 20.", "SELECT * FROM Student WHERE age <> 20;", "Use <>"],
+  ["Q13. Display the students older than 19 with a gpa higher than 3.", "SELECT * FROM Student WHERE age > 19 AND gpa > 3;", "AND"],
+  ["Q14. Display the students whose age is 18 or 22.", "SELECT * FROM Student WHERE age = 18 OR age = 22;", "OR"],
+  ["Q15. Display students number 1, 2 and 4 using IN.", "SELECT * FROM Student WHERE id IN (1, 2, 4);", "IN (...)"],
+  ["Q16. Display the students who have no gpa.", "SELECT * FROM Student WHERE gpa IS NULL;", "IS NULL"],
+  ["Q17. Display the students whose name starts with the letter M.", "SELECT * FROM Student WHERE name LIKE 'M%';", "LIKE 'M%'"],
+  ["Q18. Display name, gpa and a calculated column gpa * 25 named percentage.", "SELECT name, gpa, gpa * 25 AS percentage FROM Student;", "AS"],
+  ["Q19. Display all students if there is a student with a gpa higher than 3.8 (use EXISTS).", "SELECT * FROM Student WHERE EXISTS (SELECT * FROM Student WHERE gpa > 3.8);", "WHERE EXISTS (SELECT ...)"],
+  ["Q20. For student number 7, set age to 20 and gpa to 2.5 in one statement.", "UPDATE Student SET age = 20, gpa = 2.5 WHERE id = 7;", "Separate the columns with a comma"],
+  ["Q21. Create the table Course: course_id primary key, code CHAR(6) unique, title VARCHAR(30) not null, hours default 3 and greater than 0, student_id foreign key deleted with the student.", COURSE, "UNIQUE, DEFAULT, CHECK, ON DELETE CASCADE"],
+  ["Q22. The empty table HonorStudent exists. Copy id, name and gpa of the students whose gpa is 3.5 or more into it.", "INSERT INTO HonorStudent (id, name, gpa) SELECT id, name, gpa FROM Student WHERE gpa >= 3.5;", "INSERT INTO ... SELECT", HONOR],
+  ["Q23. Delete all rows from Student, then undo the deletion.", "DELETE FROM Student;\nROLLBACK;", "DELETE then ROLLBACK"],
+  ["Q24. Delete student number 1, then save the change.", "DELETE FROM Student WHERE id = 1;\nCOMMIT;", "COMMIT"],
+  ["Q25. Create a composite index idx_name_age on name and age.", "CREATE INDEX idx_name_age ON Student(name, age);", "CREATE INDEX ... ON"],
+  ["Q26. Create a view GoodStudents with name and gpa of students whose gpa is 3 or more.", "CREATE VIEW GoodStudents AS SELECT name, gpa FROM Student WHERE gpa >= 3;", "CREATE VIEW ... AS SELECT"],
+  ["Q27. Change the size of the column name to VARCHAR(50).", "ALTER TABLE Student MODIFY (name VARCHAR(50));", "MODIFY"],
+  ["Q28. Remove the column age.", "ALTER TABLE Student DROP COLUMN age;", "DROP COLUMN"],
+  ["Q29. Remove the whole table Student (data and structure).", "DROP TABLE Student;", "DROP TABLE"],
+  ["Q30. Display the student names in capital letters.", "SELECT UPPER(name) FROM Student;", "UPPER(name)"],
+  ["Q31. Display the student names in small letters.", "SELECT LOWER(name) FROM Student;", "LOWER(name)"],
+  ["Q32. Display the names that contain m, capital or small, using OR.", "SELECT name FROM Student WHERE name LIKE '%M%' OR name LIKE '%m%';", "Two LIKE conditions joined with OR"],
+];
+
+
+const type = (t) => t.replace(/^VARCHAR2/, "VARCHAR").replace(/^(INTEGER|INT|DECIMAL|NUMERIC|NUMBER)\b.*$/, "NUM");
+function state(q, sql) {
+  return sandbox(() => {
+    runS(BASE11 + "\n" + (q[3] || "") + "\nCOMMIT;");
+    const rs = runS(sql), err = rs.find((r) => r.err), sel = rs.filter((r) => r.cols).pop();
+    const rows = (a) => a.map((r) => JSON.stringify(r)).sort();
+    const tables = ["STUDENT", "COURSE", "HONORSTUDENT", "GOODSTUDENTS"].map((n) => {
+      const T = db[n];
+      return T && [T.c.map((c) => [c.n, type(c.t), c.pk, c.nn, c.uq, c.def, (c.ck || "").replace(/\s/g, "").toUpperCase(), c.fk, c.cas]), rows(T.r), (T.ix || []).map(String)];
+    });
+    
+    const len = db.STUDENT && (db.STUDENT.c.find((c) => c.n == "NAME") || {}).t;
+    return { rs, err, sel: sel ? JSON.stringify(rows(sel.rows)) : "", db: JSON.stringify(tables), len: String(len).replace("VARCHAR2", "VARCHAR") };
+  });
+}
+const eds = [];
+let done = {};
+try { done = JSON.parse(localStorage.getItem("lab11s") || "{}"); } catch (e) {}
+const prog = () => ($("#prog11").textContent = Object.keys(done).length + "/" + Q.length + " solved");
+const out = (i, h) => ($("#r11_" + i).innerHTML = h);
+const show11 = (rs) => rs.map((r) => (r.err ? "<div class=err>" + esc(r.err) + "</div>" : r.cols ? tbl(r.cols, r.rows) : "<div class=ok>" + esc(r.m) + "</div>")).join("");
+window.q11 = (i, a) => {
+  const q = Q[i], sql = eds[i].get();
+  if (a == "hint") return out(i, "💡 " + esc(q[2]));
+  if (a == "sol") return out(i, "<pre class=code>" + hl(q[1]) + "</pre>");
+  if (!sql.trim()) return out(i, "<div class=err>Write your code first</div>");
+  const u = state(q, sql);
+  if (a == "run") return out(i, show11(u.rs));
+  const c = state(q, q[1]);
+  const ok = !u.err && u.sel == c.sel && u.db == c.db && u.len == c.len;
+  out(i, '<b class="' + (ok ? "ok" : "err") + '">' + (ok ? "✔ Correct!" : u.err ? "✘ " + esc(u.err.err) : "✘ The result is different from the expected one") + "</b>" + show11(u.rs));
+  if (ok) { done[i] = 1; try { localStorage.setItem("lab11s", JSON.stringify(done)); } catch (e) {} prog(); }
+};
+
+
+const codes = [];
+const ex11 = (c) => "<pre class=code>" + hl(c) + "</pre><button class=p onclick=\"try11(" + (codes.push(c) - 1) + ")\">▶ Try it</button>";
+window.try11 = (n) => { M.set(codes[n] == TEN ? TEN : BASE11 + "\n\n" + codes[n]); runAllMain(); };
+const ar = (h) => h;
+const S = [
+  ["s11-case", "case.sql", "Capital and small letters", ar("<p>Oracle treats M and m in text as different. UPPER converts to capitals and LOWER to small letters.</p>") + ex11("SELECT name FROM Student WHERE name LIKE '%M%';\nSELECT name FROM Student WHERE name LIKE '%m%';\nSELECT name FROM Student WHERE UPPER(name) LIKE '%M%';\nSELECT name FROM Student WHERE LOWER(name) LIKE '%m%';\nSELECT UPPER(name), LOWER(name) FROM Student;")],
+  ["s11-ten", "student.sql", "The ten questions", ar("<p>The full script, from creating the table to displaying it after the changes.</p>") + ex11(TEN)],
+  ["s11-where", "where.sql", "Conditions", ar("<p>Comparisons, AND/OR, IN, IS NULL, LIKE, EXISTS and a calculated column.</p>") + ex11("SELECT * FROM Student WHERE age <> 20 AND (gpa >= 3 OR id IN (1, 2));\nSELECT * FROM Student WHERE gpa IS NULL;\nSELECT * FROM Student WHERE name LIKE 'M%';\nSELECT * FROM Student WHERE EXISTS (SELECT * FROM Student WHERE gpa > 3.8);\nSELECT name, gpa * 25 AS percentage FROM Student;")],
+  ["s11-ddl", "constraints.sql", "Constraints and linking tables", ar("<p>UNIQUE, DEFAULT, CHECK and FOREIGN KEY, and copying rows from one table to another.</p>") + ex11(COURSE + "\nINSERT INTO Course (course_id, code, title, student_id) VALUES (101, 'CS101', 'Database', 1);\nSELECT * FROM Course;\n" + HONOR + "\nINSERT INTO HonorStudent (id, name, gpa) SELECT id, name, gpa FROM Student WHERE gpa >= 3.5;\nSELECT * FROM HonorStudent;")],
+  ["s11-other", "other.sql", "Index, View, ALTER and DCL", ar("<p>COMMIT/ROLLBACK, indexes, views and structure changes. GRANT, REVOKE and DATABASE commands are simulated only.</p>") + ex11("DELETE FROM Student;\nROLLBACK;\nCREATE INDEX idx_name ON Student(name);\nCREATE VIEW GoodStudents AS SELECT name, gpa FROM Student WHERE gpa >= 3;\nSELECT * FROM GoodStudents;\nALTER TABLE Student ADD phone CHAR(10);\nALTER TABLE Student MODIFY (name VARCHAR(50));\nALTER TABLE Student DROP COLUMN phone;\nDROP INDEX idx_name;\nDROP VIEW GoodStudents;\nGRANT SELECT ON Student TO user1;\nREVOKE SELECT ON Student FROM user1;\nCREATE DATABASE University;\nDROP DATABASE University;")],
+];
+document.head.insertAdjacentHTML("beforeend", '<style>body:not([data-lab="mid"]) .l11{display:none!important}</style>');
+$("#topnav .sep").insertAdjacentHTML("beforebegin", '<button class="lp" data-n="mid" title="MID">MID</button>');
+$("#topnav .pg").insertAdjacentHTML("beforebegin", '<span class="secl l11" style="display:contents"><a href="#s11-ten">Explanation</a><a href="#s11-exs">Exercises</a></span>');
+$("#empty").insertAdjacentHTML("beforebegin",
+  '<header class="l11"><div><h1>MID</h1><p class="labtitle">Chap-SQL1 ideas on the Student table</p></div></header>' +
+  '<aside class="l11"><b style="color:var(--pk)">◆ MID</b><h4>SECTIONS</h4>' + S.map((s) => '<a href="#' + s[0] + '">' + s[2] + "</a>").join("") + '<a href="#s11-exs">Interactive Questions</a></aside>' +
+  '<main class="l11">' + S.map((s) => sec(s[0], s[1], "MID", s[2], s[3])).join("") +
+  sec("s11-exs", "exercises.sql", "32", "Interactive Questions <small id=prog11></small>",
+    "<p>Every question starts with a fresh Student table. Write your code and press Check.</p>" +
+    Q.map((q, i) => '<div class=xb><div><b>' + esc(q[0]) + "</b></div><div id=h11_" + i + "></div><button class=p onclick=\"q11(" + i + ",'chk')\">✔ Check</button> <button onclick=\"q11(" + i + ",'run')\">▶ Run</button> <button onclick=\"q11(" + i + ",'hint')\">💡 Hint</button> <button onclick=\"q11(" + i + ",'sol')\">👁 Show Solution</button><div id=r11_" + i + " style=\"margin-top:6px\"></div></div>").join("")) +
+  "</main>");
+Q.forEach((q, i) => eds.push(mkEd($("#h11_" + i), "", q[1] == CREATE || q[1] == COURSE ? 160 : 70)));
+prog();
+const btn = $('#topnav .lp[data-n="mid"]');
+btn.onclick = () => {
+  document.querySelectorAll("#topnav .lp").forEach((x) => x.classList.toggle("on", x === btn));
+  if (document.body.classList.contains("dk")) dk(0);
+  document.body.classList.remove("empty");
+  document.body.dataset.lab = "mid";
+  scrollTo(0, 0);
+};
+})();
+</script>
 </body></html>
